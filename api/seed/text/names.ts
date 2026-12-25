@@ -1,0 +1,19 @@
+/** First and last names are combined at random. Pairs that would name someone famous are left out by choosing the lists with care. */
+export const MEN = [
+  "Agung", "Aldi", "Andika", "Ardi", "Arif", "Bagus", "Bayu", "Beni", "Bonar", "Daniel", "Danu", "Darma", "Dedi", "Denny", "Didik", "Dodi", "Edi", "Eko", "Fadli", "Fajar", "Ferdi", "Gani", "Gede", "Gilang", "Guntur", "Hafiz", "Haris", "Hasan", "Heru", "Hilman",
+  "Ilham", "Imam", "Indra", "Irfan", "Iwan", "Jefri", "Johan", "Kadek", "Komang", "Lukman", "Made", "Markus", "Martin", "Miko", "Nanang", "Nyoman", "Oki", "Panji", "Putu", "Rahmat", "Rangga", "Rendi", "Rian", "Rizal", "Roni", "Satria", "Sigit", "Slamet", "Surya", "Syamsul", "Tegar", "Teguh", "Toni", "Ucok", "Wahyu", "Wawan", "Wayan", "Yoga", "Yohanes", "Yudi", "Yusuf", "Zainal",
+] as const;
+export const WOMEN = [
+  "Agustina", "Alya", "Ambar", "Anisa", "Anita", "Asih", "Astri", "Ayu", "Bella", "Cahya", "Citra", "Desi", "Dina", "Dinda", "Elisa", "Endah", "Erna", "Esti", "Eva", "Farah", "Fitri", "Galuh", "Gita", "Hana", "Hesti", "Ika", "Intan", "Irma", "Juwita", "Kartika", "Kiki", "Kristin", "Laila", "Larasati", "Lia", "Lina", "Lusi", "Maya", "Mega", "Meri", "Mutia",
+  "Nabila", "Nadia", "Nanda", "Nia", "Niken", "Nisa", "Novi", "Nur", "Octavia", "Pipit", "Puspa", "Rahma", "Rani", "Ratih", "Ratna", "Rina", "Rini", "Riska", "Rosita", "Salma", "Santi", "Sari", "Sekar", "Selvi", "Shinta", "Silvi", "Tari", "Tika", "Tuti", "Ulfa", "Vina", "Wati", "Wulan", "Yanti", "Yesi", "Yuni", "Zahra",
+] as const;
+export const LAST_NAMES = [
+  "Adiputra", "Adriansyah", "Amalia", "Andayani", "Anggoro", "Ardana", "Arsana", "Astuti", "Aulia", "Azizah", "Bachtiar", "Batubara", "Bintang", "Budiman", "Cahyono", "Damanik", "Darmawan", "Daulay", "Effendi", "Fauzi", "Firmansyah", "Gultom", "Hakim", "Halim", "Handayani", "Handoko", "Harahap", "Hardianto", "Haryanto", "Hasibuan", "Hutabarat", "Iskandar",
+  "Kurniawan", "Kusuma", "Latuconsina", "Laoli", "Lubis", "Mahendra", "Maharani", "Makatita", "Manurung", "Marbun", "Matulessy", "Maulana", "Mokodompit", "Muliawan", "Nainggolan", "Nasution", "Ningrum", "Ningsih", "Nugraha", "Nurdin", "Nuraini", "Pangestu", "Panjaitan", "Parera", "Pasaribu", "Pattiasina", "Pradana", "Pranata", "Prasetya", "Pratama", "Purba", "Puspita",
+  "Rachman", "Rahayu", "Rajagukguk", "Ramadhani", "Rangkuti", "Riyadi", "Rompas", "Rukmana", "Rumbiak", "Safitri", "Saputra", "Saragih", "Sembiring", "Setyawan", "Siahaan", "Sihombing", "Simanjuntak", "Simatupang", "Sinaga", "Sitepu", "Situmorang", "Suartana", "Suhendra", "Sulistyo", "Sumarni", "Suparman", "Supriyadi", "Suryani", "Susilo", "Sutrisno", "Syahputra", "Tambunan", "Tanjung", "Tarigan", "Tuhuteru", "Tumbelaka", "Utami", "Wardana", "Wibisono", "Wicaksono", "Wijaya", "Winarno", "Wirawan", "Wulandari", "Yulianti", "Yulianto", "Yusnita", "Zulkarnain",
+] as const;
+/** Last names that are given to women only, and to men only. */
+export const WOMENS_LAST_NAMES = new Set<string>(["Amalia", "Andayani", "Astuti", "Aulia", "Azizah", "Handayani", "Maharani", "Ningrum", "Ningsih", "Nuraini", "Puspita", "Rahayu", "Ramadhani", "Safitri", "Sumarni", "Suryani", "Utami", "Wulandari", "Yulianti", "Yusnita"]);
+export const MENS_LAST_NAMES = new Set<string>(["Adiputra", "Adriansyah", "Budiman", "Cahyono", "Firmansyah", "Handoko", "Hardianto", "Haryanto", "Kurniawan", "Riyadi", "Saputra", "Setyawan", "Sulistyo", "Suparman", "Supriyadi", "Susilo", "Sutrisno", "Syahputra", "Winarno", "Yulianto", "Zulkarnain"]);
+/** Well-known people whose names could come out of these lists. */
+export const AVOIDED_NAMES = new Set(["Ayu Utami", "Indra Lubis", "Rahma Azizah", "Fajar Nugraha", "Wawan Purba", "Imam Nahrawi", "Rizal Nurdin", "Satria Wibisono", "Iwan Bachtiar", "Irfan Hakim", "Rangga Pranata", "Gilang Ramadhani", "Citra Maharani", "Lukman Hakim", "Anisa Rahma", "Eko Yulianto", "Bayu Pradana", "Rendi Saputra", "Dina Lubis", "Dodi Sudrajat", "Tuti Kusuma"]);
