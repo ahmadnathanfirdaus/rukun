@@ -1,0 +1,25 @@
+{
+  "messages": {
+    "image": "mengirim foto",
+    "video": "mengirim video",
+    "audio": "mengirim pesan suara",
+    "file": "mengirim berkas",
+    "namedFile": "mengirim berkas %s"
+  },
+  "notifications": {
+    "friend_request": "Mengirimi Anda permintaan pertemanan",
+    "friend_accepted": "Menerima permintaan pertemanan Anda",
+    "post_reaction": "Menanggapi kiriman Anda",
+    "post_like": "Menyukai kiriman Anda",
+    "post_comment": "Mengomentari kiriman Anda",
+    "comment_reply": "Membalas komentar Anda",
+    "comment_reaction": "Menanggapi komentar Anda",
+    "comment_like": "Menyukai komentar Anda",
+    "post_share": "Membagikan kiriman Anda",
+    "group_post": "Membuat kiriman baru di grup",
+    "event_invite": "Mengundang Anda ke acara",
+    "event_cancelled": "Membatalkan acara",
+    "birthday": "Berulang tahun hari ini. Yuk, beri ucapan!"
+  },
+  "andOthers": "%s dan %d orang lainnya"
+}

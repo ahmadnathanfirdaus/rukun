@@ -1,0 +1,196 @@
+{
+  "photos": {
+    "riceTerraces": [
+      "Sawah berundak dengan saung dan gunung di kejauhan",
+      "Hamparan padi hijau di lereng bukit"
+    ],
+    "beach": [
+      "Pantai dengan perahu layar dan pohon kelapa",
+      "Payung merah putih di tepi laut yang tenang"
+    ],
+    "city": [
+      "Gedung kota dengan jendela menyala di malam hari",
+      "Lampu jalan dan gedung bertingkat di bawah bulan"
+    ],
+    "mountain": [
+      "Tenda kuning di antara pohon pinus dan gunung",
+      "Dua pendaki berdiri di dekat tenda"
+    ],
+    "meal": [
+      "Nasi dan aneka lauk di atas tampah, dilihat dari atas",
+      "Hidangan makan bersama dengan lauk dan minuman dingin"
+    ],
+    "cat": [
+      "Kucing duduk di karpet dekat jendela",
+      "Kucing belang menatap kamera di samping gulungan benang"
+    ],
+    "coffee": [
+      "Secangkir kopi susu di meja kayu bersama buku",
+      "Kopi dengan hiasan busa berbentuk hati"
+    ],
+    "football": [
+      "Pemain bola di lapangan hijau menjelang tendangan",
+      "Pertandingan bola di lapangan kampung"
+    ],
+    "train": [
+      "Kereta melintas di jembatan dengan latar gunung",
+      "Kereta melaju di atas pepohonan"
+    ],
+    "market": [
+      "Penjual tersenyum di lapak buah dan sayur",
+      "Lapak pasar dengan pisang, bawang, dan buah segar"
+    ],
+    "rain": [
+      "Hujan di balik jendela dengan minuman hangat di ambangnya",
+      "Tetes hujan di kaca jendela dan tumpukan buku"
+    ],
+    "garden": [
+      "Rak berisi tanaman hias dalam pot warna-warni",
+      "Kebun pot kecil di dinding rumah"
+    ],
+    "books": [
+      "Rak penuh buku dengan lampu dan tanaman kecil",
+      "Deretan buku warna-warni di rak kayu"
+    ],
+    "lake": [
+      "Orang mendayung perahu kayu di danau",
+      "Danau tenang dengan gunung di seberangnya"
+    ],
+    "waterfall": [
+      "Orang mengangkat tangan di depan air terjun",
+      "Air terjun tinggi di tengah hutan"
+    ],
+    "road": [
+      "Pengendara motor di jalan berkelok menuju gunung",
+      "Jalan berkelok di antara bukit hijau"
+    ],
+    "kites": [
+      "Tiga anak menerbangkan layang-layang di lapangan",
+      "Layang-layang warna-warni di langit sore"
+    ],
+    "village": [
+      "Deretan rumah kampung di bawah pohon kelapa",
+      "Dua orang berjalan di depan rumah warna-warni"
+    ],
+    "flood": [
+      "Dua warga naik perahu di jalan kampung yang tergenang",
+      "Air setinggi pintu di depan rumah warga"
+    ],
+    "flowers": [
+      "Bunga mekar di antara daun hijau",
+      "Bunga taman dilihat dari dekat"
+    ],
+    "noodles": [
+      "Semangkuk mi kuah hangat dengan sayur dan sambal",
+      "Mi kuah berisi sayur, dilihat dari atas"
+    ],
+    "cake": [
+      "Kue ulang tahun bertingkat dengan lima lilin",
+      "Kue tar dengan ceri, balon, dan bendera kecil"
+    ],
+    "desk": [
+      "Meja kerja dengan laptop, lampu, dan minuman hangat",
+      "Laptop terbuka di meja dekat jendela"
+    ],
+    "classroom": [
+      "Murid duduk menghadap papan tulis",
+      "Suasana kelas dilihat dari bangku belakang"
+    ]
+  },
+  "products": {
+    "scooter": "Motor matik",
+    "car": "Mobil",
+    "bicycle": "Sepeda",
+    "phone": "Ponsel",
+    "laptop": "Laptop",
+    "television": "Televisi layar datar",
+    "headphones": "Headphone",
+    "camera": "Kamera",
+    "speaker": "Speaker",
+    "fan": "Kipas angin",
+    "armchair": "Kursi santai",
+    "sofa": "Sofa dua dudukan",
+    "lamp": "Lampu lantai",
+    "table": "Meja kayu",
+    "riceCooker": "Penanak nasi",
+    "bookshelf": "Rak buku kayu",
+    "cookware": "Panci",
+    "batik": "Kemeja batik",
+    "jacket": "Jaket",
+    "dress": "Gaun",
+    "sneakers": "Sepatu",
+    "handbag": "Tas tangan",
+    "backpack": "Tas ransel",
+    "watch": "Jam tangan",
+    "guitar": "Gitar akustik",
+    "footballKit": "Kaus dan bola sepak",
+    "aquarium": "Akuarium berisi ikan",
+    "books": "Tumpukan buku",
+    "tent": "Tenda kemah",
+    "chess": "Papan catur kayu",
+    "stroller": "Kereta dorong bayi",
+    "teddy": "Boneka beruang",
+    "blocks": "Balok mainan kayu",
+    "crib": "Boks bayi kayu",
+    "house": "Rumah satu lantai dengan halaman",
+    "twoStorey": "Rumah dua lantai",
+    "room": "Kamar kos dengan kasur dan lemari",
+    "land": "Tanah kavling dengan papan penanda",
+    "plant": "Tanaman hias dalam pot",
+    "toolbox": "Kotak perkakas",
+    "cookies": "Kue kering dalam stoples",
+    "box": "Kardus berisi barang rumah"
+  },
+  "colors": {
+    "red": "merah",
+    "blue": "biru",
+    "green": "hijau",
+    "yellow": "kuning",
+    "purple": "ungu",
+    "teal": "biru toska",
+    "brown": "cokelat",
+    "pink": "merah muda",
+    "gray": "abu-abu"
+  },
+  "coloredProduct": "%s warna %s",
+  "events": {
+    "concert": "Penonton menikmati konser di panggung malam",
+    "market": "Lapak bazar malam di bawah lampu gantung",
+    "run": "Peserta lari bersama melewati gerbang garis akhir",
+    "workshop": "Peserta belajar bersama di ruang lokakarya",
+    "cinema": "Nonton layar lebar di lapangan terbuka",
+    "tournament": "Pertandingan bola di lapangan berhias umbul-umbul",
+    "kites": "Layang-layang warna-warni di langit cerah",
+    "lanterns": "Lampion menyala di atas kampung pada malam hari",
+    "planting": "Warga menanam pohon bersama",
+    "camping": "Tenda kemah di kaki gunung",
+    "reunion": "Orang-orang berkumpul di meja makan panjang di taman"
+  },
+  "groups": {
+    "cooking": "Panci, penanak nasi, dan stoples kue berjajar",
+    "garden": "Deretan tanaman dalam pot warna-warni",
+    "football": "Pemain bola di lapangan hijau",
+    "cats": "Beberapa kucing duduk berjajar",
+    "books": "Rak buku, lampu baca, dan tumpukan buku",
+    "cycling": "Sepeda dan tas ransel",
+    "hiking": "Tenda di kaki gunung berkabut",
+    "city": "Gedung kota bercahaya di malam hari",
+    "village": "Rumah kampung berjajar di bawah pohon kelapa",
+    "photography": "Kamera, tas ransel, dan ponsel",
+    "music": "Gitar, headphone, dan speaker",
+    "parenting": "Boneka beruang, balok mainan, dan kereta dorong bayi",
+    "fashion": "Kemeja batik, gaun, dan tas",
+    "business": "Kardus paket, laptop, dan stoples kue",
+    "farming": "Sawah berundak dengan saung di tengahnya",
+    "fishing": "Orang mendayung perahu di danau",
+    "train": "Kereta melintas di jembatan",
+    "motoring": "Motor dan mobil berjajar",
+    "chess": "Papan catur di dekat kursi santai",
+    "aquarium": "Akuarium berisi ikan dan tanaman air",
+    "beach": "Pantai dengan perahu layar dan payung",
+    "technology": "Laptop, ponsel, dan headphone",
+    "running": "Sepatu lari, tas, dan kaus olahraga",
+    "crafts": "Kotak perkakas dan meja kayu",
+    "touring": "Jalan berkelok menuju gunung"
+  }
+}
