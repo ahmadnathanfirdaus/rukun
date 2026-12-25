@@ -1,0 +1,10 @@
+{
+  "messages": "Messages",
+  "messages_unread": "Messages, %s unread",
+  "notifications": "Notifications",
+  "notifications_unread": "Notifications, %s unread",
+  "offline_title": "You are offline",
+  "offline_body": "Rukun needs the internet to load messages and news. It goes on by itself once you are connected again.",
+  "unreachable_title": "The server cannot be reached",
+  "unreachable_body": "Your connection is fine. Try again in a moment."
+}

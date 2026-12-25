@@ -1,0 +1,21 @@
+{
+  "nav_main": "Menu utama",
+  "nav_home": "Beranda",
+  "nav_friends": "Teman",
+  "nav_friends_requests": "Teman, %s permintaan baru",
+  "nav_groups": "Grup",
+  "nav_marketplace": "Jual beli",
+  "nav_events": "Acara",
+  "skip_to_content": "Langsung ke isi",
+  "account_menu": "Akun",
+  "account_profile": "Lihat profil",
+  "account_settings": "Pengaturan",
+  "account_saved": "Tersimpan",
+  "account_dark": "Mode gelap",
+  "account_light": "Mode terang",
+  "account_sign_out": "Keluar",
+  "connecting": "Membuka Rukun",
+  "not_found_title": "Halaman ini tidak ada",
+  "not_found_body": "Tautannya mungkin rusak, atau isinya sudah dihapus.",
+  "back_home": "Ke beranda"
+}

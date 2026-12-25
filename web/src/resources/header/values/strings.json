@@ -1,0 +1,10 @@
+{
+  "messages": "Obrolan",
+  "messages_unread": "Obrolan, %s belum dibaca",
+  "notifications": "Notifikasi",
+  "notifications_unread": "Notifikasi, %s belum dibaca",
+  "offline_title": "Anda sedang offline",
+  "offline_body": "Rukun perlu internet untuk memuat pesan dan kabar. Begitu tersambung lagi, Rukun lanjut sendiri.",
+  "unreachable_title": "Server belum bisa dihubungi",
+  "unreachable_body": "Sambungan Anda baik-baik saja. Coba lagi sebentar lagi."
+}

@@ -1,0 +1,14 @@
+/* Hovering over a reaction, and the row of stories. Everything that springs is in the code. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-reaction] > svg {
+    transition: scale 0.15s ease, translate 0.15s ease;
+  }
+  [data-reaction]:hover > svg,
+  [data-reaction]:focus-visible > svg {
+    scale: 1.3;
+    translate: 0 -5px;
+  }
+}
+[data-story-tray] {
+  scrollbar-width: none;
+}

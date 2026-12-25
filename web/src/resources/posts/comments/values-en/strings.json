@@ -1,0 +1,14 @@
+{
+  "comment_label": "Comments",
+  "comment_write": "Write a comment",
+  "comment_send": "Send comment",
+  "comment_empty": "Be the first to comment.",
+  "comment_more": "View more comments",
+  "comment_from": "Comment by %s",
+  "comment_delete_ask": "Delete this comment?",
+  "reply_action": "Reply",
+  "reply_label": "Replies",
+  "reply_write": "Reply to %s",
+  "reply_hide": "Hide replies",
+  "reply_more": "View more replies"
+}
