@@ -1,0 +1,32 @@
+# Rukun
+
+A sample social network on top of compose-typescript, and the place to try new framework features. `api/` (Bun, SQLite, WebSocket), `web/` (compose-typescript), `contract/` (shared types).
+
+Use bun. Before calling a change done: `bun run typecheck && bun run test && bun run build`.
+
+## Code style
+
+- Prefer arrow functions, also for composables.
+- Names, comments, error messages, constants, tests, and documentation in English. Interface text in `strings.json`, in both languages.
+- Identifiers in English. One file per topic, no catch-all `utils` files.
+- Avoid new dependencies.
+
+## Rules
+
+- API types live only in `contract`. Change them there first, then the API and the web app, and update the list of addresses in `docs/plan.md`.
+- Only `api/src/shared/visibility.ts` decides who may see a post. Something hidden is answered with 404.
+- API contexts tell each other things through `shared/app-events.ts`, not by calling each other.
+- API: one folder per context in `api/src/contexts/`, with `handler` → `service` → `repository`. SQL only in repositories.
+- Web: `domain` only imports types from `rukun-contract`, `data` only knows `domain`, and `presentation` takes repositories from `di` only in pages and seams.
+- Web features only meet at the seams: `seams.ts`, `post-feed.ts`, `friend-button.ts`, `profile-editor.ts`, `connected-search-field.ts`, and the `parts/` folders of messages and notifications.
+- What is not visible right after opening a page is a download of its own: `lazyComposable()`, with `preloadOnIntent()` from `shared/on-demand.ts` on the button that opens it. Import a file of Rukun there, not `compose-typescript/video` or `compose-typescript/image` directly, or the page is split into dozens of files.
+- Files are uploaded through `createMediaUploads(purpose)` in `di/uploads.ts`: in parts, with progress, and continuing after a lost connection. Photos go through `preparePhoto()` first, which removes location data.
+- Do not use Facebook's brand, logo, or text.
+
+- A new table or column that refers to an uploaded file has to be added to `IS_USED` in `api/src/contexts/media/repository.ts`. Otherwise the cleanup deletes files that are still shown.
+
+## Known pitfalls
+
+- `stringResource()` only works while composing. In event handlers use `getString(locale, ...)`.
+- `PostFeed` reads its source once. Wrap it in `key()` when the source can change.
+- An API test measures how long seeding takes, so it can fail on a busy computer. Run it again on its own.

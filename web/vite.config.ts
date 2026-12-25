@@ -1,0 +1,31 @@
+import { defineConfig } from "vite";
+import composeTs, { type PwaOptions } from "compose-typescript/vite";
+
+const API = "http://localhost:8788";
+/** The browser only talks to one origin, so cookies work without CORS. A reverse proxy does the same in production. */
+const proxy = {
+  "/api": { target: API },
+  "/media": { target: API },
+  "/ws": { target: API, ws: true },
+};
+
+const pwa: PwaOptions = {
+  name: "Rukun", description: "Tempat kabar tetangga, teman lama, dan keluarga jauh bertemu.", lang: "id", categories: ["social"],
+  themeColor: "#ffffff", themeColorDark: "#23262b", backgroundColor: "#f0f2f5",
+  icons: ["/icon-192.png", "/icon-512.png", { src: "/icon-maskable-512.png", purpose: "maskable" }],
+  shortcuts: [{ name: "Obrolan", url: "/messages" }, { name: "Notifikasi", url: "/notifications" }],
+  rules: {
+    // Drawings of the sample data, the same for everyone. Nothing else is stored: answers of the API and uploaded files are personal.
+    "/media/generated/**": { strategy: "cache-first", maxEntries: 200, maxAgeSeconds: 30 * 24 * 60 * 60 },
+    "/media/**": "never", "/api/**": "never", "/ws": "never",
+  },
+  worker: "/src/worker.ts",
+  // Push messages can then be tried with `bun run dev` as well. Files are only stored by a build.
+  dev: true,
+};
+
+export default defineConfig({
+  plugins: [composeTs({ pwa })],
+  server: { port: 5174, strictPort: true, proxy },
+  preview: { port: 4174, strictPort: true, proxy },
+});

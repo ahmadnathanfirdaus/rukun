@@ -1,0 +1,8 @@
+{
+  "compilerOptions": {
+    "target": "ESNext", "module": "ESNext", "moduleResolution": "Bundler", "lib": ["ESNext"], "types": ["bun"],
+    "strict": true, "noUnusedLocals": true, "noEmit": true, "skipLibCheck": true, "allowImportingTsExtensions": true,
+    "resolveJsonModule": true
+  },
+  "include": ["src", "tests", "scripts", "seed"]
+}

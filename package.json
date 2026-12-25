@@ -1,0 +1,25 @@
+{
+  "name": "rukun",
+  "private": true,
+  "type": "module",
+  "packageManager": "bun@1.3.12",
+  "workspaces": [
+    "api",
+    "web",
+    "contract"
+  ],
+  "scripts": {
+    "dev": "bun scripts/run.ts dev",
+    "build": "bun run --cwd web build",
+    "preview": "bun scripts/run.ts preview",
+    "seed": "bun run --cwd api seed",
+    "test": "bun run test:api && bun run test:web",
+    "test:api": "bun run --cwd api test",
+    "test:web": "bun run --cwd web test",
+    "typecheck": "tsc -p api/tsconfig.json && tsc -p web/tsconfig.json"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.3.0",
+    "typescript": "^7.1.2"
+  }
+}

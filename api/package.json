@@ -1,0 +1,17 @@
+{
+  "name": "rukun-api",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "bun --watch src/main.ts",
+    "start": "bun src/main.ts",
+    "seed": "bun scripts/seed.ts",
+    "test": "bun test"
+  },
+  "dependencies": {
+    "rukun-contract": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.3.0"
+  }
+}
