@@ -2,6 +2,8 @@
 
 A sample social network built with [compose-typescript](https://github.com/ahmadnathanfirdaus/compose-typescript), and the place where new framework features are tried out.
 
+![The feed: stories at the top, a post with a drawing of a mountain, and friends who are online on the right](docs/pictures/feed.webp)
+
 ## Running it
 
 You need Bun 1.3+ and Node 22.12+. The app uses the framework from a folder next to it, so that both can change together. Register that folder once:
