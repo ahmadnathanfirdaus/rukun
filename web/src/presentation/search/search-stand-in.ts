@@ -1,4 +1,5 @@
-import { Colors, DisposableEffect, Element, Icon, IconButton, Modifier, rememberElementRef } from "compose-typescript";
+import { DisposableEffect, Element, Icon, Modifier, rememberElementRef } from "compose-typescript";
+import { Colors, IconButton } from "compose-typescript/ui";
 import { stringResource } from "../../resources/search/box/strings.ts";
 import { Icons } from "../shared/icons.ts";
 import { isWide, type SearchBoxState } from "./search-box-state.ts";

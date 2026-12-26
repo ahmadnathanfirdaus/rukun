@@ -1,7 +1,7 @@
-import {
-  Arrangement, Button, Colors, Column, Dialog, Form, Grid, Modifier, SecureTextField, Text, TextField, mutableStateOf, remember, rememberLocale, rememberViewModel,
-} from "compose-typescript";
-import { DatePickerField, formatDate, isLocalDate, rememberToday, type DateProblem } from "compose-typescript/date";
+import { Arrangement, Column, Form, Grid, Modifier, mutableStateOf, remember, rememberLocale, rememberViewModel } from "compose-typescript";
+import { Button, Colors, Dialog, SecureTextField, Text, TextField } from "compose-typescript/ui";
+import { formatDate, isLocalDate, rememberToday, type DateProblem } from "compose-typescript/date";
+import { DatePickerField } from "compose-typescript/ui/date";
 import { OLDEST_BIRTHDAY } from "../../domain/session/registration.ts";
 import { stringResource } from "../../resources/auth/strings.ts";
 import { DateTexts } from "../shared/date-texts.ts";

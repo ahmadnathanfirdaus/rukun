@@ -1,6 +1,7 @@
 import {
-  Animatable, Box, Colors, DisposableEffect, Element, Icon, Modifier, Text, key, remember, rememberElementRef, rememberUpdatedState, type ElementRef,
+  Animatable, Box, DisposableEffect, Element, Icon, Modifier, key, remember, rememberElementRef, rememberUpdatedState, type ElementRef,
 } from "compose-typescript";
+import { Colors, Text } from "compose-typescript/ui";
 import type { ReactionKind } from "rukun-contract";
 import { REACTION_KINDS } from "../../../domain/posts/reaction.ts";
 import { stringResource } from "../../../resources/posts/strings.ts";

@@ -1,7 +1,7 @@
 import {
-  Colors, Element, FocusRequester, Link, Modifier, RichText, Text, flushSync, key, mutableStateOf, remember, rememberSaveable, type ModifierChain,
-  type TextStyle,
+  Element, FocusRequester, Link, Modifier, flushSync, key, mutableStateOf, remember, rememberSaveable, type ModifierChain, type TextStyle,
 } from "compose-typescript";
+import { Colors, RichText, Text } from "compose-typescript/ui";
 import { foldText, splitText, type TextPart } from "../../../domain/posts/post-text.ts";
 import { stringResource } from "../../../resources/posts/strings.ts";
 import { Type } from "../../theme/theme.ts";

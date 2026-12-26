@@ -1,6 +1,5 @@
-import {
-  AlertDialog, Box, DropdownMenu, DropdownMenuItem, Icon, Modifier, Text, keepFocusInside, mutableStateOf, remember, type ModifierChain,
-} from "compose-typescript";
+import { Box, Icon, Modifier, keepFocusInside, mutableStateOf, remember, type ModifierChain } from "compose-typescript";
+import { AlertDialog, DropdownMenu, DropdownMenuItem, Text } from "compose-typescript/ui";
 import type { GroupSummary } from "rukun-contract";
 import { stringResource as commonString } from "../../../resources/common/strings.ts";
 import { stringResource } from "../../../resources/communities/groups/strings.ts";

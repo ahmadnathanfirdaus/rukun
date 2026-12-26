@@ -1,4 +1,5 @@
-import { Arrangement, Card as FrameworkCard, Colors, Modifier, type Content, type ModifierChain } from "compose-typescript";
+import { Arrangement, Modifier, type Content, type ModifierChain } from "compose-typescript";
+import { Card as FrameworkCard, Colors } from "compose-typescript/ui";
 import { Tones } from "../theme/theme.ts";
 
 /** White rounded surface that most content sits on. Pass padding(0) for edge-to-edge content. */

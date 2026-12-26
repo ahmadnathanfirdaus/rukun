@@ -1,5 +1,7 @@
-import { Box, Colors, DisposableEffect, Modifier } from "compose-typescript";
-import { AudioPlayer, rememberAudioPlayerState } from "compose-typescript/audio";
+import { Box, DisposableEffect, Modifier } from "compose-typescript";
+import { Colors } from "compose-typescript/ui";
+import { rememberAudioPlayerState } from "compose-typescript/audio";
+import { AudioPlayer } from "compose-typescript/ui/audio";
 import type { ChatMedia } from "../../../domain/messages/message-log.ts";
 import { stringResource } from "../../../resources/messages/strings.ts";
 import { Tones } from "../../theme/theme.ts";

@@ -1,4 +1,5 @@
-import { Box, Button, Colors, Icon, Modifier, Text } from "compose-typescript";
+import { Box, Icon, Modifier } from "compose-typescript";
+import { Button, Colors, Text } from "compose-typescript/ui";
 import { stringResource } from "../../resources/messages/strings.ts";
 import { RoundButton } from "../shared/buttons.ts";
 import { Icons } from "../shared/icons.ts";

@@ -1,4 +1,5 @@
-import { InfiniteList, type Content, type GridProps, type Pager } from "compose-typescript";
+import { type Content, type GridProps, type Pager } from "compose-typescript";
+import { InfiniteList } from "compose-typescript/ui";
 import { stringResource } from "../../resources/common/strings.ts";
 import { ErrorNotice, RowSkeletons } from "./states.ts";
 

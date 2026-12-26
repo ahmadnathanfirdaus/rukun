@@ -1,4 +1,4 @@
-import { Text } from "compose-typescript";
+import { Text } from "compose-typescript/ui";
 import { stringResource } from "../../../resources/posts/strings.ts";
 import { Type } from "../../theme/theme.ts";
 import { rememberPostOverlays, type PostServices } from "../store/post-overlays.ts";

@@ -1,7 +1,5 @@
-import {
-  Arrangement, ChipGroup, Colors, Column, Element, FilterChip, LazyVerticalGrid, Modifier, Text, TextField, key, rememberLazyGridState, rememberLocale, visibleIn,
-  type Pager,
-} from "compose-typescript";
+import { Arrangement, Column, Element, LazyVerticalGrid, Modifier, key, rememberLazyGridState, rememberLocale, visibleIn, type Pager } from "compose-typescript";
+import { ChipGroup, Colors, FilterChip, Text, TextField } from "compose-typescript/ui";
 import type { ListingCategory, ListingSummary } from "rukun-contract";
 import { NO_FILTER, listingAddress, withCondition } from "../../../domain/communities/marketplace/listing-filter.ts";
 import { LISTING_CATEGORIES, LISTING_CONDITIONS } from "../../../domain/communities/marketplace/listing.ts";

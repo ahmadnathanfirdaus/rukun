@@ -1,4 +1,5 @@
-import { Alignment, Box, Colors, Column, Element, Image, Modifier, Text, key, lazyComposable, mutableStateOf, remember } from "compose-typescript";
+import { Alignment, Box, Column, Element, Image, Modifier, key, lazyComposable, mutableStateOf, remember } from "compose-typescript";
+import { Colors, Text } from "compose-typescript/ui";
 import type { MediaItem } from "rukun-contract";
 import { stringResource } from "../../../resources/communities/marketplace/strings.ts";
 import { Icons } from "../../shared/icons.ts";

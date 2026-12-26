@@ -1,5 +1,6 @@
-import { Checkbox, TextArea, TextField } from "compose-typescript";
-import { DateTimePickerField, dateOf, localDateTime, plusMinutes, rememberToday } from "compose-typescript/date";
+import { Checkbox, TextArea, TextField } from "compose-typescript/ui";
+import { dateOf, localDateTime, plusMinutes, rememberToday } from "compose-typescript/date";
+import { DateTimePickerField } from "compose-typescript/ui/date";
 import { EVENT_LIMITS } from "../../../domain/communities/events/event.ts";
 import { stringResource } from "../../../resources/communities/events/strings.ts";
 import { DateTexts } from "../../shared/date-texts.ts";

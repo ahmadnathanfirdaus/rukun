@@ -1,4 +1,5 @@
-import { Box, DropdownMenu, DropdownMenuItem, Icon, LocalRouter, Modifier, Text, mutableStateOf, remember } from "compose-typescript";
+import { Box, Icon, LocalRouter, Modifier, mutableStateOf, remember } from "compose-typescript";
+import { DropdownMenu, DropdownMenuItem, Text } from "compose-typescript/ui";
 import { stringResource } from "../../../resources/posts/strings.ts";
 import { RoundButton } from "../../shared/buttons.ts";
 import { Icons } from "../../shared/icons.ts";

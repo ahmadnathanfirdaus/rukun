@@ -1,5 +1,7 @@
-import { Arrangement, Button, Column, Modifier, Row, Text } from "compose-typescript";
-import { ImageCropper, rememberImageCropper, type CropOptions } from "compose-typescript/image";
+import { Arrangement, Column, Modifier, Row } from "compose-typescript";
+import { Button, Text } from "compose-typescript/ui";
+import { rememberImageCropper, type CropOptions } from "compose-typescript/image";
+import { ImageCropper } from "compose-typescript/ui/image";
 import { PICTURE_SHAPE, type PictureKind } from "../../../domain/people/pictures.ts";
 import { stringResource } from "../../../resources/people/profile-editor/strings.ts";
 import { ActionButton } from "../../shared/buttons.ts";

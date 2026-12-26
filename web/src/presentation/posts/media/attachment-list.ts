@@ -1,5 +1,6 @@
-import { Alignment, Box, Colors, Column, Icon, LinearProgressIndicator, Modifier, ReorderableColumn, Row, Text, key, rememberLocale, type ReorderLabels } from "compose-typescript";
-import { FileThumbnail, UploadItem } from "compose-typescript/files";
+import { Alignment, Box, Column, Icon, Modifier, ReorderableColumn, Row, key, rememberLocale, type ReorderLabels } from "compose-typescript";
+import { Colors, LinearProgressIndicator, Text } from "compose-typescript/ui";
+import { FileThumbnail, UploadItem } from "compose-typescript/ui/files";
 import { PHOTO_LIMIT_BYTES, VIDEO_LIMIT_BYTES } from "../../../domain/posts/media.ts";
 import { getString, stringResource } from "../../../resources/posts/dialogs/strings.ts";
 import { RoundButton } from "../../shared/buttons.ts";

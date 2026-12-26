@@ -1,7 +1,5 @@
-import {
-  Alignment, Arrangement, Button, Colors, Element, FieldIconButton, Icon, Modifier, Row, SearchSuggestion, SearchSuggestionList, Text,
-  flushSync, key, rememberElementRef,
-} from "compose-typescript";
+import { Alignment, Arrangement, Element, Icon, Modifier, Row, flushSync, key, rememberElementRef } from "compose-typescript";
+import { Button, Colors, FieldIconButton, SearchSuggestion, SearchSuggestionList, Text } from "compose-typescript/ui";
 import { stringResource } from "../../resources/search/strings.ts";
 import { Icons } from "../shared/icons.ts";
 import { Type } from "../theme/theme.ts";

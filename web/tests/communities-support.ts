@@ -1,4 +1,5 @@
-import { CompositionLocalProvider, LocalLoadingLabels, type Content } from "compose-typescript";
+import { CompositionLocalProvider, type Content } from "compose-typescript";
+import { LocalLoadingLabels } from "compose-typescript/ui";
 import { getString } from "../src/resources/common/strings.ts";
 import { renderSignedIn as render } from "./support.ts";
 

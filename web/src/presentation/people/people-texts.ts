@@ -1,4 +1,5 @@
-import { rememberLocale, type PullToRefreshLabels } from "compose-typescript";
+import { rememberLocale } from "compose-typescript";
+import { type PullToRefreshLabels } from "compose-typescript/ui";
 import { stringResource } from "../../resources/people/strings.ts";
 import { formatCount } from "../shared/time.ts";
 

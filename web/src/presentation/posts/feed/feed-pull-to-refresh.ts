@@ -1,4 +1,5 @@
-import { Modifier, PullToRefreshBox, type Content } from "compose-typescript";
+import { Modifier, type Content } from "compose-typescript";
+import { PullToRefreshBox } from "compose-typescript/ui";
 import { stringResource } from "../../../resources/posts/strings.ts";
 
 /** Pulling down with a finger loads the newest posts. With the keyboard, Tab shows a button that does the same. */

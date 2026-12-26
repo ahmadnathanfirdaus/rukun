@@ -1,6 +1,5 @@
-import {
-  Alignment, Arrangement, Colors, Column, Element, LinkButton, Modifier, NavigationTabs, Text, UiStateContent, key, lazyComposable, type Pager,
-} from "compose-typescript";
+import { Alignment, Arrangement, Column, Element, Modifier, key, lazyComposable, type Pager } from "compose-typescript";
+import { Colors, LinkButton, NavigationTabs, Text, UiStateContent } from "compose-typescript/ui";
 import type { Page } from "rukun-contract";
 import { searchPath, SEARCH_TYPES, type SearchType } from "../../domain/search/search.ts";
 import { stringResource as common } from "../../resources/common/strings.ts";

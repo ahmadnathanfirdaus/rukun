@@ -1,4 +1,5 @@
-import { Arrangement, Colors, Column, Modifier, Row, Text, type Content } from "compose-typescript";
+import { Arrangement, Column, Modifier, Row, type Content } from "compose-typescript";
+import { Colors, Text } from "compose-typescript/ui";
 import { rememberAppUpdate, rememberInstallPrompt, type InstallGuide } from "compose-typescript/pwa";
 import { stringResource } from "../../resources/notifications/strings.ts";
 import { ActionButton } from "../shared/buttons.ts";

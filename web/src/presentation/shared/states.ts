@@ -1,4 +1,5 @@
-import { Alignment, Arrangement, Colors, Column, Icon, Modifier, SkeletonCard, SkeletonListItem, Text, key } from "compose-typescript";
+import { Alignment, Arrangement, Column, Icon, Modifier, key } from "compose-typescript";
+import { Colors, SkeletonCard, SkeletonListItem, Text } from "compose-typescript/ui";
 import { stringResource } from "../../resources/common/strings.ts";
 import { Type } from "../theme/theme.ts";
 import { ActionButton } from "./buttons.ts";

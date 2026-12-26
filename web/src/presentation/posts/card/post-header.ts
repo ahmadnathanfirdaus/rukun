@@ -1,4 +1,5 @@
-import { Alignment, Arrangement, Colors, Column, Link, Modifier, RichText, Row, Text, rememberLocale } from "compose-typescript";
+import { Alignment, Arrangement, Column, Link, Modifier, Row, rememberLocale } from "compose-typescript";
+import { Colors, RichText, Text } from "compose-typescript/ui";
 import { stringResource } from "../../../resources/posts/strings.ts";
 import { AvatarLink, PersonLink } from "../../shared/avatar.ts";
 import { formatDateTime, rememberTimeAgo } from "../../shared/time.ts";

@@ -1,5 +1,5 @@
 import { DisposableEffect, rememberLocale } from "compose-typescript";
-import { ImageViewer, type ImageViewerLabels, type ViewerItem } from "compose-typescript/image";
+import { ImageViewer, type ImageViewerLabels, type ViewerItem } from "compose-typescript/ui/image";
 import { stringResource as commonString } from "../../../resources/common/strings.ts";
 import { getString, stringResource } from "../../../resources/messages/strings.ts";
 import type { OpenedMediaProps } from "./opened-media.ts";

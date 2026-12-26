@@ -1,5 +1,7 @@
-import { Arrangement, Colors, Column, Element, Grid, LaunchedEffect, Modifier, Text, key, lazyComposable } from "compose-typescript";
-import { FileDropZone, onPasteFiles, type PickedFiles } from "compose-typescript/files";
+import { Arrangement, Column, Element, Grid, LaunchedEffect, Modifier, key, lazyComposable } from "compose-typescript";
+import { Colors, Text } from "compose-typescript/ui";
+import { onPasteFiles, type PickedFiles } from "compose-typescript/files";
+import { FileDropZone } from "compose-typescript/ui/files";
 import { LISTING_LIMITS } from "../../../domain/communities/marketplace/listing.ts";
 import { stringResource } from "../../../resources/communities/sell/strings.ts";
 import { ActionButton } from "../../shared/buttons.ts";

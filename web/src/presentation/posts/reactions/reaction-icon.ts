@@ -57,7 +57,7 @@ const DRAWINGS: Record<ReactionKind, { base: string; shapes: Shape[] }> = {
 
 /** Text in the color of a reaction, readable on light and dark cards. */
 export const reactionColor = (kind: ReactionKind): string => {
-  if (kind === "like") return "var(--k-primary)";
+  if (kind === "like") return "var(--ui-colors-primary)";
   if (kind === "love") return "light-dark(#c01f39, #ff8496)";
   if (kind === "angry") return "light-dark(#b0400e, #ff9d6b)";
   return "light-dark(#855900, #f6c945)";

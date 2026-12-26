@@ -1,4 +1,5 @@
-import { Colors, Element, Modifier, TextField } from "compose-typescript";
+import { Element, Modifier } from "compose-typescript";
+import { Colors, TextField } from "compose-typescript/ui";
 import { stringResource } from "../../resources/people/strings.ts";
 import { PagedItems } from "../shared/paged-items.ts";
 import { EmptyState } from "../shared/states.ts";

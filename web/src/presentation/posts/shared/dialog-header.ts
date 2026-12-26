@@ -1,4 +1,5 @@
-import { Alignment, Modifier, Row, Text } from "compose-typescript";
+import { Alignment, Modifier, Row } from "compose-typescript";
+import { Text } from "compose-typescript/ui";
 import { stringResource } from "../../../resources/common/strings.ts";
 import { RoundButton } from "../../shared/buttons.ts";
 import { Icons } from "../../shared/icons.ts";

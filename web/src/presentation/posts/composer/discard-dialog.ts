@@ -1,4 +1,5 @@
-import { AlertDialog, rememberNavigationBlocker } from "compose-typescript";
+import { rememberNavigationBlocker } from "compose-typescript";
+import { AlertDialog } from "compose-typescript/ui";
 import { stringResource } from "../../../resources/posts/dialogs/strings.ts";
 
 export interface DiscardDialogProps {

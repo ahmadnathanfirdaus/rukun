@@ -1,4 +1,5 @@
-import { Alignment, Box, Colors, Icon, Modifier } from "compose-typescript";
+import { Alignment, Box, Icon, Modifier } from "compose-typescript";
+import { Colors } from "compose-typescript/ui";
 
 /** Shared by the options below the search field. */
 export const OPTION_HEIGHT = 48;

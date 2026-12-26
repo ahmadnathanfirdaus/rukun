@@ -1,4 +1,5 @@
-import { Alignment, Arrangement, Box, Colors, Column, Icon, Link, Modifier, RichText, Text, rememberLocale, type MutableState } from "compose-typescript";
+import { Alignment, Arrangement, Box, Column, Icon, Link, Modifier, rememberLocale, type MutableState } from "compose-typescript";
+import { Colors, RichText, Text } from "compose-typescript/ui";
 import type { Notification } from "rukun-contract";
 import { stringResource } from "../../resources/notifications/strings.ts";
 import { Avatar } from "../shared/avatar.ts";

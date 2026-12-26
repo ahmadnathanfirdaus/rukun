@@ -1,4 +1,5 @@
-import { Alignment, Colors, Column, Icon, Modifier, Row, Text } from "compose-typescript";
+import { Alignment, Column, Icon, Modifier, Row } from "compose-typescript";
+import { Colors, Text } from "compose-typescript/ui";
 import type { Post } from "rukun-contract";
 import { stringResource } from "../../../resources/posts/strings.ts";
 import { Icons } from "../../shared/icons.ts";

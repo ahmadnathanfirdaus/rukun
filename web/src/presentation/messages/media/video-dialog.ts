@@ -1,5 +1,7 @@
-import { DisposableEffect, FullScreenDialog, Modifier } from "compose-typescript";
-import { VideoPlayer, rememberPlayerState } from "compose-typescript/video";
+import { DisposableEffect, Modifier } from "compose-typescript";
+import { FullScreenDialog } from "compose-typescript/ui";
+import { rememberPlayerState } from "compose-typescript/video";
+import { VideoPlayer } from "compose-typescript/ui/video";
 import type { ChatMedia } from "../../../domain/messages/message-log.ts";
 import { stringResource } from "../../../resources/common/strings.ts";
 import { RoundButton } from "../../shared/buttons.ts";

@@ -1,4 +1,5 @@
-import { Colors, Column, Alignment, Modifier, Text, rememberLocale, type ModifierChain } from "compose-typescript";
+import { Column, Alignment, Modifier, rememberLocale, type ModifierChain } from "compose-typescript";
+import { Colors, Text } from "compose-typescript/ui";
 import { Tones } from "../../theme/theme.ts";
 import { calendarPage } from "../dates.ts";
 

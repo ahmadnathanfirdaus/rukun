@@ -1,4 +1,5 @@
-import { Alignment, Arrangement, Colors, Column, Grid, Modifier, Row, Select, Text, TextField } from "compose-typescript";
+import { Alignment, Arrangement, Column, Grid, Modifier, Row } from "compose-typescript";
+import { Colors, Select, Text, TextField } from "compose-typescript/ui";
 import type { Feeling, Me } from "rukun-contract";
 import { FEELINGS, LOCATION_LIMIT, TEXT_LIMIT } from "../../../domain/posts/post-draft.ts";
 import { stringResource } from "../../../resources/posts/strings.ts";

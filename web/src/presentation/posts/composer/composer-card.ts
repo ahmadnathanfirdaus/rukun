@@ -1,4 +1,5 @@
-import { Alignment, Colors, Element, Modifier, Row, Text, mutableStateOf, remember, rememberSaveable } from "compose-typescript";
+import { Alignment, Element, Modifier, Row, mutableStateOf, remember, rememberSaveable } from "compose-typescript";
+import { Colors, Text } from "compose-typescript/ui";
 import { rememberFilePicker, type PickedFiles } from "compose-typescript/files";
 import { MEDIA_CHOICE } from "../../../domain/posts/media.ts";
 import { EMPTY_DRAFT, type PostDraft } from "../../../domain/posts/post-draft.ts";

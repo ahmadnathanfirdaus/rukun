@@ -1,4 +1,5 @@
-import { Alignment, Element, Icon, Image, Modifier, Row, Text, mutableStateOf, remember, type ModifierChain } from "compose-typescript";
+import { Alignment, Element, Icon, Image, Modifier, Row, mutableStateOf, remember, type ModifierChain } from "compose-typescript";
+import { Text } from "compose-typescript/ui";
 import { formatMediaTime } from "compose-typescript/video";
 import type { MediaItem } from "rukun-contract";
 import { Type } from "../../theme/theme.ts";

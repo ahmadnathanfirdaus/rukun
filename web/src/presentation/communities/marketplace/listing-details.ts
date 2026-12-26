@@ -1,4 +1,5 @@
-import { Alignment, Arrangement, Colors, Column, Element, Modifier, Row, Text } from "compose-typescript";
+import { Alignment, Arrangement, Column, Element, Modifier, Row } from "compose-typescript";
+import { Colors, Text } from "compose-typescript/ui";
 import type { ListingCategory, ListingCondition, UserSummary } from "rukun-contract";
 import { stringResource } from "../../../resources/communities/marketplace/strings.ts";
 import { AvatarLink, PersonLink } from "../../shared/avatar.ts";

@@ -1,4 +1,4 @@
-import type { VideoPlayerLabels } from "compose-typescript/video";
+import type { VideoPlayerLabels } from "compose-typescript/ui/video";
 import { stringResource as commonString } from "../../../resources/common/strings.ts";
 import { stringResource } from "../../../resources/posts/strings.ts";
 import { stringResource as viewerString } from "../../../resources/posts/viewer/strings.ts";

@@ -1,4 +1,5 @@
-import { Alignment, Arrangement, Colors, Column, Image, Link, Modifier, Row, Text, rememberLocale } from "compose-typescript";
+import { Alignment, Arrangement, Column, Image, Link, Modifier, Row, rememberLocale } from "compose-typescript";
+import { Colors, Text } from "compose-typescript/ui";
 import type { GroupSummary } from "rukun-contract";
 import { stringResource } from "../../resources/search/strings.ts";
 import { formatCount } from "../shared/time.ts";

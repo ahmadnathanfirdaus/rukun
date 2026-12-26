@@ -1,4 +1,5 @@
-import { Arrangement, Column, LocalRouter, Modifier, PullToRefreshBox, Text, rememberLocale } from "compose-typescript";
+import { Arrangement, Column, LocalRouter, Modifier, rememberLocale } from "compose-typescript";
+import { PullToRefreshBox, Text } from "compose-typescript/ui";
 import type { FriendRequest } from "rukun-contract";
 import { stringResource } from "../../resources/people/strings.ts";
 import { Card } from "../shared/card.ts";

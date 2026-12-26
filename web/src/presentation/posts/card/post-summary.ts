@@ -1,4 +1,5 @@
-import { Alignment, Arrangement, Colors, Element, Modifier, Row, Text, key, rememberLocale } from "compose-typescript";
+import { Alignment, Arrangement, Element, Modifier, Row, key, rememberLocale } from "compose-typescript";
+import { Colors, Text } from "compose-typescript/ui";
 import type { ReactionSummary } from "rukun-contract";
 import { formatCount } from "../../shared/time.ts";
 import { Type } from "../../theme/theme.ts";

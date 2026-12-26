@@ -1,4 +1,5 @@
-import { DisposableEffect, SearchBar, rememberSuggestions } from "compose-typescript";
+import { DisposableEffect, rememberSuggestions } from "compose-typescript";
+import { SearchBar } from "compose-typescript/ui";
 import { searchPath } from "../../domain/search/search.ts";
 import { stringResource as boxString } from "../../resources/search/box/strings.ts";
 import { stringResource } from "../../resources/search/strings.ts";

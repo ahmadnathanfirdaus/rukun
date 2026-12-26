@@ -1,4 +1,5 @@
-import { Arrangement, Colors, Column, Dialog, Modifier, Text, remember, rememberViewModel } from "compose-typescript";
+import { Arrangement, Column, Modifier, remember, rememberViewModel } from "compose-typescript";
+import { Colors, Dialog, Text } from "compose-typescript/ui";
 import type { NewStory } from "rukun-contract";
 import { STORY_TEXT_LIMIT } from "../../../domain/posts/story.ts";
 import { stringResource } from "../../../resources/posts/strings.ts";

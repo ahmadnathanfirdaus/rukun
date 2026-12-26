@@ -1,4 +1,5 @@
-import { Colors, Element, Image, Modifier } from "compose-typescript";
+import { Element, Image, Modifier } from "compose-typescript";
+import { Colors } from "compose-typescript/ui";
 import { coverBand } from "./bands.ts";
 
 /** Wide picture on top of a group or an event. */

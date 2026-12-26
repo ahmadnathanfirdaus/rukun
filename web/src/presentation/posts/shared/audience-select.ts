@@ -1,4 +1,5 @@
-import { Modifier, Select } from "compose-typescript";
+import { Modifier } from "compose-typescript";
+import { Select } from "compose-typescript/ui";
 import type { Audience } from "rukun-contract";
 import { AUDIENCES } from "../../../domain/posts/post-draft.ts";
 import { stringResource as dialogString } from "../../../resources/posts/dialogs/strings.ts";

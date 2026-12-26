@@ -1,4 +1,5 @@
-import { Box, Colors, Element, Grid, Image, Modifier, Text, derivedStateOf, key, remember, rememberId, type ModifierChain, type State } from "compose-typescript";
+import { Box, Element, Grid, Image, Modifier, derivedStateOf, key, remember, rememberId, type ModifierChain, type State } from "compose-typescript";
+import { Colors, Text } from "compose-typescript/ui";
 import type { MediaItem } from "rukun-contract";
 import { stringResource } from "../../../resources/posts/strings.ts";
 import { VideoPost } from "../media/video-post.ts";

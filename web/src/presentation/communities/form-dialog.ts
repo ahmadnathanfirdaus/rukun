@@ -1,6 +1,5 @@
-import {
-  AlertDialog, Alignment, Arrangement, Button, Column, Form, FullScreenDialog, Modifier, Row, Text, mutableStateOf, remember, type Content,
-} from "compose-typescript";
+import { Alignment, Arrangement, Column, Form, Modifier, Row, mutableStateOf, remember, type Content } from "compose-typescript";
+import { AlertDialog, Button, FullScreenDialog, Text } from "compose-typescript/ui";
 import { stringResource as commonString } from "../../resources/common/strings.ts";
 import { stringResource } from "../../resources/communities/strings.ts";
 import { RoundButton } from "../shared/buttons.ts";

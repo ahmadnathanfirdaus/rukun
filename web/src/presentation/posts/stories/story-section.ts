@@ -1,4 +1,5 @@
-import { DisposableEffect, Modifier, Row, Skeleton, key, mutableStateOf, remember, Element } from "compose-typescript";
+import { DisposableEffect, Modifier, Row, key, mutableStateOf, remember, Element } from "compose-typescript";
+import { Skeleton } from "compose-typescript/ui";
 import type { StoryTray } from "rukun-contract";
 import { stringResource } from "../../../resources/posts/strings.ts";
 import { Card } from "../../shared/card.ts";

@@ -1,7 +1,8 @@
 import {
-  AlertDialog, Arrangement, Button, Column, Form, FullScreenDialog, Grid, Modifier, Text, TextArea, TextField, flushSync, key, mutableStateOf,
-  remember, rememberElementRef, rememberLocale, rememberNavigationBlocker,
+  Arrangement, Column, Form, Grid, Modifier, flushSync, key, mutableStateOf, remember, rememberElementRef, rememberLocale,
+  rememberNavigationBlocker,
 } from "compose-typescript";
+import { AlertDialog, Button, FullScreenDialog, Text, TextArea, TextField } from "compose-typescript/ui";
 import { PROFILE_LIMITS } from "../../domain/people/profile-form.ts";
 import { stringResource as common } from "../../resources/common/strings.ts";
 import { getString, stringResource } from "../../resources/people/profile-editor/strings.ts";

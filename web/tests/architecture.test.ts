@@ -19,8 +19,8 @@ describe("layers", () => {
     expect(violations("data", ["data", "domain", "rukun-contract", "compose-typescript/network", "compose-typescript/files"])).toEqual([]);
   });
   it("presentation never touches data or raw HTTP", () => {
-    expect(violations("presentation", ["presentation", "domain", "resources", "di", "compose-typescript", "rukun-contract",
-      ...["audio", "date", "device", "files", "image", "permissions", "pwa", "video"].map((part) => `compose-typescript/${part}`)])).toEqual([]);
+    expect(violations("presentation", ["presentation", "domain", "resources", "di", "compose-typescript", "compose-typescript/ui", "rukun-contract",
+      ...["audio", "date", "device", "files", "image", "permissions", "pwa", "video", "ui/audio", "ui/date", "ui/files", "ui/image", "ui/video"].map((part) => `compose-typescript/${part}`)])).toEqual([]);
   });
 });
 

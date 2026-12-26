@@ -1,5 +1,5 @@
 import { rememberLocale } from "compose-typescript";
-import { ImageViewer } from "compose-typescript/image";
+import { ImageViewer } from "compose-typescript/ui/image";
 import type { MediaItem } from "rukun-contract";
 import { stringResource as commonString } from "../../../resources/common/strings.ts";
 import { getString, stringResource } from "../../../resources/communities/marketplace/strings.ts";

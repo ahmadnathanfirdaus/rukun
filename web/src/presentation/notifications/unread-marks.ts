@@ -1,4 +1,5 @@
-import { Badge, Colors, Modifier, type ModifierChain } from "compose-typescript";
+import { Modifier, type ModifierChain } from "compose-typescript";
+import { Badge, Colors } from "compose-typescript/ui";
 import { Tones } from "../theme/theme.ts";
 
 const corner = Modifier.position("absolute", { top: -4, right: -4 }).css({ "pointer-events": "none" });

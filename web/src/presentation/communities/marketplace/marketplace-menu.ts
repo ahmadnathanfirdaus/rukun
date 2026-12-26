@@ -1,4 +1,5 @@
-import { Icon, LinkButton, Modifier, Text } from "compose-typescript";
+import { Icon, Modifier } from "compose-typescript";
+import { LinkButton, Text } from "compose-typescript/ui";
 import { OWN_LISTINGS } from "../../../domain/communities/marketplace/own-listings.ts";
 import { stringResource } from "../../../resources/communities/marketplace/strings.ts";
 import { Icons } from "../../shared/icons.ts";

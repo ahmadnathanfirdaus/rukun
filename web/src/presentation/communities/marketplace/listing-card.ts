@@ -1,4 +1,5 @@
-import { Arrangement, Box, Alignment, Colors, Column, Image, Link, Modifier, Skeleton, Text, rememberLocale } from "compose-typescript";
+import { Arrangement, Box, Alignment, Column, Image, Link, Modifier, rememberLocale } from "compose-typescript";
+import { Colors, Skeleton, Text } from "compose-typescript/ui";
 import type { ListingSummary } from "rukun-contract";
 import { stringResource } from "../../../resources/communities/marketplace/strings.ts";
 import { Type } from "../../theme/theme.ts";

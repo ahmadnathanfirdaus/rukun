@@ -1,6 +1,5 @@
-import {
-  AlertDialog, Arrangement, Colors, Column, Element, Form, Modifier, Select, Text, TextArea, TextField, rememberLocale, rememberNavigationBlocker,
-} from "compose-typescript";
+import { Arrangement, Column, Element, Form, Modifier, rememberLocale, rememberNavigationBlocker } from "compose-typescript";
+import { AlertDialog, Colors, Select, Text, TextArea, TextField } from "compose-typescript/ui";
 import { LISTING_CATEGORIES, LISTING_CONDITIONS, LISTING_LIMITS, parsePrice, type ListingDraft } from "../../../domain/communities/marketplace/listing.ts";
 import { stringResource as marketString } from "../../../resources/communities/marketplace/strings.ts";
 import { stringResource } from "../../../resources/communities/sell/strings.ts";

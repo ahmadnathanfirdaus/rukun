@@ -1,4 +1,5 @@
-import { Colors, Modifier } from "compose-typescript";
+import { Modifier } from "compose-typescript";
+import { Colors } from "compose-typescript/ui";
 
 const WIDTH = 1100;
 const inset = (least: number) => ({ "padding-inline": `max(${least}px, calc((100% - ${WIDTH}px) / 2))` });

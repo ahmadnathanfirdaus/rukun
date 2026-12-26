@@ -1,4 +1,5 @@
-import { Colors, Column, DisposableEffect, InfiniteList, Modifier, Text, keepFocusInside } from "compose-typescript";
+import { Column, DisposableEffect, Modifier, keepFocusInside } from "compose-typescript";
+import { Colors, InfiniteList, Text } from "compose-typescript/ui";
 import { stringResource as commonString } from "../../../resources/common/strings.ts";
 import { stringResource } from "../../../resources/posts/strings.ts";
 import { Card } from "../../shared/card.ts";

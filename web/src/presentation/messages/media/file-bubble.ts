@@ -1,4 +1,5 @@
-import { Alignment, Box, Colors, Column, Element, Icon, Modifier, Text, rememberLocale } from "compose-typescript";
+import { Alignment, Box, Column, Element, Icon, Modifier, rememberLocale } from "compose-typescript";
+import { Colors, Text } from "compose-typescript/ui";
 import { formatBytes } from "compose-typescript/files";
 import type { ChatMedia } from "../../../domain/messages/message-log.ts";
 import { stringResource } from "../../../resources/messages/strings.ts";

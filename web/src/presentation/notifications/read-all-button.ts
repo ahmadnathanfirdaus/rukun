@@ -1,4 +1,5 @@
-import { Button, Colors, Modifier, Text, rememberLocale } from "compose-typescript";
+import { Modifier, rememberLocale } from "compose-typescript";
+import { Button, Colors, Text } from "compose-typescript/ui";
 import { getString } from "../../resources/common/strings.ts";
 import { stringResource } from "../../resources/notifications/strings.ts";
 import { messages } from "../shell/locals.ts";

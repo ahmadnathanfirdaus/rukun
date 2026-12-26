@@ -1,4 +1,5 @@
-import { Alignment, Arrangement, Modifier, Row, Text, type MutableState } from "compose-typescript";
+import { Alignment, Arrangement, Modifier, Row, type MutableState } from "compose-typescript";
+import { Text } from "compose-typescript/ui";
 import { stringResource } from "../../resources/messages/strings.ts";
 import type { AlertCenter } from "../notifications/alerts/alert-center.ts";
 import { PopupFooter } from "../notifications/header-popup.ts";

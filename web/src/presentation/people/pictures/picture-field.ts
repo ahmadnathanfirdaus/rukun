@@ -1,5 +1,7 @@
-import { Alignment, Arrangement, CircularProgressIndicator, Colors, Column, Image, Modifier, Row, Text, rememberLocale, type ModifierChain } from "compose-typescript";
-import { UploadItem, rememberObjectUrl, type UploadLabels } from "compose-typescript/files";
+import { Alignment, Arrangement, Column, Image, Modifier, Row, rememberLocale, type ModifierChain } from "compose-typescript";
+import { CircularProgressIndicator, Colors, Text } from "compose-typescript/ui";
+import { rememberObjectUrl } from "compose-typescript/files";
+import { UploadItem, type UploadLabels } from "compose-typescript/ui/files";
 import { PICTURE_FIELD, PICTURE_SHAPE, type PictureKind } from "../../../domain/people/pictures.ts";
 import { stringResource as common } from "../../../resources/common/strings.ts";
 import { getString, stringResource } from "../../../resources/people/profile-editor/strings.ts";

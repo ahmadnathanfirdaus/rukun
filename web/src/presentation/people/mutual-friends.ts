@@ -1,4 +1,5 @@
-import { Alignment, Arrangement, Colors, Image, Modifier, Row, Text, key } from "compose-typescript";
+import { Alignment, Arrangement, Image, Modifier, Row, key } from "compose-typescript";
+import { Colors, Text } from "compose-typescript/ui";
 import type { PersonCard } from "rukun-contract";
 import { Type } from "../theme/theme.ts";
 import { rememberMutualText } from "./people-texts.ts";

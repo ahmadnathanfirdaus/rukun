@@ -1,7 +1,7 @@
 import {
-  Alignment, Announcement, Box, Column, DisposableEffect, Element, FullScreenDialog, Image, Modifier, Row, Text, key, remember, rememberLocale,
-  rememberViewModel,
+  Alignment, Announcement, Box, Column, DisposableEffect, Element, Image, Modifier, Row, key, remember, rememberLocale, rememberViewModel,
 } from "compose-typescript";
+import { FullScreenDialog, Text } from "compose-typescript/ui";
 import type { Story, StoryTray } from "rukun-contract";
 import { videoOf } from "../../../domain/posts/story.ts";
 import { stringResource as commonString } from "../../../resources/common/strings.ts";

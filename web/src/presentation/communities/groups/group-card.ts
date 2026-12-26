@@ -1,4 +1,5 @@
-import { Arrangement, Colors, Column, Element, Image, Link, Modifier, Skeleton, Text, rememberLocale } from "compose-typescript";
+import { Arrangement, Column, Element, Image, Link, Modifier, rememberLocale } from "compose-typescript";
+import { Colors, Skeleton, Text } from "compose-typescript/ui";
 import type { GroupSummary } from "rukun-contract";
 import { Card } from "../../shared/card.ts";
 import { Type } from "../../theme/theme.ts";

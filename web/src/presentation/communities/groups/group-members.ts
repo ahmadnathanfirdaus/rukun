@@ -1,4 +1,5 @@
-import { Alignment, Arrangement, Colors, Column, LaunchedEffect, LazyColumn, Modifier, Row, Text, rememberLazyListState, rememberLocale, type Pager } from "compose-typescript";
+import { Alignment, Arrangement, Column, LaunchedEffect, LazyColumn, Modifier, Row, rememberLazyListState, rememberLocale, type Pager } from "compose-typescript";
+import { Colors, Text } from "compose-typescript/ui";
 import type { Group, GroupMember } from "rukun-contract";
 import { canAnswerRequests } from "../../../domain/communities/groups/group.ts";
 import { stringResource } from "../../../resources/communities/groups/strings.ts";

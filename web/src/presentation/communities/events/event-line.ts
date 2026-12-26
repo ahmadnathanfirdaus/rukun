@@ -1,4 +1,5 @@
-import { Arrangement, Colors, Column, Link, Modifier, Row, Text, rememberLocale } from "compose-typescript";
+import { Arrangement, Column, Link, Modifier, Row, rememberLocale } from "compose-typescript";
+import { Colors, Text } from "compose-typescript/ui";
 import type { EventSummary } from "rukun-contract";
 import { stringResource } from "../../../resources/communities/home/strings.ts";
 import { Tones, Type } from "../../theme/theme.ts";

@@ -1,5 +1,7 @@
-import { Box, DisposableEffect, Element, Icon, Modifier, Text, rememberElementRef, type ElementRef } from "compose-typescript";
-import { AutoplayWhenVisible, VideoPlayer, VideoSurface, formatMediaTime, rememberPlayerState, type PlayerState } from "compose-typescript/video";
+import { Box, DisposableEffect, Element, Icon, Modifier, rememberElementRef, type ElementRef } from "compose-typescript";
+import { Text } from "compose-typescript/ui";
+import { AutoplayWhenVisible, VideoSurface, formatMediaTime, rememberPlayerState, type PlayerState } from "compose-typescript/video";
+import { VideoPlayer } from "compose-typescript/ui/video";
 import type { MediaItem } from "rukun-contract";
 import { stringResource } from "../../../resources/posts/viewer/strings.ts";
 import { Type } from "../../theme/theme.ts";

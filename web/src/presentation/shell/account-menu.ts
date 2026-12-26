@@ -1,7 +1,5 @@
-import {
-  Box, Colors, Divider, DropdownMenu, DropdownMenuItem, Element, Icon, LocalRouter, Modifier, Text, mutableStateOf, remember, rememberColorMode,
-  setColorMode,
-} from "compose-typescript";
+import { Box, Element, Icon, LocalRouter, Modifier, mutableStateOf, remember, rememberColorMode, setColorMode } from "compose-typescript";
+import { Colors, Divider, DropdownMenu, DropdownMenuItem, Text } from "compose-typescript/ui";
 import type { Me } from "rukun-contract";
 import { session } from "../../di/session.ts";
 import { stringResource } from "../../resources/shell/strings.ts";

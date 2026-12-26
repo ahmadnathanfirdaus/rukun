@@ -1,4 +1,5 @@
-import { Alignment, Arrangement, Colors, Image, Link, Modifier, Row, Text } from "compose-typescript";
+import { Alignment, Arrangement, Image, Link, Modifier, Row } from "compose-typescript";
+import { Colors, Text } from "compose-typescript/ui";
 import type { GroupSummary } from "rukun-contract";
 import { Tones, Type } from "../../theme/theme.ts";
 

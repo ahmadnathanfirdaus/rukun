@@ -1,4 +1,5 @@
-import { Box, Colors, Element, Image, Link, Modifier, Text, type ModifierChain } from "compose-typescript";
+import { Box, Element, Image, Link, Modifier, type ModifierChain } from "compose-typescript";
+import { Colors, Text } from "compose-typescript/ui";
 import type { UserSummary } from "rukun-contract";
 import { Tones, Type } from "../theme/theme.ts";
 

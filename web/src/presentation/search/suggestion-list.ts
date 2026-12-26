@@ -1,4 +1,5 @@
-import { Colors, Column, HighlightedText, Image, Modifier, SearchSuggestion, SearchSuggestionList, Text, key } from "compose-typescript";
+import { Column, Image, Modifier, key } from "compose-typescript";
+import { Colors, HighlightedText, SearchSuggestion, SearchSuggestionList, Text } from "compose-typescript/ui";
 import type { PersonCard } from "rukun-contract";
 import { stringResource } from "../../resources/search/strings.ts";
 import { rememberMutualText } from "../people/people-texts.ts";

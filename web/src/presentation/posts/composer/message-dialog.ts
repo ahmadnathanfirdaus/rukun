@@ -1,4 +1,5 @@
-import { Arrangement, Colors, Column, Modifier, Text, rememberViewModel } from "compose-typescript";
+import { Arrangement, Column, Modifier, rememberViewModel } from "compose-typescript";
+import { Colors, Text } from "compose-typescript/ui";
 import type { Audience } from "rukun-contract";
 import { stringResource } from "../../../resources/posts/dialogs/strings.ts";
 import { ActionButton } from "../../shared/buttons.ts";

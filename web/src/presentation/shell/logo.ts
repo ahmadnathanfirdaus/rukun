@@ -1,4 +1,5 @@
-import { Colors, Element } from "compose-typescript";
+import { Element } from "compose-typescript";
+import { Colors } from "compose-typescript/ui";
 
 /** The "R" mark in a circle. */
 export const LogoMark = (size: number) => {

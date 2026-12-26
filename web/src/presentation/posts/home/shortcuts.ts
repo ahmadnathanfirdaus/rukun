@@ -1,4 +1,5 @@
-import { Alignment, Colors, Element, Icon, Link, Modifier, Row, Text, key, type Content } from "compose-typescript";
+import { Alignment, Element, Icon, Link, Modifier, Row, key, type Content } from "compose-typescript";
+import { Colors, Text } from "compose-typescript/ui";
 import { stringResource } from "../../../resources/posts/strings.ts";
 import { Avatar } from "../../shared/avatar.ts";
 import { Icons } from "../../shared/icons.ts";

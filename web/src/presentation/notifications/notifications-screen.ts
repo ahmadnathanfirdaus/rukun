@@ -1,4 +1,5 @@
-import { Alignment, Arrangement, Modifier, Row, Text } from "compose-typescript";
+import { Alignment, Arrangement, Modifier, Row } from "compose-typescript";
+import { Text } from "compose-typescript/ui";
 import { stringResource } from "../../resources/notifications/strings.ts";
 import { Card } from "../shared/card.ts";
 import { CenterColumn } from "../shared/columns.ts";

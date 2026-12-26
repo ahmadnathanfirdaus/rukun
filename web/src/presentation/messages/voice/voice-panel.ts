@@ -1,5 +1,7 @@
-import { Colors, Column, DisposableEffect, FocusRequester, Modifier, remember } from "compose-typescript";
-import { AudioPlayer, Waveform, type AudioRecorderState, type AudioRecording } from "compose-typescript/audio";
+import { Column, DisposableEffect, FocusRequester, Modifier, remember } from "compose-typescript";
+import { Colors } from "compose-typescript/ui";
+import { type AudioRecorderState, type AudioRecording } from "compose-typescript/audio";
+import { AudioPlayer, Waveform } from "compose-typescript/ui/audio";
 import { rememberObjectUrl } from "compose-typescript/files";
 import { stringResource } from "../../../resources/messages/strings.ts";
 import { RoundButton } from "../../shared/buttons.ts";

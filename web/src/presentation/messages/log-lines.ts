@@ -1,4 +1,5 @@
-import { Alignment, Arrangement, Box, Colors, Modifier, Row, Text, rememberLocale } from "compose-typescript";
+import { Alignment, Arrangement, Box, Modifier, Row, rememberLocale } from "compose-typescript";
+import { Colors, Text } from "compose-typescript/ui";
 import { stringResource } from "../../resources/messages/strings.ts";
 import { Type } from "../theme/theme.ts";
 import { formatSectionTime } from "./section-time.ts";

@@ -1,4 +1,5 @@
-import { Arrangement, Colors, Column, Element, LazyColumn, Modifier, Text, keepFocusInside, rememberDelayedVisible, type State } from "compose-typescript";
+import { Arrangement, Column, Element, LazyColumn, Modifier, keepFocusInside, rememberDelayedVisible, type State } from "compose-typescript";
+import { Colors, Text } from "compose-typescript/ui";
 import { stringResource } from "../../../resources/posts/comments/strings.ts";
 import { ErrorNotice, RowSkeletons } from "../../shared/states.ts";
 import { Type } from "../../theme/theme.ts";

@@ -1,4 +1,5 @@
-import { AlertDialog, Alignment, Arrangement, Colors, Column, Icon, Modifier, Row, Skeleton, Text, rememberLocale, type Content } from "compose-typescript";
+import { Alignment, Arrangement, Column, Icon, Modifier, Row, rememberLocale, type Content } from "compose-typescript";
+import { AlertDialog, Colors, Skeleton, Text } from "compose-typescript/ui";
 import type { EventDetail } from "rukun-contract";
 import { canAnswer } from "../../../domain/communities/events/event.ts";
 import { stringResource } from "../../../resources/communities/events/strings.ts";

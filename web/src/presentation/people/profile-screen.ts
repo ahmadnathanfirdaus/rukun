@@ -1,4 +1,5 @@
-import { Alignment, Colors, Column, DisposableEffect, LocalRouter, Modifier, PullToRefreshBox, Skeleton, UiStateContent, remember } from "compose-typescript";
+import { Alignment, Column, DisposableEffect, LocalRouter, Modifier, remember } from "compose-typescript";
+import { Colors, PullToRefreshBox, Skeleton, UiStateContent } from "compose-typescript/ui";
 import { stringResource as common } from "../../resources/common/strings.ts";
 import { stringResource } from "../../resources/people/strings.ts";
 import { CenterColumn } from "../shared/columns.ts";

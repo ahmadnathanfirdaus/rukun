@@ -1,5 +1,7 @@
-import { Alignment, Box, Colors, Modifier, Text } from "compose-typescript";
-import { FileDropZone, onPasteFiles } from "compose-typescript/files";
+import { Alignment, Box, Modifier } from "compose-typescript";
+import { Colors, Text } from "compose-typescript/ui";
+import { onPasteFiles } from "compose-typescript/files";
+import { FileDropZone } from "compose-typescript/ui/files";
 import { MEDIA_CHOICE } from "../../../domain/posts/media.ts";
 import { stringResource } from "../../../resources/posts/dialogs/strings.ts";
 import { Type } from "../../theme/theme.ts";

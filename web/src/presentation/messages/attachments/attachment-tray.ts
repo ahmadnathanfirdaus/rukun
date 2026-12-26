@@ -1,4 +1,5 @@
-import { Alignment, Arrangement, Box, Button, Colors, Column, Element, Icon, Image, Modifier, Popup, Row, Text, key, mutableStateOf, remember, rememberLocale } from "compose-typescript";
+import { Alignment, Arrangement, Box, Column, Element, Icon, Image, Modifier, Row, key, mutableStateOf, remember, rememberLocale } from "compose-typescript";
+import { Button, Colors, Popup, Text } from "compose-typescript/ui";
 import { formatBytes, type PickProblem } from "compose-typescript/files";
 import { MAX_ATTACHMENTS, MAX_BYTES } from "../../../domain/messages/attachment-rules.ts";
 import { stringResource as commonString } from "../../../resources/common/strings.ts";

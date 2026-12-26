@@ -1,4 +1,5 @@
-import { Alignment, Arrangement, Box, Colors, Modifier, Row, SkeletonListItem, type Content } from "compose-typescript";
+import { Alignment, Arrangement, Box, Modifier, Row, type Content } from "compose-typescript";
+import { Colors, SkeletonListItem } from "compose-typescript/ui";
 import { PartFailed } from "../notifications/part-failed.ts";
 import { BOTTOM_BAR_HEIGHT, Tones } from "../theme/theme.ts";
 import { KEYBOARD_INSET, followKeyboard } from "./keyboard-inset.ts";

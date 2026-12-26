@@ -1,7 +1,7 @@
 import {
-  AlertDialog, Alignment, Arrangement, Badge, Colors, Column, Element, Modifier, Row, Text, keepFocusInside, key, mutableStateOf, remember,
-  rememberLocale,
+  Alignment, Arrangement, Column, Element, Modifier, Row, keepFocusInside, key, mutableStateOf, remember, rememberLocale,
 } from "compose-typescript";
+import { AlertDialog, Badge, Colors, Text } from "compose-typescript/ui";
 import type { GroupMember } from "rukun-contract";
 import { stringResource as commonString } from "../../../resources/common/strings.ts";
 import { stringResource } from "../../../resources/communities/groups/strings.ts";

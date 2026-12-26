@@ -1,4 +1,5 @@
-import { Alignment, Arrangement, Colors, Column, DisposableEffect, Modifier, Text, mutableStateOf, remember, rememberUpdatedState } from "compose-typescript";
+import { Alignment, Arrangement, Column, DisposableEffect, Modifier, mutableStateOf, remember, rememberUpdatedState } from "compose-typescript";
+import { Colors, Text } from "compose-typescript/ui";
 import { stringResource as commonString } from "../../resources/common/strings.ts";
 import { stringResource } from "../../resources/header/strings.ts";
 import { ActionButton } from "../shared/buttons.ts";

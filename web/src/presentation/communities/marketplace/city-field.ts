@@ -1,4 +1,5 @@
-import { AlertDialog, Arrangement, Colors, Column, Modifier, Text, TextField, mutableStateOf, remember } from "compose-typescript";
+import { Arrangement, Column, Modifier, mutableStateOf, remember } from "compose-typescript";
+import { AlertDialog, Colors, Text, TextField } from "compose-typescript/ui";
 import { rememberLocation } from "compose-typescript/device";
 import { rememberPermissionState } from "compose-typescript/permissions";
 import { nearestCity } from "../../../domain/communities/marketplace/cities.ts";

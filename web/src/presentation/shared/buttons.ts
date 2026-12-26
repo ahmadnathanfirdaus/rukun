@@ -1,4 +1,5 @@
-import { Button, Colors, Icon, IconButton, Modifier, Text, type ModifierChain } from "compose-typescript";
+import { Icon, Modifier, type ModifierChain } from "compose-typescript";
+import { Button, Colors, IconButton, Text } from "compose-typescript/ui";
 
 const compact = Modifier.heightIn({ min: 36 }).padding({ horizontal: 12, vertical: 6 }).borderRadius(6).css({ "font-size": "0.9375rem", "white-space": "nowrap" });
 const neutral = Modifier.background(Colors.secondaryContainer).color(Colors.onSecondaryContainer);

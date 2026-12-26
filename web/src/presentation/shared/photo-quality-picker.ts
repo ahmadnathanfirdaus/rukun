@@ -1,4 +1,5 @@
-import { ImageQualityPicker, type ImagePresetName } from "compose-typescript/image";
+import { type ImagePresetName } from "compose-typescript/image";
+import { ImageQualityPicker } from "compose-typescript/ui/image";
 import { stringResource } from "../../resources/common/strings.ts";
 import { PHOTO_QUALITY_KEY } from "./photo-quality.ts";
 

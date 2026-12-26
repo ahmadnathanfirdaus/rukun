@@ -1,6 +1,6 @@
 import { rememberLocale } from "compose-typescript";
-import type { AudioPlayerLabels } from "compose-typescript/audio";
-import type { VideoPlayerLabels } from "compose-typescript/video";
+import type { AudioPlayerLabels } from "compose-typescript/ui/audio";
+import type { VideoPlayerLabels } from "compose-typescript/ui/video";
 import { stringResource as commonString } from "../../../resources/common/strings.ts";
 import { getString, stringResource } from "../../../resources/messages/strings.ts";
 

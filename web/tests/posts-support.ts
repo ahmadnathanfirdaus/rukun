@@ -1,4 +1,5 @@
-import { CompositionLocalProvider, LocalLoadingLabels, flushSync, type Content } from "compose-typescript";
+import { CompositionLocalProvider, flushSync, type Content } from "compose-typescript";
+import { LocalLoadingLabels } from "compose-typescript/ui";
 import { createUploadManager } from "compose-typescript/files";
 import type { Comment, MediaItem, Page, Story, StoryTray, UploadCompletion } from "rukun-contract";
 import { vi } from "vitest";

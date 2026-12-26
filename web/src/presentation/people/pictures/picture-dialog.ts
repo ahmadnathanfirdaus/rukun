@@ -1,4 +1,5 @@
-import { Column, Colors, FullScreenDialog, Modifier, Text, Arrangement, mutableStateOf, remember } from "compose-typescript";
+import { Column, Modifier, Arrangement, mutableStateOf, remember } from "compose-typescript";
+import { Colors, FullScreenDialog, Text } from "compose-typescript/ui";
 import type { CropOptions } from "compose-typescript/image";
 import type { PictureKind } from "../../../domain/people/pictures.ts";
 import { stringResource } from "../../../resources/people/profile-editor/strings.ts";

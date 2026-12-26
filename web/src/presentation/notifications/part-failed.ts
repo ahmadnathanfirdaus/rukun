@@ -1,4 +1,5 @@
-import { Alignment, Arrangement, Column, Modifier, Text } from "compose-typescript";
+import { Alignment, Arrangement, Column, Modifier } from "compose-typescript";
+import { Text } from "compose-typescript/ui";
 import { stringResource } from "../../resources/common/strings.ts";
 import { ActionButton } from "../shared/buttons.ts";
 import { Type } from "../theme/theme.ts";

@@ -1,4 +1,5 @@
-import { Alignment, Box, CircularProgressIndicator, Modifier, lazyComposable, rememberDelayedVisible } from "compose-typescript";
+import { Alignment, Box, Modifier, lazyComposable, rememberDelayedVisible } from "compose-typescript";
+import { CircularProgressIndicator } from "compose-typescript/ui";
 import { stringResource as common } from "../../../resources/common/strings.ts";
 import { ErrorNotice } from "../../shared/states.ts";
 

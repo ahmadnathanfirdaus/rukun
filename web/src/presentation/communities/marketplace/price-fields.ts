@@ -1,4 +1,5 @@
-import { Colors, Element, Grid, Modifier, NumberVisualTransformation, RangeSlider, Text, TextField, rememberLocale } from "compose-typescript";
+import { Element, Grid, Modifier, NumberVisualTransformation, rememberLocale } from "compose-typescript";
+import { Colors, RangeSlider, Text, TextField } from "compose-typescript/ui";
 import { LISTING_LIMITS } from "../../../domain/communities/marketplace/listing.ts";
 import { NO_LIMIT, PRICE_STOPS } from "../../../domain/communities/marketplace/price-scale.ts";
 import { stringResource } from "../../../resources/communities/marketplace/strings.ts";

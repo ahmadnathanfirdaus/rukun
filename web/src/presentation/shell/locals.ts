@@ -1,4 +1,5 @@
-import { SnackbarHostState, compositionLocalOf } from "compose-typescript";
+import { compositionLocalOf } from "compose-typescript";
+import { SnackbarHostState } from "compose-typescript/ui";
 import type { Me } from "rukun-contract";
 
 export const LocalMe = compositionLocalOf<Me>(() => {

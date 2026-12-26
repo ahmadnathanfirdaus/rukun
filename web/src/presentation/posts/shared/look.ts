@@ -1,4 +1,5 @@
-import { Colors, Modifier } from "compose-typescript";
+import { Modifier } from "compose-typescript";
+import { Colors } from "compose-typescript/ui";
 import { Tones } from "../../theme/theme.ts";
 
 const plain = Modifier.css({ border: "0", background: "none", cursor: "pointer", color: "inherit" });

@@ -1,7 +1,7 @@
+import { Box, Icon, Modifier, mutableStateOf, remember, widgetCss, type Content } from "compose-typescript";
 import {
-  Box, Colors, DropdownMenu, DropdownMenuItem, Icon, Modifier, SwipeToDismissBox, Text, mutableStateOf, remember, rememberSwipeToDismissState,
-  widgetCss, type Content, type SwipeToDismissState,
-} from "compose-typescript";
+  Colors, DropdownMenu, DropdownMenuItem, SwipeToDismissBox, Text, rememberSwipeToDismissState, type SwipeToDismissState,
+} from "compose-typescript/ui";
 import { RoundButton } from "../shared/buttons.ts";
 import { Icons } from "../shared/icons.ts";
 import { Type } from "../theme/theme.ts";

@@ -1,4 +1,5 @@
-import { Alignment, Arrangement, Colors, Modifier, Row, Text } from "compose-typescript";
+import { Alignment, Arrangement, Modifier, Row } from "compose-typescript";
+import { Colors, Text } from "compose-typescript/ui";
 import type { DeviceErrorKind } from "compose-typescript/permissions";
 import { stringResource as commonString } from "../../../resources/common/strings.ts";
 import { stringResource } from "../../../resources/messages/strings.ts";

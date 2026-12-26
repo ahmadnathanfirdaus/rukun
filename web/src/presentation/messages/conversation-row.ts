@@ -1,4 +1,5 @@
-import { Arrangement, Colors, Column, Element, Link, Modifier, Row, Text, remember, rememberLocale } from "compose-typescript";
+import { Arrangement, Column, Element, Link, Modifier, Row, remember, rememberLocale } from "compose-typescript";
+import { Colors, Text } from "compose-typescript/ui";
 import type { Conversation } from "rukun-contract";
 import { stringResource } from "../../resources/messages/strings.ts";
 import { popupRow } from "../notifications/header-popup.ts";

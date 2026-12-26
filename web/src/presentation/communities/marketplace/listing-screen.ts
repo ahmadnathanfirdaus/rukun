@@ -1,4 +1,5 @@
-import { AlertDialog, Arrangement, Colors, Column, Divider, Element, Modifier, Row, Skeleton, rememberLocale } from "compose-typescript";
+import { Arrangement, Column, Element, Modifier, Row, rememberLocale } from "compose-typescript";
+import { AlertDialog, Colors, Divider, Skeleton } from "compose-typescript/ui";
 import type { Listing } from "rukun-contract";
 import { stringResource as commonString } from "../../../resources/common/strings.ts";
 import { stringResource } from "../../../resources/communities/marketplace/strings.ts";

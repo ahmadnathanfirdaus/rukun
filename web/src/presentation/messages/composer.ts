@@ -1,7 +1,7 @@
 import {
-  Alignment, Arrangement, Box, Colors, DisposableEffect, DropdownMenu, DropdownMenuItem, FocusRequester, Icon, Modifier, Row, Text, TextArea,
-  lazyComposable, mutableStateOf, remember,
+  Alignment, Arrangement, Box, DisposableEffect, FocusRequester, Icon, Modifier, Row, lazyComposable, mutableStateOf, remember,
 } from "compose-typescript";
+import { Colors, DropdownMenu, DropdownMenuItem, Text, TextArea } from "compose-typescript/ui";
 import { onPasteFiles, rememberFilePicker, type PickedFiles } from "compose-typescript/files";
 import { rememberPermissionState } from "compose-typescript/permissions";
 import { ATTACHMENT_ACCEPT, FILE_ACCEPT, PICTURE_ACCEPT } from "../../domain/messages/attachment-rules.ts";
@@ -40,7 +40,7 @@ const microphoneLook = quiet.css({ "touch-action": "none", "user-select": "none"
 const heldLook = microphoneLook.position("relative").zIndex(2).background(Colors.primary).color(Colors.onPrimary).css({ transform: "scale(1.25)" });
 /** The field of the framework in the look of Rukun: gray, round, and without a border. */
 const fieldLook = Modifier.weight(1).css({
-  "--k-surface": Colors.surfaceVariant, "--k-control-outline": "transparent", "--k-shape-small": "22px",
+  "--ui-colors-surface": Colors.surfaceVariant, "--ui-colors-controlOutline": "transparent", "--ui-corners-small": "22px",
   "font-size": "max(1rem, 16px)", "line-height": String(Type.body.lineHeight),
 });
 

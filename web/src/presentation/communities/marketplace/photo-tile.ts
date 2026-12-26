@@ -1,4 +1,5 @@
-import { Alignment, Arrangement, Box, Colors, Column, Icon, Image, LinearProgressIndicator, Modifier, Text, type ReorderableItemScope } from "compose-typescript";
+import { Alignment, Arrangement, Box, Column, Icon, Image, Modifier, type ReorderableItemScope } from "compose-typescript";
+import { Colors, LinearProgressIndicator, Text } from "compose-typescript/ui";
 import { rememberObjectUrl } from "compose-typescript/files";
 import { stringResource as commonString } from "../../../resources/common/strings.ts";
 import { stringResource } from "../../../resources/communities/sell/strings.ts";

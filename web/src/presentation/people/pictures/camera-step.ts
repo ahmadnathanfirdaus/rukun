@@ -1,8 +1,9 @@
 import {
-  Alignment, Arrangement, Box, Button, Colors, Column, Icon, LaunchedEffect, Modifier, Row, Text, mutableStateOf, remember,
+  Alignment, Arrangement, Box, Column, Icon, LaunchedEffect, Modifier, Row, mutableStateOf, remember,
 } from "compose-typescript";
+import { Button, Colors, Text, PermissionGate } from "compose-typescript/ui";
 import { CameraPreview, rememberCamera } from "compose-typescript/device";
-import { PermissionGate, rememberPermissionState, type DeviceErrorKind } from "compose-typescript/permissions";
+import { rememberPermissionState, type DeviceErrorKind } from "compose-typescript/permissions";
 import type { PictureKind } from "../../../domain/people/pictures.ts";
 import { stringResource } from "../../../resources/people/profile-editor/strings.ts";
 import { ActionButton, RoundButton } from "../../shared/buttons.ts";

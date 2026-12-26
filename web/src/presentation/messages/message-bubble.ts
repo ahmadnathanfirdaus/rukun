@@ -1,4 +1,5 @@
-import { Alignment, Arrangement, Box, Button, Colors, Column, Modifier, Row, Spacer, Text, lazyComposable, rememberLocale } from "compose-typescript";
+import { Alignment, Arrangement, Box, Column, Modifier, Row, Spacer, lazyComposable, rememberLocale } from "compose-typescript";
+import { Button, Colors, Text } from "compose-typescript/ui";
 import type { ChatMessage } from "../../domain/messages/message-log.ts";
 import type { Receipt, ThreadRow } from "../../domain/messages/thread-rows.ts";
 import { stringResource } from "../../resources/messages/strings.ts";

@@ -1,4 +1,5 @@
-import { Alignment, Colors, DisposableEffect, Element, Icon, IconButton, Modifier, Row, rememberElementRef, type State } from "compose-typescript";
+import { Alignment, DisposableEffect, Element, Icon, Modifier, Row, rememberElementRef, type State } from "compose-typescript";
+import { Colors, IconButton } from "compose-typescript/ui";
 import { COMMENT_LIMIT } from "../../../domain/posts/comment.ts";
 import { stringResource } from "../../../resources/posts/comments/strings.ts";
 import { Avatar } from "../../shared/avatar.ts";

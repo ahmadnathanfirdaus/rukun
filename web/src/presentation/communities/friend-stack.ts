@@ -1,4 +1,5 @@
-import { Alignment, Arrangement, Colors, Modifier, Row, Text, key, rememberLocale } from "compose-typescript";
+import { Alignment, Arrangement, Modifier, Row, key, rememberLocale } from "compose-typescript";
+import { Colors, Text } from "compose-typescript/ui";
 import type { UserSummary } from "rukun-contract";
 import { Avatar } from "../shared/avatar.ts";
 import { Type } from "../theme/theme.ts";

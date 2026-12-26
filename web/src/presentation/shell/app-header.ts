@@ -1,4 +1,5 @@
-import { Alignment, Arrangement, Colors, Element, Icon, Link, Modifier, NavigationBarItem, Row, TopAppBar, key, rememberIsCurrentPath, visibleIn, type ModifierChain } from "compose-typescript";
+import { Alignment, Arrangement, Element, Icon, Link, Modifier, Row, key, rememberIsCurrentPath, visibleIn, type ModifierChain } from "compose-typescript";
+import { Colors, NavigationBarItem, TopAppBar } from "compose-typescript/ui";
 import type { Me } from "rukun-contract";
 import { unreadCounts } from "../../di/notifications.ts";
 import { stringResource } from "../../resources/shell/strings.ts";

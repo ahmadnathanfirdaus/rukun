@@ -1,5 +1,6 @@
 import { DisposableEffect, Modifier } from "compose-typescript";
-import { VideoPlayer, rememberPlayerState } from "compose-typescript/video";
+import { rememberPlayerState } from "compose-typescript/video";
+import { VideoPlayer } from "compose-typescript/ui/video";
 import type { MediaItem } from "rukun-contract";
 import { ratioOf } from "../../../domain/posts/media.ts";
 import { rememberPlayerLabels } from "../media/player-labels.ts";

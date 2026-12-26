@@ -1,4 +1,5 @@
-import { Colors, Modifier, Text } from "compose-typescript";
+import { Modifier } from "compose-typescript";
+import { Colors, Text } from "compose-typescript/ui";
 import type { FieldErrors } from "../../domain/session/session.ts";
 import { stringResource } from "../../resources/auth/strings.ts";
 import { Type } from "../theme/theme.ts";

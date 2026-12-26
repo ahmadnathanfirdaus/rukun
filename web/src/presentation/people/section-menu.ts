@@ -1,4 +1,5 @@
-import { Badge, Colors, Element, Icon, Modifier, NavigationDrawerItem, key } from "compose-typescript";
+import { Element, Icon, Modifier, key } from "compose-typescript";
+import { Badge, Colors, NavigationDrawerItem } from "compose-typescript/ui";
 import { Tones } from "../theme/theme.ts";
 import { onIntent } from "../shared/on-demand.ts";
 

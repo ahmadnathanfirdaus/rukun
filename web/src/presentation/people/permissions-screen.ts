@@ -1,4 +1,5 @@
-import { Alignment, Arrangement, BulletList, Colors, Column, Icon, Link, ListItem, Modifier, Row, Text, key, mutableStateOf, remember } from "compose-typescript";
+import { Alignment, Arrangement, Column, Icon, Link, Modifier, Row, key, mutableStateOf, remember } from "compose-typescript";
+import { BulletList, Colors, ListItem, Text } from "compose-typescript/ui";
 import { rememberPermissionState, type PermissionState } from "compose-typescript/permissions";
 import { stringResource } from "../../resources/people/settings/strings.ts";
 import { ActionButton } from "../shared/buttons.ts";

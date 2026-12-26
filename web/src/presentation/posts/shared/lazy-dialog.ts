@@ -1,7 +1,8 @@
 import {
-  Alignment, Box, CircularProgressIndicator, Colors, CompositionLocalProvider, Modifier, Row, Text, compositionLocalOf, lazyComposable, remember,
-  rememberDelayedVisible, type LazyComposable,
+  Alignment, Box, CompositionLocalProvider, Modifier, Row, compositionLocalOf, lazyComposable, remember, rememberDelayedVisible,
+  type LazyComposable,
 } from "compose-typescript";
+import { CircularProgressIndicator, Colors, Text } from "compose-typescript/ui";
 import { stringResource } from "../../../resources/common/strings.ts";
 import { ActionButton, RoundButton } from "../../shared/buttons.ts";
 import { Icons } from "../../shared/icons.ts";

@@ -1,4 +1,5 @@
-import { Alignment, Arrangement, Colors, Column, Element, Modifier, Row, Text, key, lazyComposable } from "compose-typescript";
+import { Alignment, Arrangement, Column, Element, Modifier, Row, key, lazyComposable } from "compose-typescript";
+import { Colors, Text } from "compose-typescript/ui";
 import { GROUP_CATEGORIES } from "../../../domain/communities/groups/group.ts";
 import { stringResource } from "../../../resources/communities/groups/strings.ts";
 import { ActionButton } from "../../shared/buttons.ts";

@@ -1,4 +1,5 @@
-import { Arrangement, Column, Dialog, Modifier, key } from "compose-typescript";
+import { Arrangement, Column, Modifier, key } from "compose-typescript";
+import { Dialog } from "compose-typescript/ui";
 import { BACKGROUND_TEXT_LIMIT, TEXT_LIMIT } from "../../../domain/posts/post-draft.ts";
 import { stringResource as commonString } from "../../../resources/common/strings.ts";
 import { stringResource } from "../../../resources/posts/dialogs/strings.ts";

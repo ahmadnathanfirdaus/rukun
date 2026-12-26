@@ -1,4 +1,4 @@
-import { AlertDialog } from "compose-typescript";
+import { AlertDialog } from "compose-typescript/ui";
 import { stringResource as common } from "../../resources/common/strings.ts";
 import { stringResource } from "../../resources/people/strings.ts";
 

@@ -1,4 +1,4 @@
-import type { UploadLabels } from "compose-typescript/files";
+import type { UploadLabels } from "compose-typescript/ui/files";
 import { stringResource as commonString } from "../../../resources/common/strings.ts";
 import { stringResource } from "../../../resources/posts/dialogs/strings.ts";
 

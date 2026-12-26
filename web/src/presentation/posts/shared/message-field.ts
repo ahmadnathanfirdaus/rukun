@@ -1,4 +1,5 @@
-import { Colors, Element, Modifier, type ModifierChain } from "compose-typescript";
+import { Element, Modifier, type ModifierChain } from "compose-typescript";
+import { Colors } from "compose-typescript/ui";
 import { Type } from "../../theme/theme.ts";
 
 export interface MessageFieldProps {

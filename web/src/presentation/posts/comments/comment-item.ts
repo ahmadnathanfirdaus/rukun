@@ -1,6 +1,7 @@
 import {
-  Alignment, Colors, Column, Element, FocusRequester, Modifier, Row, Text, flushSync, mutableStateOf, remember, rememberLocale, type MutableState,
+  Alignment, Column, Element, FocusRequester, Modifier, Row, flushSync, mutableStateOf, remember, rememberLocale, type MutableState,
 } from "compose-typescript";
+import { Colors, Text } from "compose-typescript/ui";
 import type { Comment } from "rukun-contract";
 import { stringResource as commonString } from "../../../resources/common/strings.ts";
 import { stringResource } from "../../../resources/posts/comments/strings.ts";

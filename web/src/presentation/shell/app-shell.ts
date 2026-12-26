@@ -1,6 +1,5 @@
-import {
-  CompositionLocalProvider, DisposableEffect, NavigationProgress, Scaffold, ScaffoldDefaults, SnackbarHost, lazyComposable, type Content,
-} from "compose-typescript";
+import { CompositionLocalProvider, DisposableEffect, lazyComposable, type Content } from "compose-typescript";
+import { NavigationProgress, Scaffold, ScaffoldDefaults, SnackbarHost } from "compose-typescript/ui";
 import { rememberPageVisibility } from "compose-typescript/device";
 import type { Me } from "rukun-contract";
 import { realtime } from "../../di/network.ts";

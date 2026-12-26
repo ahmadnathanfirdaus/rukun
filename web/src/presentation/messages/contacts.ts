@@ -1,4 +1,5 @@
-import { DisposableEffect, Element, Modifier, Colors, Text, key, remember, type UiState } from "compose-typescript";
+import { DisposableEffect, Element, Modifier, key, remember, type UiState } from "compose-typescript";
+import { Colors, Text } from "compose-typescript/ui";
 import type { UserSummary } from "rukun-contract";
 import { stringResource } from "../../resources/messages/strings.ts";
 import { KeepInSync } from "../notifications/live-store.ts";

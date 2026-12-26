@@ -1,4 +1,5 @@
-import { Alignment, Arrangement, Column, Element, Link, Modifier, Row, Text, key, rememberViewModel } from "compose-typescript";
+import { Alignment, Arrangement, Column, Element, Link, Modifier, Row, key, rememberViewModel } from "compose-typescript";
+import { Text } from "compose-typescript/ui";
 import { events, groups } from "../../di/communities.ts";
 import { stringResource as commonString } from "../../resources/common/strings.ts";
 import { stringResource } from "../../resources/communities/home/strings.ts";

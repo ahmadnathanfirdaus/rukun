@@ -1,4 +1,5 @@
-import { Arrangement, Colors, Column, Element, Grid, Image, Link, Modifier, Skeleton, Text, key } from "compose-typescript";
+import { Arrangement, Column, Element, Grid, Image, Link, Modifier, key } from "compose-typescript";
+import { Colors, Skeleton, Text } from "compose-typescript/ui";
 import type { PersonCard } from "rukun-contract";
 import { stringResource as common } from "../../resources/common/strings.ts";
 import { PersonLink } from "../shared/avatar.ts";

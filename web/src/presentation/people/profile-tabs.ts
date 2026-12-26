@@ -1,6 +1,7 @@
 import {
-  Alignment, Arrangement, Colors, Column, Element, Grid, Image, Link, Modifier, Row, Skeleton, Text, key, type Content, type Pager,
+  Alignment, Arrangement, Column, Element, Grid, Image, Link, Modifier, Row, key, type Content, type Pager,
 } from "compose-typescript";
+import { Colors, Skeleton, Text } from "compose-typescript/ui";
 import type { PersonCard, Photo, Profile } from "rukun-contract";
 import { stringResource as common } from "../../resources/common/strings.ts";
 import { stringResource } from "../../resources/people/strings.ts";

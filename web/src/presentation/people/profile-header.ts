@@ -1,6 +1,7 @@
 import {
-  Alignment, Arrangement, Box, Colors, Column, Element, Image, Link, Modifier, NavigationTabs, Row, Text,
+  Alignment, Arrangement, Box, Column, Element, Image, Link, Modifier, Row,
 } from "compose-typescript";
+import { Colors, NavigationTabs, Text } from "compose-typescript/ui";
 import type { Profile } from "rukun-contract";
 import { stringResource } from "../../resources/people/strings.ts";
 import { openChatWith } from "../messages/seams.ts";

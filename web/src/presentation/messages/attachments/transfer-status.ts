@@ -1,4 +1,5 @@
-import { Alignment, Arrangement, Colors, Column, LinearProgressIndicator, Modifier, Row, Text, rememberLocale } from "compose-typescript";
+import { Alignment, Arrangement, Column, Modifier, Row, rememberLocale } from "compose-typescript";
+import { Colors, LinearProgressIndicator, Text } from "compose-typescript/ui";
 import { formatBytes } from "compose-typescript/files";
 import { stringResource as commonString } from "../../../resources/common/strings.ts";
 import { stringResource } from "../../../resources/messages/strings.ts";

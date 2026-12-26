@@ -1,4 +1,5 @@
-import { Alignment, Arrangement, Colors, Column, DisposableEffect, Element, Icon, Link, Modifier, Row, Text, key, rememberElementRef } from "compose-typescript";
+import { Alignment, Arrangement, Column, DisposableEffect, Element, Icon, Link, Modifier, Row, key, rememberElementRef } from "compose-typescript";
+import { Colors, Text } from "compose-typescript/ui";
 import { stringResource } from "../../resources/messages/strings.ts";
 import { KeepInSync } from "../notifications/live-store.ts";
 import { Icons } from "../shared/icons.ts";

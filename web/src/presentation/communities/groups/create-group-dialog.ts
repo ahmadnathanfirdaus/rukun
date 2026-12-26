@@ -1,4 +1,4 @@
-import { RadioGroup, Select, TextArea, TextField } from "compose-typescript";
+import { RadioGroup, Select, TextArea, TextField } from "compose-typescript/ui";
 import { GROUP_CATEGORIES, GROUP_LIMITS } from "../../../domain/communities/groups/group.ts";
 import { stringResource } from "../../../resources/communities/groups/strings.ts";
 import { FormDialog } from "../form-dialog.ts";

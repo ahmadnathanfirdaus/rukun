@@ -1,4 +1,5 @@
-import { Alignment, Arrangement, CircularProgressIndicator, Column, Modifier } from "compose-typescript";
+import { Alignment, Arrangement, Column, Modifier } from "compose-typescript";
+import { CircularProgressIndicator } from "compose-typescript/ui";
 import { stringResource } from "../../resources/shell/strings.ts";
 import { LogoMark } from "./logo.ts";
 

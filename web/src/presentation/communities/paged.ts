@@ -1,6 +1,7 @@
 import {
-  LaunchedEffect, UiState, UiStateContent, derivedStateOf, remember, rememberDelayedVisible, type Content, type LazyListState, type Pager,
+  LaunchedEffect, UiState, derivedStateOf, remember, rememberDelayedVisible, type Content, type LazyListState, type Pager,
 } from "compose-typescript";
+import { UiStateContent } from "compose-typescript/ui";
 import { stringResource } from "../../resources/common/strings.ts";
 import { ActionButton } from "../shared/buttons.ts";
 import { ErrorNotice, RowSkeletons } from "../shared/states.ts";

@@ -1,4 +1,5 @@
-import { Colors, Element, Icon, Modifier, Text, flushSync } from "compose-typescript";
+import { Element, Icon, Modifier, flushSync } from "compose-typescript";
+import { Colors, Text } from "compose-typescript/ui";
 import { stringResource } from "../../../resources/posts/strings.ts";
 import { Tones, Type } from "../../theme/theme.ts";
 import type { FeedViewModel } from "./feed-view-model.ts";

@@ -1,6 +1,5 @@
-import {
-  AlertDialog, ChipGroup, Colors, Element, FilterChip, Modifier, Text, TextField, key, rememberLocale, type PaginationState,
-} from "compose-typescript";
+import { Element, Modifier, key, rememberLocale, type PaginationState } from "compose-typescript";
+import { AlertDialog, ChipGroup, Colors, FilterChip, Text, TextField } from "compose-typescript/ui";
 import { LISTING_SORTS, LISTING_STATUSES, type ListingStatus, type OwnListingsQuery } from "../../../../domain/communities/marketplace/own-listings.ts";
 import { stringResource as commonString } from "../../../../resources/common/strings.ts";
 import { stringResource as marketString } from "../../../../resources/communities/marketplace/strings.ts";

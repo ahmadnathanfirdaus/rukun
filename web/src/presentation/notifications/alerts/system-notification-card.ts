@@ -1,4 +1,5 @@
-import { Alignment, Arrangement, Box, Colors, Column, Icon, Modifier, Row, Switch, Text, mutableStateOf, remember } from "compose-typescript";
+import { Alignment, Arrangement, Box, Column, Icon, Modifier, Row, mutableStateOf, remember } from "compose-typescript";
+import { Colors, Switch, Text } from "compose-typescript/ui";
 import { rememberPermissionState } from "compose-typescript/permissions";
 import { stringResource } from "../../../resources/notifications/strings.ts";
 import { ActionButton } from "../../shared/buttons.ts";

@@ -1,4 +1,5 @@
-import { Alignment, Arrangement, Colors, Column, Element, Modifier, Row, type Content } from "compose-typescript";
+import { Alignment, Arrangement, Column, Element, Modifier, Row, type Content } from "compose-typescript";
+import { Colors } from "compose-typescript/ui";
 
 /** Scaffold sets this to the height of the header, notch included. */
 const BELOW_HEADER = "var(--k-side-top)";

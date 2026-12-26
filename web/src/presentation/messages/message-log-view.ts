@@ -1,7 +1,8 @@
 import {
-  Alignment, Arrangement, Box, CircularProgressIndicator, Colors, Column, DisposableEffect, LazyColumn, Modifier, Row, Text, derivedStateOf, mutableStateOf,
-  remember, rememberDelayedVisible, rememberLazyListState, type LazyListState,
+  Alignment, Arrangement, Box, Column, DisposableEffect, LazyColumn, Modifier, Row, derivedStateOf, mutableStateOf, remember, rememberDelayedVisible,
+  rememberLazyListState, type LazyListState,
 } from "compose-typescript";
+import { CircularProgressIndicator, Colors, Text } from "compose-typescript/ui";
 import type { Conversation } from "rukun-contract";
 import { toLogItems, type LogItem } from "../../domain/messages/log-items.ts";
 import { buildRows } from "../../domain/messages/thread-rows.ts";

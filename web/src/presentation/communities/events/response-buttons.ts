@@ -1,4 +1,5 @@
-import { Icon, Modifier, MultiChoiceSegmentedButtonRow, SegmentedButton, Text, key } from "compose-typescript";
+import { Icon, Modifier, key } from "compose-typescript";
+import { MultiChoiceSegmentedButtonRow, SegmentedButton, Text } from "compose-typescript/ui";
 import type { EventResponse, EventSummary } from "rukun-contract";
 import { stringResource } from "../../../resources/communities/events/strings.ts";
 import { Icons } from "../../shared/icons.ts";

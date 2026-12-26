@@ -1,7 +1,8 @@
 import {
-  Alignment, Arrangement, Button, Colors, Column, Divider, Element, Form, Grid, Link, Modifier, SecureTextField, Text, TextField, lazyComposable,
-  mutableStateOf, remember, rememberDelayedVisible, rememberLocale, rememberViewModel,
+  Alignment, Arrangement, Column, Element, Form, Grid, Link, Modifier, lazyComposable, mutableStateOf, remember, rememberDelayedVisible,
+  rememberLocale, rememberViewModel,
 } from "compose-typescript";
+import { Button, Colors, Divider, SecureTextField, Text, TextField } from "compose-typescript/ui";
 import { stringResource as common } from "../../resources/common/strings.ts";
 import { LOCALES } from "../../resources/locales.ts";
 import { stringResource } from "../../resources/auth/strings.ts";

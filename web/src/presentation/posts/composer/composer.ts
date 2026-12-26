@@ -1,4 +1,5 @@
-import { Dialog, DisposableEffect, Modifier, remember, rememberViewModel, type MutableState } from "compose-typescript";
+import { DisposableEffect, Modifier, remember, rememberViewModel, type MutableState } from "compose-typescript";
+import { Dialog } from "compose-typescript/ui";
 import type { PickedFiles } from "compose-typescript/files";
 import type { PostDraft } from "../../../domain/posts/post-draft.ts";
 import { stringResource } from "../../../resources/posts/strings.ts";

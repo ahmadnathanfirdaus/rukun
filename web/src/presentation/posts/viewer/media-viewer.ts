@@ -1,5 +1,6 @@
-import { DisposableEffect, Icon, IconButton, LocalRouter, Modifier, Row, SharedTransitionLayout, Text, rememberLocale, sharedElement } from "compose-typescript";
-import { ImageViewer, type ViewerItem } from "compose-typescript/image";
+import { DisposableEffect, Icon, LocalRouter, Modifier, Row, SharedTransitionLayout, rememberLocale, sharedElement } from "compose-typescript";
+import { IconButton, Text } from "compose-typescript/ui";
+import { ImageViewer, type ViewerItem } from "compose-typescript/ui/image";
 import type { MediaItem } from "rukun-contract";
 import { stringResource as commonString } from "../../../resources/common/strings.ts";
 import { stringResource } from "../../../resources/posts/strings.ts";

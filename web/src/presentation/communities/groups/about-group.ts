@@ -1,4 +1,5 @@
-import { Alignment, Arrangement, Colors, Column, Icon, Modifier, Row, Text, rememberLocale } from "compose-typescript";
+import { Alignment, Arrangement, Column, Icon, Modifier, Row, rememberLocale } from "compose-typescript";
+import { Colors, Text } from "compose-typescript/ui";
 import type { Group } from "rukun-contract";
 import { stringResource } from "../../../resources/communities/groups/strings.ts";
 import { Card } from "../../shared/card.ts";

@@ -1,6 +1,5 @@
-import {
-  Arrangement, Box, DropdownMenu, DropdownMenuItem, Icon, Modifier, Row, Text, flushSync, mutableStateOf, remember, rememberElementRef,
-} from "compose-typescript";
+import { Arrangement, Box, Icon, Modifier, Row, flushSync, mutableStateOf, remember, rememberElementRef } from "compose-typescript";
+import { DropdownMenu, DropdownMenuItem, Text } from "compose-typescript/ui";
 import type { PersonCard } from "rukun-contract";
 import type { FriendAction } from "../../domain/people/friendship.ts";
 import { stringResource as common } from "../../resources/common/strings.ts";

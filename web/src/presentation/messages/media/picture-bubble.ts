@@ -1,4 +1,5 @@
-import { Alignment, Box, Colors, Element, Icon, Image, Modifier, Text, type Content, type ModifierChain } from "compose-typescript";
+import { Alignment, Box, Element, Icon, Image, Modifier, type Content, type ModifierChain } from "compose-typescript";
+import { Colors, Text } from "compose-typescript/ui";
 import { formatMediaTime } from "compose-typescript/audio";
 import type { ChatMedia } from "../../../domain/messages/message-log.ts";
 import { stringResource } from "../../../resources/messages/strings.ts";

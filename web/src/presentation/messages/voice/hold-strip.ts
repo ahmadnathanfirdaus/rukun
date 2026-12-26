@@ -1,4 +1,5 @@
-import { Alignment, Arrangement, Colors, Icon, Modifier, Row, Text } from "compose-typescript";
+import { Alignment, Arrangement, Icon, Modifier, Row } from "compose-typescript";
+import { Colors, Text } from "compose-typescript/ui";
 import { stringResource } from "../../../resources/messages/strings.ts";
 import { Icons } from "../../shared/icons.ts";
 import { Type } from "../../theme/theme.ts";

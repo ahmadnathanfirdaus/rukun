@@ -1,4 +1,5 @@
-import { Alignment, Arrangement, Badge, Colors, Image, Link, Modifier, Row, Text, type DataTableLabels, type PaginationLabels } from "compose-typescript";
+import { Alignment, Arrangement, Image, Link, Modifier, Row } from "compose-typescript";
+import { Badge, Colors, Text, type DataTableLabels, type PaginationLabels } from "compose-typescript/ui";
 import type { ListingSort, ListingSummary } from "rukun-contract";
 import { stringResource as marketString } from "../../../../resources/communities/marketplace/strings.ts";
 import { getString, stringResource } from "../../../../resources/communities/own-listings/strings.ts";

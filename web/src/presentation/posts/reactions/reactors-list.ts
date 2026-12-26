@@ -1,4 +1,5 @@
-import { Alignment, Colors, Column, Element, Modifier, Row, Tabs, Text, key, rememberViewModel } from "compose-typescript";
+import { Alignment, Column, Element, Modifier, Row, key, rememberViewModel } from "compose-typescript";
+import { Colors, Tabs, Text } from "compose-typescript/ui";
 import type { Reactor } from "rukun-contract";
 import { stringResource } from "../../../resources/posts/strings.ts";
 import { stringResource as dialogString } from "../../../resources/posts/dialogs/strings.ts";

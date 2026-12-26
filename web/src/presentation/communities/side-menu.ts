@@ -1,4 +1,5 @@
-import { Arrangement, Colors, Column, Element, Icon, Link, Modifier, Text, type Content } from "compose-typescript";
+import { Arrangement, Column, Element, Icon, Link, Modifier, type Content } from "compose-typescript";
+import { Colors, Text } from "compose-typescript/ui";
 import { Tones, Type } from "../theme/theme.ts";
 
 /** Everything in the left column of groups, events, and the marketplace. */

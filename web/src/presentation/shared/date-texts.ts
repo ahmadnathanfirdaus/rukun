@@ -1,5 +1,5 @@
 import { CompositionLocalProvider, rememberLocale, type Content } from "compose-typescript";
-import { LocalDateLabels, type DateLabels } from "compose-typescript/date";
+import { LocalDateLabels, type DateLabels } from "compose-typescript/ui/date";
 import { getString, stringResource } from "../../resources/dates/strings.ts";
 
 /** Gives the date and time pickers inside it their words. Import it only in parts with a picker, because it brings their code. */

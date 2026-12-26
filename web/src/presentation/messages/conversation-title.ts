@@ -1,4 +1,5 @@
-import { Alignment, Arrangement, Colors, Column, Modifier, Row, Skeleton, Text } from "compose-typescript";
+import { Alignment, Arrangement, Column, Modifier, Row } from "compose-typescript";
+import { Colors, Skeleton, Text } from "compose-typescript/ui";
 import type { Conversation } from "rukun-contract";
 import { stringResource } from "../../resources/messages/strings.ts";
 import { PersonLink } from "../shared/avatar.ts";

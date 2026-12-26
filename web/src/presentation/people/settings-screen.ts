@@ -1,7 +1,8 @@
 import {
-  Announcement, Arrangement, Button, Colors, Column, Form, Icon, Link, ListItem, LocalRouter, Modifier, Row, SecureTextField, SegmentedButton,
-  SingleChoiceSegmentedButtonRow, Text, key, rememberColorMode, rememberLocale, setColorMode, type ColorMode, type Content,
+  Announcement, Arrangement, Column, Form, Icon, Link, LocalRouter, Modifier, Row, key, rememberColorMode, rememberLocale, setColorMode,
+  type ColorMode, type Content,
 } from "compose-typescript";
+import { Button, Colors, ListItem, SecureTextField, SegmentedButton, SingleChoiceSegmentedButtonRow, Text } from "compose-typescript/ui";
 import type { FieldErrors } from "../../domain/people/people.ts";
 import { getString, stringResource } from "../../resources/people/settings/strings.ts";
 import { Avatar } from "../shared/avatar.ts";

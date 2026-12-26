@@ -1,4 +1,5 @@
-import { Box, Colors, Element, Icon, Image, Modifier, Text } from "compose-typescript";
+import { Box, Element, Icon, Image, Modifier } from "compose-typescript";
+import { Colors, Text } from "compose-typescript/ui";
 import type { Story, StoryTray, UserSummary } from "rukun-contract";
 import { videoOf } from "../../../domain/posts/story.ts";
 import { stringResource } from "../../../resources/posts/strings.ts";

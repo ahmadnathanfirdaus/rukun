@@ -1,4 +1,5 @@
-import { Alignment, Colors, Element, Icon, Modifier, Row, Text, mutableStateOf, remember, rememberSaveable, type ModifierChain } from "compose-typescript";
+import { Alignment, Element, Icon, Modifier, Row, mutableStateOf, remember, rememberSaveable, type ModifierChain } from "compose-typescript";
+import { Colors, Text } from "compose-typescript/ui";
 import { stringResource } from "../../../resources/posts/strings.ts";
 import { Card } from "../../shared/card.ts";
 import { Icons } from "../../shared/icons.ts";

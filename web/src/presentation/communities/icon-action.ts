@@ -1,4 +1,5 @@
-import { Modifier, Tooltip } from "compose-typescript";
+import { Modifier } from "compose-typescript";
+import { Tooltip } from "compose-typescript/ui";
 import { RoundButton } from "../shared/buttons.ts";
 
 /** Round button with only an icon, which says what it does on hover, focus, and a long press. */

@@ -1,4 +1,5 @@
-import { DisposableEffect, Element, Modifier, Text, rememberLocale, type MutableState } from "compose-typescript";
+import { DisposableEffect, Element, Modifier, rememberLocale, type MutableState } from "compose-typescript";
+import { Text } from "compose-typescript/ui";
 import type { Notification } from "rukun-contract";
 import { splitByAge } from "../../domain/notifications/notification-list.ts";
 import { getString as commonString } from "../../resources/common/strings.ts";

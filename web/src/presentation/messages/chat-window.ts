@@ -1,4 +1,5 @@
-import { Alignment, Arrangement, Colors, Column, DisposableEffect, Element, Modifier, Row, Text, remember, rememberElementRef, type ModifierChain } from "compose-typescript";
+import { Alignment, Arrangement, Column, DisposableEffect, Element, Modifier, Row, remember, rememberElementRef, type ModifierChain } from "compose-typescript";
+import { Colors, Text } from "compose-typescript/ui";
 import { stringResource } from "../../resources/messages/strings.ts";
 import { UnreadBadge } from "../notifications/unread-marks.ts";
 import { RoundButton } from "../shared/buttons.ts";

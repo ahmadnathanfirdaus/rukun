@@ -1,8 +1,10 @@
 import {
-  Arrangement, Colors, Column, DisposableEffect, Element, Modifier, Row, Text, key, remember, rememberDelayedVisible, rememberLocale, rememberQuery,
+  Arrangement, Column, DisposableEffect, Element, Modifier, Row, key, remember, rememberDelayedVisible, rememberLocale, rememberQuery,
   rememberViewModel, type UiState,
 } from "compose-typescript";
-import { DatePicker, DatePickerState, formatDate, localDateFromIso, rememberToday, startOfMonth, type LocalDate } from "compose-typescript/date";
+import { Colors, Text } from "compose-typescript/ui";
+import { DatePickerState, formatDate, localDateFromIso, rememberToday, startOfMonth, type LocalDate } from "compose-typescript/date";
+import { DatePicker } from "compose-typescript/ui/date";
 import type { EventSummary } from "rukun-contract";
 import type { EventRepository } from "../../../../domain/communities/events/event.ts";
 import { getString, stringResource } from "../../../../resources/communities/events/strings.ts";

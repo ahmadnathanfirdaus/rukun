@@ -1,4 +1,5 @@
-import { Arrangement, Column, LaunchedEffect, Modifier, Text, key, lazyComposable } from "compose-typescript";
+import { Arrangement, Column, LaunchedEffect, Modifier, key, lazyComposable } from "compose-typescript";
+import { Text } from "compose-typescript/ui";
 import { EVENT_FILTERS, type EventFilter, type EventRepository } from "../../../domain/communities/events/event.ts";
 import { stringResource } from "../../../resources/communities/events/strings.ts";
 import { ActionButton } from "../../shared/buttons.ts";

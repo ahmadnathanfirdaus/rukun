@@ -1,4 +1,5 @@
-import { Colors, Element, Modifier, Row, key } from "compose-typescript";
+import { Element, Modifier, Row, key } from "compose-typescript";
+import { Colors } from "compose-typescript/ui";
 import type { PostBackground } from "rukun-contract";
 import { BACKGROUNDS } from "../../../domain/posts/post-draft.ts";
 import { stringResource } from "../../../resources/posts/dialogs/strings.ts";

@@ -1,4 +1,5 @@
-import { Box, Colors, Element, Link, Modifier, Popup, SkeletonListItem, Text, remember, type Content, type MutableState } from "compose-typescript";
+import { Box, Element, Link, Modifier, remember, type Content, type MutableState } from "compose-typescript";
+import { Colors, Popup, SkeletonListItem, Text } from "compose-typescript/ui";
 import { RoundButton } from "../shared/buttons.ts";
 import { Tones, Type } from "../theme/theme.ts";
 import { UnreadBadge } from "./unread-marks.ts";

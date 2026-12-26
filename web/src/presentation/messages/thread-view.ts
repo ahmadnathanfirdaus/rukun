@@ -1,5 +1,6 @@
-import { Alignment, Box, Colors, DisposableEffect, Element, Modifier, Text, rememberElementRef } from "compose-typescript";
-import { FileDropZone } from "compose-typescript/files";
+import { Alignment, Box, DisposableEffect, Element, Modifier, rememberElementRef } from "compose-typescript";
+import { Colors, Text } from "compose-typescript/ui";
+import { FileDropZone } from "compose-typescript/ui/files";
 import { ATTACHMENT_ACCEPT } from "../../domain/messages/attachment-rules.ts";
 import { stringResource } from "../../resources/messages/strings.ts";
 import { EmptyState, ErrorNotice, RowSkeletons } from "../shared/states.ts";

@@ -1,4 +1,5 @@
-import { Alignment, Box, Colors, Icon, Modifier } from "compose-typescript";
+import { Alignment, Box, Icon, Modifier } from "compose-typescript";
+import { Colors } from "compose-typescript/ui";
 import type { Conversation } from "rukun-contract";
 import { Avatar } from "../shared/avatar.ts";
 import { Icons } from "../shared/icons.ts";

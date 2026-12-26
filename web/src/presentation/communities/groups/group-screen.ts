@@ -1,4 +1,5 @@
-import { Arrangement, Badge, Column, LaunchedEffect, Modifier, NavigationTabs, Skeleton, key } from "compose-typescript";
+import { Arrangement, Column, LaunchedEffect, Modifier, key } from "compose-typescript";
+import { Badge, NavigationTabs, Skeleton } from "compose-typescript/ui";
 import type { Group } from "rukun-contract";
 import { canAnswerRequests, isMember } from "../../../domain/communities/groups/group.ts";
 import { stringResource } from "../../../resources/communities/groups/strings.ts";

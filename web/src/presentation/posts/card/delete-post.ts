@@ -1,4 +1,5 @@
-import { AlertDialog, Colors, Modifier, Text, mutableStateOf, remember } from "compose-typescript";
+import { Modifier, mutableStateOf, remember } from "compose-typescript";
+import { AlertDialog, Colors, Text } from "compose-typescript/ui";
 import { stringResource as commonString } from "../../../resources/common/strings.ts";
 import { stringResource } from "../../../resources/posts/dialogs/strings.ts";
 import { Type } from "../../theme/theme.ts";
