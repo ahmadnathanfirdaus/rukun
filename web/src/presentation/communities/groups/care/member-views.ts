@@ -1,5 +1,5 @@
-import { Alignment, Arrangement, Box, Form, Icon, Modifier, Row, key, mutableStateOf, remember } from "compose-typescript";
-import { Button, ChipGroup, FilterChip, InputChip, Popup, Text, TextField, type DataTableState, type DataTableView } from "compose-typescript/ui";
+import { Alignment, Arrangement, Box, Form, Icon, Modifier, Row, key, mutableStateOf, remember, type DataTableState, type DataTableView } from "compose-typescript";
+import { Button, ChipGroup, FilterChip, InputChip, Popup, Text, TextField } from "compose-typescript/ui";
 import { VIEW_NAME_LIMIT } from "../../../../domain/communities/groups/group-care.ts";
 import { stringResource } from "../../../../resources/communities/group-care/strings.ts";
 import { ActionButton } from "../../../shared/buttons.ts";

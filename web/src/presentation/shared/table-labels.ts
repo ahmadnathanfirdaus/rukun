@@ -1,4 +1,4 @@
-import type { DataTableLabels, PaginationLabels } from "compose-typescript/ui";
+import type { DataTableLabels, PaginationLabels } from "compose-typescript";
 import { getString } from "../../resources/tables/strings.ts";
 
 /** `navigation` names the pages of this table. */
