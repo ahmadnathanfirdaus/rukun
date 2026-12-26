@@ -19,7 +19,7 @@ describe("friend codes", () => {
   });
   it("only count in addresses of Rukun itself", () => {
     expect(codeInAddress(codeAddress(OURS, "7K3M9QXA"), OURS)).toBe("7K3M9QXA");
-    expect(codeInAddress(`${OURS}/en/friends/code?code=7K3M9QXA`, OURS)).toBe("7K3M9QXA");
+    expect(codeInAddress(`${OURS}/id/friends/code?code=7K3M9QXA`, OURS)).toBe("7K3M9QXA");
     for (const other of [
       "https://evil.example/friends/code?code=7K3M9QXA", "https://rukun.example.evil.example/friends/code?code=7K3M9QXA", "https://rukun.example@evil.example/friends/code?code=7K3M9QXA",
       "https://me@rukun.example/friends/code?code=7K3M9QXA", `${OURS}/settings?code=7K3M9QXA`, `${OURS}/friends/code?code=<b>`, "javascript:alert(1)", "7K3M9QXA",
@@ -58,7 +58,7 @@ describe("friend code page", () => {
     await settle();
     expect(findByCode.mock.calls.map(([code]) => code)).toEqual(["7K3M9QXA"]);
     expect(screen.container.textContent).toContain("Person 4");
-    expect(button("Tambah teman: Person 4")).toBeDefined();
+    expect(button("Add friend: Person 4")).toBeDefined();
   });
   it("takes a code of Rukun from the camera, and refuses the address of another site", async () => {
     const camera = createFakeQrCamera();
@@ -66,7 +66,7 @@ describe("friend code page", () => {
     screen = renderSignedIn(() => FriendCodeScreen(vm, null));
     await settle();
     const scan = async (text: string) => {
-      button("Pindai kode").click();
+      button("Scan a code").click();
       flushSync();
       await settle(20);
       camera.show(text);

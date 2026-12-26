@@ -1,10 +1,10 @@
 {
-  "messages": "Obrolan",
-  "messages_unread": "Obrolan, %s belum dibaca",
-  "notifications": "Notifikasi",
-  "notifications_unread": "Notifikasi, %s belum dibaca",
-  "offline_title": "Anda sedang offline",
-  "offline_body": "Rukun perlu internet untuk memuat pesan dan kabar. Begitu tersambung lagi, Rukun lanjut sendiri.",
-  "unreachable_title": "Server belum bisa dihubungi",
-  "unreachable_body": "Sambungan Anda baik-baik saja. Coba lagi sebentar lagi."
+  "messages": "Messages",
+  "messages_unread": "Messages, %s unread",
+  "notifications": "Notifications",
+  "notifications_unread": "Notifications, %s unread",
+  "offline_title": "You are offline",
+  "offline_body": "Rukun needs the internet to load messages and news. It goes on by itself once you are connected again.",
+  "unreachable_title": "The server cannot be reached",
+  "unreachable_body": "Your connection is fine. Try again in a moment."
 }

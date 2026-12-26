@@ -7,9 +7,9 @@ import { inserter } from "./insert.ts";
 import { DEMO_ID, type Person } from "./people.ts";
 import type { Post } from "./posts.ts";
 import { divide, popularity } from "./spread.ts";
+import { TEXTS } from "./text/languages.ts";
 import { fill, type Slots } from "./text/spin.ts";
-import { REPLIES, THANKS } from "./text/topics/short.ts";
-import { ANY_COMMENTS, TONE_COMMENTS, TONE_REACTIONS } from "./text/topics/tones.ts";
+import { TONE_REACTIONS } from "./text/topics/tones.ts";
 
 const COMMENTS = 45_000;
 const POST_REACTIONS = 148_000;
@@ -106,12 +106,13 @@ export const seedResponses = (db: Database, random: Random, now: number, people:
 
 /** Comments about the post itself first, then ones that fit its tone, then small talk. Questions get their answer from the author. */
 const commentsOf = (random: Random, now: number, post: Post, count: number, { close, strangers }: { close: Person[]; strangers: Person[] }, people: Person[], friends: Friendships): Comment[] => {
-  const { story, topic, topicId } = post.card;
-  const tone = TONE_COMMENTS[story.tone ?? topic.tone];
+  const { story, topic, language, comments: general } = post.card;
+  const { toneComments, anyComments, replies, thanks, words } = TEXTS[language];
+  const tone = toneComments[story.tone ?? topic.tone];
   const remarks = [
-    ...random.shuffle([...random.shuffle(story.comments), ...random.sample(topic.comments, 3)]),
-    ...random.shuffle([...random.sample(tone, 6), ...random.sample(topic.comments, 9), ...random.sample(ANY_COMMENTS, topicId === "english" ? 1 : 6)]),
-    ...random.shuffle([...tone, ...ANY_COMMENTS]),
+    ...random.shuffle([...random.shuffle(story.comments), ...random.sample(general, 3)]),
+    ...random.shuffle([...random.sample(tone, 6), ...random.sample(general, 9), ...random.sample(anyComments, 6)]),
+    ...random.shuffle([...tone, ...anyComments]),
   ];
   const crowd = [...random.sample(close, close.length), ...random.sample(strangers, 24)];
   const used = new Set<string>();
@@ -134,20 +135,20 @@ const commentsOf = (random: Random, now: number, post: Post, count: number, { cl
     // Very busy posts run out of remarks; what is left becomes short answers between people.
     if (!remark) {
       const parent = random.pick(result.filter((c) => !c.parent));
-      add(random.pick(crowd), random.pick(REPLIES), later(random, parent.at, now, DAY), parent);
+      add(random.pick(crowd), random.pick(replies), later(random, parent.at, now, DAY), parent);
       continue;
     }
     if (used.has(remark)) continue;
     used.add(remark);
     const [question, answer] = remark.split(" => ");
     const author = crowd[next++ % crowd.length];
-    const comment = add(author, fill(question, random, voice(author)), later(random, post.at, now, 7 * DAY), null);
+    const comment = add(author, fill(question, random, voice(author), words), later(random, post.at, now, 7 * DAY), null);
     if (answer && result.length < count && random.chance(0.88)) {
-      const reply = add(post.author, fill(answer, random, post.slots), later(random, comment.at, now, 10 * HOUR), comment);
-      if (result.length < count && random.chance(0.32)) add(author, random.pick(THANKS), later(random, reply.at, now, 5 * HOUR), comment);
+      const reply = add(post.author, fill(answer, random, post.slots, words), later(random, comment.at, now, 10 * HOUR), comment);
+      if (result.length < count && random.chance(0.32)) add(author, random.pick(thanks), later(random, reply.at, now, 5 * HOUR), comment);
     } else if (!answer && result.length < count && random.chance(0.2)) {
       const responder = random.chance(0.6) ? post.author : random.pick(crowd);
-      if (responder !== author) add(responder, random.pick(REPLIES), later(random, comment.at, now, DAY + 30 * MINUTE), comment);
+      if (responder !== author) add(responder, random.pick(replies), later(random, comment.at, now, DAY + 30 * MINUTE), comment);
     }
   }
   return result;

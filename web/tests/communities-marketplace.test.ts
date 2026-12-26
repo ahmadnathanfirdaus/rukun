@@ -86,38 +86,38 @@ describe("marketplace page", () => {
   it("starts from the address and shows prices, free items, and sold ones", async () => {
     const { container, filters, field, dispose } = await open("/marketplace?query=table&maxPrice=2000000");
     expect(filters()).toEqual([{ ...NO_FILTER, query: "table", maxPrice: 2_000_000 }]);
-    expect(field("Cari barang").value).toBe("table");
+    expect(field("Search listings").value).toBe("table");
     const cards = [...container.querySelectorAll("a[href^='/marketplace/']")].filter((a) => /\d$/.test(a.getAttribute("href")!)).map((a) => a.textContent!);
-    expect(cards[0].replace(/\s/g, " ")).toContain("Rp 1.500.000");
-    expect(cards[1]).toContain("Gratis");
-    expect(cards[1]).toContain("Terjual");
+    expect(cards[0].replace(/\s/g, " ")).toContain("Rp 1,500,000");
+    expect(cards[1]).toContain("Free");
+    expect(cards[1]).toContain("Sold");
     dispose();
   });
 
   it("writes to the address after typing stops, and keeps the category", async () => {
     const { filters, field, dispose } = await open("/marketplace?category=home");
-    type(field("Cari barang"), "ta");
-    type(field("Cari barang"), "table ");
+    type(field("Search listings"), "ta");
+    type(field("Search listings"), "table ");
     expect(location.search).toBe("?category=home");
     await settle(450);
     await settle();
     expect(location.search).toBe("?category=home&query=table");
     expect(filters().slice(1)).toEqual([{ ...NO_FILTER, category: "home", query: "table" }]);
-    expect(field("Cari barang").value).toBe("table ");
+    expect(field("Search listings").value).toBe("table ");
     dispose();
   });
 
   it("does not search with a price range that makes no sense", async () => {
     const { container, search, field, dispose } = await open("/marketplace");
-    type(field("Paling murah"), "500.000");
-    type(field("Paling mahal"), "100.000");
+    type(field("Lowest"), "500,000");
+    type(field("Highest"), "100,000");
     await settle(450);
-    expect(container.querySelector("[role=alert]")!.textContent).toContain("melebihi");
+    expect(container.querySelector("[role=alert]")!.textContent).toContain("above the highest");
     expect([location.search, search.mock.calls.length]).toEqual(["", 1]);
-    type(field("Paling mahal"), "900.000");
+    type(field("Highest"), "900,000");
     await settle(450);
     expect(location.search).toBe("?minPrice=500000&maxPrice=900000");
-    expect(field("Paling murah").value).toBe("500.000");
+    expect(field("Lowest").value).toBe("500,000");
     dispose();
   });
 
@@ -126,7 +126,7 @@ describe("marketplace page", () => {
     const slider = [...container.querySelectorAll<HTMLInputElement>("input[type=range]")].at(-1)!;
     slider.value = "5";
     slider.dispatchEvent(new Event("input", { bubbles: true }));
-    expect([field("Paling mahal").value, location.search]).toEqual(["1.000.000", "?minPrice=300000"]);
+    expect([field("Highest").value, location.search]).toEqual(["1,000,000", "?minPrice=300000"]);
     slider.dispatchEvent(new Event("change", { bubbles: true }));
     await settle();
     await settle();
@@ -141,12 +141,12 @@ describe("marketplace page", () => {
     answers[0]();
     await settle();
     expect(container.textContent).toContain("Item 1");
-    buttonIn(container, "Hobi").click();
+    buttonIn(container, "Hobbies").click();
     await settle();
     await settle();
     expect(container.textContent).not.toContain("Item 1");
     expect([location.search, filters().at(-1)!.category]).toEqual(["?category=hobbies", "hobbies"]);
-    buttonIn(container, "Hobi").click();
+    buttonIn(container, "Hobbies").click();
     await settle();
     await settle();
     expect(location.search).toBe("");
@@ -155,28 +155,28 @@ describe("marketplace page", () => {
 
   it("filters by several conditions with chips, and keeps the rest of the address", async () => {
     const { container, filters, dispose } = await open("/marketplace?category=home");
-    for (const label of ["Baru", "Seperti baru"]) {
+    for (const label of ["New", "Like new"]) {
       buttonIn(container, label).click();
       await settle();
       await settle();
     }
     expect(location.search).toBe("?category=home&condition=new%2Clike_new");
     expect(filters().at(-1)).toEqual({ ...NO_FILTER, category: "home", conditions: ["new", "like_new"] });
-    expect(buttonIn(container, "Baru").getAttribute("aria-pressed")).toBe("true");
-    expect(container.textContent).toContain("Baru · Seperti baru");
+    expect(buttonIn(container, "New").getAttribute("aria-pressed")).toBe("true");
+    expect(container.textContent).toContain("New · Like new");
     dispose();
   });
 
   it("follows links and clears every filter from an empty result", async () => {
     const { container, field, filters, dispose } = await open("/marketplace?query=dragon", vi.fn(async () => page([])));
-    [...container.querySelectorAll<HTMLAnchorElement>("nav a")].find((a) => a.textContent === "Kendaraan")!.click();
+    [...container.querySelectorAll<HTMLAnchorElement>("nav a")].find((a) => a.textContent === "Vehicles")!.click();
     await settle();
     await settle();
     expect(filters().at(-1)).toEqual({ ...NO_FILTER, query: "dragon", category: "vehicles" });
-    buttonIn(container, "Hapus semua saringan").click();
+    buttonIn(container, "Clear all filters").click();
     await settle();
     await settle();
-    expect([location.search, field("Cari barang").value]).toEqual(["", ""]);
+    expect([location.search, field("Search listings").value]).toEqual(["", ""]);
     expect(filters().at(-1)).toEqual(NO_FILTER);
     dispose();
   });
@@ -206,9 +206,9 @@ describe("coming back from a listing", () => {
     const showsMarket = mutableStateOf(true);
     const screen = renderSignedIn(() => { if (showsMarket.value) MarketplacePage(); }, "/marketplace");
     await settle();
-    buttonIn(screen.container, "Muat lagi").click();
+    buttonIn(screen.container, "Load more").click();
     await settle();
-    const names = () => [...screen.container.querySelectorAll("ul[aria-label='Jual beli'] a")].map((a) => a.getAttribute("href"));
+    const names = () => [...screen.container.querySelectorAll("ul[aria-label='Marketplace'] a")].map((a) => a.getAttribute("href"));
     expect(names()).toEqual(["/marketplace/1", "/marketplace/2", "/marketplace/3"]);
     const { entries } = screen.router;
     // The test page has no history to go through, so this does what following a link and going back lead to.
@@ -227,7 +227,7 @@ describe("coming back from a listing", () => {
 describe("listing page", () => {
   const open = async (found: Listing | null, fake: Partial<ListingRepository> = {}) => {
     use({ find: async () => found, ...fake });
-    const screen = renderSignedIn(() => ListingPage({ params: { id: "3" }, locale: "id", data: undefined }), "/marketplace/3");
+    const screen = renderSignedIn(() => ListingPage({ params: { id: "3" }, locale: "en", data: undefined }), "/marketplace/3");
     await settle();
     const click = (label: string) => { buttonIn(screen.container, label).click(); flushSync(); };
     return { ...screen, click, text: () => screen.container.textContent! };
@@ -235,41 +235,41 @@ describe("listing page", () => {
 
   it("lets a buyer look through photos and write to the seller", async () => {
     const screen = await open(listing(3));
-    expect(buttonIn(screen.container, "Tandai terjual")).toBeUndefined();
-    const large = () => screen.container.querySelector("[aria-label^=Perbesar] img")!.getAttribute("src");
-    screen.click("Foto berikutnya");
+    expect(buttonIn(screen.container, "Mark as sold")).toBeUndefined();
+    const large = () => screen.container.querySelector("[aria-label^=Enlarge] img")!.getAttribute("src");
+    screen.click("Next photo");
     expect(large()).toBe("/p/2.svg");
-    screen.click("Foto berikutnya");
+    screen.click("Next photo");
     expect(large()).toBe("/p/1.svg");
-    screen.click("Perbesar Item 3, foto 1 dari 2");
+    screen.click("Enlarge Item 3, photo 1 of 2");
     await settle();
-    const viewer = screen.container.querySelector<HTMLDialogElement>("dialog[aria-label='Foto barang']")!;
+    const viewer = screen.container.querySelector<HTMLDialogElement>("dialog[aria-label='Photos of the item']")!;
     expect([viewer.open, viewer.querySelectorAll("[data-k-viewer-stage] img").length]).toEqual([true, 2]);
-    buttonIn(viewer, "Tutup").click();
+    buttonIn(viewer, "Close").click();
     flushSync();
     expect(viewer.open).toBe(false);
-    screen.click("Kirim pesan ke penjual");
+    screen.click("Message the seller");
     expect(openChatWith).toHaveBeenCalledWith(8);
     screen.dispose();
   });
 
   it("marks an own listing as sold, and takes it back on failure", async () => {
     const screen = await open(listing(3, { isMine: true }), { setSold: async () => { throw new Error("cut off"); } });
-    screen.click("Tandai terjual");
-    expect(buttonIn(screen.container, "Tandai masih ada")).toBeDefined();
+    screen.click("Mark as sold");
+    expect(buttonIn(screen.container, "Mark as available")).toBeDefined();
     await settle();
-    expect(buttonIn(screen.container, "Tandai terjual")).toBeDefined();
+    expect(buttonIn(screen.container, "Mark as sold")).toBeDefined();
     screen.dispose();
   });
 
   it("deletes only after a confirmation", async () => {
     const remove = vi.fn(async () => {});
     const screen = await open(listing(3, { isMine: true }), { remove });
-    screen.click("Hapus jualan");
+    screen.click("Delete listing");
     expect(remove).not.toHaveBeenCalled();
     const dialog = screen.container.querySelector("dialog[role=alertdialog]")!;
-    expect(dialog.textContent).toContain('Hapus "Item 3"?');
-    buttonIn(dialog, "Hapus jualan").click();
+    expect(dialog.textContent).toContain('Delete "Item 3"?');
+    buttonIn(dialog, "Delete listing").click();
     await settle();
     expect(remove).toHaveBeenCalledWith(3);
     expect(location.pathname + location.search).toBe("/marketplace?mine=1");
@@ -281,15 +281,15 @@ describe("listing page", () => {
     const clipboard = createFakeClipboard();
     const screen = await open(listing(3));
     const address = `${location.origin}/marketplace/3`;
-    screen.click("Bagikan");
+    screen.click("Share");
     await settle();
     expect([shared, messages.visible.value]).toEqual([[{ title: "Item 3", url: address }], false]);
     createFakeShare({ supported: false });
-    screen.click("Bagikan");
+    screen.click("Share");
     await settle();
-    expect([clipboard.text, messages.current.value!.text]).toEqual([address, "Alamat sudah disalin."]);
+    expect([clipboard.text, messages.current.value!.text]).toEqual([address, "The address was copied."]);
     clipboard.text = "";
-    screen.click("Salin alamat");
+    screen.click("Copy address");
     await settle();
     expect(clipboard.text).toBe(address);
     screen.dispose();
@@ -308,7 +308,7 @@ describe("new listing", () => {
 
   /** Fills the first two steps, so the third one is open. */
   const openLastStep = async (container: HTMLElement) => {
-    const next = async () => { buttonIn(container, "Lanjut").click(); await settle(); };
+    const next = async () => { buttonIn(container, "Continue").click(); await settle(); };
     type(container.querySelector("[name=title]")!, "Rattan chair");
     addPhoto(container);
     await settle();
@@ -318,7 +318,7 @@ describe("new listing", () => {
     await next();
   };
   const addPhoto = (container: HTMLElement) => {
-    container.querySelector<HTMLElement>("[role=group][aria-label=Foto] button")!.click();
+    container.querySelector<HTMLElement>("[role=group][aria-label=Photos] button")!.click();
     const input = document.querySelector<HTMLInputElement>("body > input[type=file]")!;
     Object.defineProperty(input, "files", { value: [new File(["x"], "chair.png", { type: "image/png" })], configurable: true });
     input.dispatchEvent(new Event("change"));
@@ -328,19 +328,19 @@ describe("new listing", () => {
     use({});
     const { container, dispose } = renderSignedIn(() => NewListingPage(), "/marketplace/new");
     const preview = () => container.querySelector("section")!.textContent!.replace(/\s/g, " ");
-    buttonIn(container, "Lanjut").click();
+    buttonIn(container, "Continue").click();
     await settle();
-    expect(container.textContent).toContain("Tambahkan paling sedikit satu foto");
+    expect(container.textContent).toContain("Add at least one photo");
     expect([container.querySelectorAll("[aria-invalid=true]").length, (document.activeElement as HTMLInputElement).name]).toEqual([1, "title"]);
     await openLastStep(container);
-    expect(container.querySelector("[aria-current=step]")!.textContent).toContain("Harga dan kota");
+    expect(container.querySelector("[aria-current=step]")!.textContent).toContain("Price and city");
     expect(preview()).toContain("Rattan chair");
     type(container.querySelector("[name=price]")!, "75000");
-    expect(preview()).toContain("Rp 75.000");
-    expect(container.querySelector<HTMLInputElement>("[name=price]")!.value).toBe("75.000");
-    buttonIn(container, "Gratis").click();
+    expect(preview()).toContain("Rp 75,000");
+    expect(container.querySelector<HTMLInputElement>("[name=price]")!.value).toBe("75,000");
+    buttonIn(container, "Free").click();
     flushSync();
-    expect(preview()).toContain("Gratis");
+    expect(preview()).toContain("Free");
     dispose();
   });
 
@@ -356,12 +356,12 @@ describe("new listing", () => {
     await settle();
     expect(isHeldByBrowser()).toBe(true);
     await leave();
-    expect([location.pathname, question()!.textContent!.includes("Buang isian ini?")]).toEqual(["/marketplace/new", true]);
-    buttonIn(question()!, "Lanjut mengisi").click();
+    expect([location.pathname, question()!.textContent!.includes("Discard what you wrote?")]).toEqual(["/marketplace/new", true]);
+    buttonIn(question()!, "Keep writing").click();
     await settle();
     expect([location.pathname, question()]).toEqual(["/marketplace/new", null]);
     await leave();
-    buttonIn(question()!, "Buang").click();
+    buttonIn(question()!, "Discard").click();
     await settle();
     expect(location.pathname).toBe("/marketplace");
     screen.dispose();
@@ -375,21 +375,21 @@ describe("new listing", () => {
     await openLastStep(screen.container);
     const city = () => screen.container.querySelector<HTMLInputElement>("[name=city]")!.value;
     const locate = async () => {
-      buttonIn(screen.container, "Pakai lokasi saya").click();
+      buttonIn(screen.container, "Use my location").click();
       flushSync();
       const question = screen.container.querySelector<HTMLDialogElement>("dialog[role=alertdialog][open]");
       const explanation = question?.textContent;
-      if (question) buttonIn(question, "Pakai lokasi saya").click();
+      if (question) buttonIn(question, "Use my location").click();
       await settle();
       await settle();
       return explanation;
     };
-    expect(await locate()).toContain("tidak dikirim ke mana pun");
+    expect(await locate()).toContain("is not sent anywhere");
     expect([city(), permissions.asked]).toEqual(["Bandung", ["geolocation"]]);
     location.moveTo({ latitude: 51.5, longitude: -0.1 });
     // Allowed already, so there is nothing to explain.
     expect(await locate()).toBeUndefined();
-    expect([city(), screen.container.textContent!.includes("Tidak ada kota yang dikenal di dekat Anda")]).toEqual(["Bandung", true]);
+    expect([city(), screen.container.textContent!.includes("No known city is near you")]).toEqual(["Bandung", true]);
     screen.dispose();
   });
 });

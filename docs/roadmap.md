@@ -77,6 +77,12 @@ Most components and the basic API of the framework, each where it helps somebody
 - [x] One broken post no longer takes the feed with it, and the data layer writes a log
 - [ ] Scanning the code of a real phone with a real phone, see [device-checks.md](device-checks.md)
 
+## Phase 7. English by default
+
+- [x] English at `/`, Indonesian at `/id`, and the choice is remembered on the device
+- [x] Push messages in the language of each browser
+- [x] Dummy data in English, with about a fifth of the posts and comments in Indonesian
+
 ## Measurements
 
 | When | Composables rerun by one reaction | JavaScript (gzip) |

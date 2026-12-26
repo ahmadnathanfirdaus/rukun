@@ -35,7 +35,7 @@ export const createTestApi = (overrides: Partial<Config> = {}) => {
 
   return {
     db, server, config, insert, pushes, sessions,
-    addUser: (name = `Orang ${++count}`, row: Record<string, unknown> = {}): number => {
+    addUser: (name = `Person ${++count}`, row: Record<string, unknown> = {}): number => {
       const username = `${name.toLowerCase().replace(/\W+/g, ".")}.${++count}`;
       return insert("users", {
         username, email: `${username}@example.test`, password_hash: "-", name, avatar_url: "/a.svg", cover_url: "/c.svg", created_at: Date.now(), ...row,

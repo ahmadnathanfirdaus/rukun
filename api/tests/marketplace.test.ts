@@ -6,12 +6,12 @@ beforeEach(() => { api = createTestApi(); });
 afterEach(() => api.stop());
 
 const addMedia = (owner_id: number, kind = "image"): number =>
-  api.insert("media", { owner_id, kind, url: `/m/${crypto.randomUUID()}.png`, width: 9, height: 9, alt: "Foto", created_at: 1 });
+  api.insert("media", { owner_id, kind, url: `/m/${crypto.randomUUID()}.png`, width: 9, height: 9, alt: "Photo", created_at: 1 });
 let time = 1000;
 const addListing = (seller_id: number, row: Record<string, unknown> = {}): number =>
-  api.insert("listings", { seller_id, title: "Sepeda", price: 100, city: "Solo", category: "hobbies", condition: "good", created_at: ++time, ...row });
+  api.insert("listings", { seller_id, title: "Bicycle", price: 100, city: "Solo", category: "hobbies", condition: "good", created_at: ++time, ...row });
 const input = (mediaIds: unknown) =>
-  ({ title: "Meja jati", price: 750_000, city: "Jepara", category: "home", condition: "like_new", description: "Kokoh", mediaIds });
+  ({ title: "Teak table", price: 750_000, city: "Jepara", category: "home", condition: "like_new", description: "Sturdy", mediaIds });
 
 describe("selling", () => {
   test("creates a listing with its pictures in the given order", async () => {
@@ -19,7 +19,7 @@ describe("selling", () => {
     const media = [addMedia(me), addMedia(me)].reverse();
     const { status, body } = await api.call(me, "POST", "/api/listings", input(media));
     expect(status).toBe(201);
-    expect(body).toMatchObject({ title: "Meja jati", price: 750_000, category: "home", condition: "like_new", isSold: false, isMine: true, seller: { id: me } });
+    expect(body).toMatchObject({ title: "Teak table", price: 750_000, category: "home", condition: "like_new", isSold: false, isMine: true, seller: { id: me } });
     expect(body.media.map((m: any) => m.id)).toEqual(media);
     expect(body.coverUrl).toBe(body.media[0].url);
     expect((await api.call(api.addUser(), "GET", `/api/listings/${body.id}`)).body).toMatchObject({ isMine: false });
@@ -105,11 +105,11 @@ describe("searching", () => {
 
   test("by title, with wildcards taken literally", async () => {
     const me = api.addUser();
-    const [half, plain, under] = ["Diskon 50% sepatu", "Diskon 500 sepatu", "kode a_b"].map((title) => addListing(me, { title }));
-    addListing(me, { title: "kode axb" });
+    const [half, plain, under] = ["Discount 50% shoes", "Discount 500 shoes", "code a_b"].map((title) => addListing(me, { title }));
+    addListing(me, { title: "code axb" });
     expect(ids(await search(me, { query: "50%" }))).toEqual([half]);
     expect(ids(await search(me, { query: "a_b" }))).toEqual([under]);
-    expect(ids(await search(me, { query: "SEPATU" }))).toEqual([plain, half]);
+    expect(ids(await search(me, { query: "SHOES" }))).toEqual([plain, half]);
     expect(ids(await search(me, { query: "\\" }))).toEqual([]);
   });
 
@@ -121,7 +121,7 @@ describe("searching", () => {
     expect(ids(await search(me, { minPrice: "500", maxPrice: "900" }))).toEqual([car, middle]);
     expect(ids(await search(me, { maxPrice: "0", category: "" }))).toEqual([cheap]);
     expect((await search(me, { category: "roket" })).fields).toEqual({ category: "invalid" });
-    expect((await search(me, { minPrice: "murah" })).fields).toEqual({ minPrice: "invalid" });
+    expect((await search(me, { minPrice: "cheap" })).fields).toEqual({ minPrice: "invalid" });
   });
 
   test("by one or more conditions, together with other filters", async () => {
@@ -157,7 +157,7 @@ describe("one's own listings", () => {
     const [me, other] = [api.addUser(), api.addUser()];
     addListing(other);
     // The same price and moment everywhere, so only the id tells them apart.
-    for (let i = 0; i < 7; i++) addListing(me, { title: `Barang ${i}`, created_at: 5 });
+    for (let i = 0; i < 7; i++) addListing(me, { title: `Item ${i}`, created_at: 5 });
     const pages = await Promise.all([1, 2, 3, 4].map((page) => own(me, { page, pageSize: 3, sort: "price" })));
     expect(pages.map((p) => p.body.items.length)).toEqual([3, 3, 1, 0]);
     expect(new Set(pages.flatMap((p) => p.body.items.map((l: any) => l.id))).size).toBe(7);
@@ -169,18 +169,18 @@ describe("one's own listings", () => {
 
   test("are sorted, searched and filtered", async () => {
     const me = api.addUser();
-    addListing(me, { title: "sepeda", price: 300 });
-    addListing(me, { title: "Meja 50%", price: 100, is_sold: 1 });
-    addListing(me, { title: "Kursi", price: 200 });
-    expect(await titles(me)).toEqual(["Kursi", "Meja 50%", "sepeda"]);
-    expect(await titles(me, { sort: "created", direction: "asc" })).toEqual(["sepeda", "Meja 50%", "Kursi"]);
-    expect(await titles(me, { sort: "price" })).toEqual(["Meja 50%", "Kursi", "sepeda"]);
-    expect(await titles(me, { sort: "price", direction: "desc" })).toEqual(["sepeda", "Kursi", "Meja 50%"]);
-    expect(await titles(me, { sort: "title" })).toEqual(["Kursi", "Meja 50%", "sepeda"]);
-    expect(await titles(me, { status: "sold" })).toEqual(["Meja 50%"]);
-    expect(await titles(me, { status: "available", sort: "title", direction: "desc" })).toEqual(["sepeda", "Kursi"]);
-    expect(await titles(me, { query: "0%" })).toEqual(["Meja 50%"]);
-    expect((await own(me, { query: "e", status: "available" })).body.totalItems).toBe(1);
+    addListing(me, { title: "stool", price: 300 });
+    addListing(me, { title: "Desk 50%", price: 100, is_sold: 1 });
+    addListing(me, { title: "Chair", price: 200 });
+    expect(await titles(me)).toEqual(["Chair", "Desk 50%", "stool"]);
+    expect(await titles(me, { sort: "created", direction: "asc" })).toEqual(["stool", "Desk 50%", "Chair"]);
+    expect(await titles(me, { sort: "price" })).toEqual(["Desk 50%", "Chair", "stool"]);
+    expect(await titles(me, { sort: "price", direction: "desc" })).toEqual(["stool", "Chair", "Desk 50%"]);
+    expect(await titles(me, { sort: "title" })).toEqual(["Chair", "Desk 50%", "stool"]);
+    expect(await titles(me, { status: "sold" })).toEqual(["Desk 50%"]);
+    expect(await titles(me, { status: "available", sort: "title", direction: "desc" })).toEqual(["stool", "Chair"]);
+    expect(await titles(me, { query: "0%" })).toEqual(["Desk 50%"]);
+    expect((await own(me, { query: "oo", status: "available" })).body.totalItems).toBe(1);
   });
 
   test("refuse anything that is not on the list of options", async () => {

@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
+import indonesian from "../src/contexts/push/values-id/strings.json";
 import { createQueue } from "../src/contexts/push/queue.ts";
 import { sendToPushService } from "../src/contexts/push/transport.ts";
 import { createPushBrowser } from "./push-browser.ts";
@@ -33,7 +34,7 @@ describe("subscribing", () => {
     const { call, subscription } = createBrowser(api.addUser());
     const fields = async (change: object) => (await call("PUT", "/api/push/subscription", { ...subscription, ...change })).body.fields;
     const { keys } = subscription;
-    for (const endpoint of ["https://127.0.0.1/x", "http://fcm.googleapis.com/x", "https://jahat.test/", 5]) expect(await fields({ endpoint })).toEqual({ endpoint: "invalid" });
+    for (const endpoint of ["https://127.0.0.1/x", "http://fcm.googleapis.com/x", "https://evil.test/", 5]) expect(await fields({ endpoint })).toEqual({ endpoint: "invalid" });
     expect(await fields({ endpoint: undefined })).toEqual({ endpoint: "required" });
     expect(await fields({ keys: undefined })).toEqual({ keys: "required" });
     const notOnCurve = Buffer.concat([Buffer.of(4), Buffer.alloc(64, 1)]).toString("base64url");
@@ -70,7 +71,7 @@ describe("subscribing", () => {
     const [user, friend] = [api.addUser(), api.addUser()];
     const browser = await subscribed(user);
     api.db.query("UPDATE sessions SET expires_at = 1 WHERE user_id = ?").run(user);
-    await send(friend, await openChat(friend, user), { text: "rahasia" });
+    await send(friend, await openChat(friend, user), { text: "secret" });
     await settle();
     expect(browser.received()).toEqual([]);
   });
@@ -116,7 +117,7 @@ describe("messages", () => {
     const [ani, budi] = [api.addUser("Ani"), api.addUser("Budi")];
     const browser = await subscribed(budi);
     const chat = await openChat(ani, budi);
-    const group = api.insert("conversations", { name: "Arisan", created_at: 1 });
+    const group = api.insert("conversations", { name: "Book club", created_at: 1 });
     for (const user_id of [ani, budi]) api.insert("conversation_members", { conversation_id: group, user_id });
     const add = (kind: string, file_name: string | null = null) => api.insert("media", { owner_id: ani, kind, url: `/m/${kind}`, width: 0, height: 0, created_at: 1, file_name });
     const bodies = async (to: number, ...messages: object[]) => {
@@ -128,9 +129,9 @@ describe("messages", () => {
       return browser.received().map((p: any) => `${p.title}|${p.body}`);
     };
     expect(await bodies(chat, { text: "", mediaId: add("image") }, { text: "", mediaId: add("video") }, { text: "", mediaId: add("audio") }, { text: "", mediaId: add("file", "a.pdf") }))
-      .toEqual(["Ani|Mengirim foto", "Ani|Mengirim video", "Ani|Mengirim pesan suara", "Ani|Mengirim berkas a.pdf"]);
+      .toEqual(["Ani|Sent a photo", "Ani|Sent a video", "Ani|Sent a voice message", "Ani|Sent the file a.pdf"]);
     expect(await bodies(group, { text: "Tomorrow then" }, { text: "", mediaId: add("audio") }, { text: "😀".repeat(500) }))
-      .toEqual(["Arisan|Ani: Tomorrow then", "Arisan|Ani mengirim pesan suara", `Arisan|Ani: ${"😀".repeat(154)}…`]);
+      .toEqual(["Book club|Ani: Tomorrow then", "Book club|Ani sent a voice message", `Book club|Ani: ${"😀".repeat(154)}…`]);
   });
 
   test("stay away from people with a visible tab", async () => {
@@ -154,7 +155,7 @@ describe("messages", () => {
     expect(await pushed()).toBe(0); // the other tab is still in front
     await visibility(second, false);
     expect(await pushed()).toBe(1);
-    await visibility(second, "ya");
+    await visibility(second, "yes");
     expect(await pushed()).toBe(1);
     await visibility(first, true);
     expect(await pushed()).toBe(0);
@@ -202,12 +203,33 @@ describe("notifications", () => {
     await api.call(budi, "POST", `/api/posts/${post}/comments`, { text: "Agreed!" });
     await settle();
     expect(browser.received().map((p: any) => [p.title, p.body, p.tag])).toEqual([
-      ["Budi", "Mengirimi Anda permintaan pertemanan", expect.stringMatching(/^friend_request-\/budi/)],
-      ["Budi", "Menyukai kiriman Anda: “A bright morning”", `post_reaction-/posts/${post}`],
-      ["Citra dan 1 orang lainnya", "Menanggapi kiriman Anda: “A bright morning”", `post_reaction-/posts/${post}`],
-      ["Budi", "Mengomentari kiriman Anda: “Agreed!”", `post_comment-/posts/${post}`],
+      ["Budi", "Sent you a friend request", expect.stringMatching(/^friend_request-\/budi/)],
+      ["Budi", "Liked your post: “A bright morning”", `post_reaction-/posts/${post}`],
+      ["Citra and 1 other person", "Reacted to your post: “A bright morning”", `post_reaction-/posts/${post}`],
+      ["Budi", "Commented on your post: “Agreed!”", `post_comment-/posts/${post}`],
     ]);
     expect(api.pushes.sent.every((p) => p.headers.Urgency === "normal")).toBe(true);
+  });
+
+  test("come in the language of the browser they are for", async () => {
+    const [ani, budi] = [api.addUser("Ani"), api.addUser("Budi")];
+    const [english, other] = [createBrowser(ani), createBrowser(ani)];
+    await english.subscribe();
+    const subscribe = (more: object) => other.call("PUT", "/api/push/subscription", { ...other.subscription, ...more });
+    expect((await subscribe({ language: "xx" })).body.fields).toEqual({ language: "invalid" });
+    expect((await subscribe({ language: "id" })).status).toBe(200);
+    // What the service worker sends when the browser replaced the subscription. It does not know the language.
+    expect((await subscribe({})).status).toBe(200);
+    const post = api.addPost(ani);
+    await api.call(budi, "PUT", `/api/posts/${post}/reaction`, { kind: "like" });
+    await settle();
+    const news = (browser: typeof english) => browser.received().map((p: any) => [p.body.split(":")[0], p.href, p.tag]);
+    expect(news(english)).toEqual([["Liked your post", `/posts/${post}`, `post_reaction-/posts/${post}`]]);
+    expect(news(other)).toEqual([[indonesian.notifications.post_like, `/id/posts/${post}`, `post_reaction-/posts/${post}`]]);
+    const chat = await openChat(budi, ani);
+    await send(budi, chat, { text: "Hello" });
+    await settle();
+    expect([english, other].map((browser) => browser.received().at(-1).href)).toEqual([`/messages/${chat}`, `/id/messages/${chat}`]);
   });
 
   test("never mention posts the receiver may not see", async () => {
@@ -216,9 +238,9 @@ describe("notifications", () => {
     api.befriend(ani, citra);
     const browser = await subscribed(citra);
     const post = api.addPost(ani, { audience: "friends", text: "Friends only" });
-    const comment = (await api.call(citra, "POST", `/api/posts/${post}/comments`, { text: "Hai" })).body.id;
+    const comment = (await api.call(citra, "POST", `/api/posts/${post}/comments`, { text: "Hi" })).body.id;
     api.db.query("DELETE FROM friendships WHERE user_a = ? AND user_b = ?").run(Math.min(ani, citra), Math.max(ani, citra));
-    await api.call(budi, "POST", `/api/posts/${post}/comments`, { text: "Rahasia", parentId: comment });
+    await api.call(budi, "POST", `/api/posts/${post}/comments`, { text: "Secret", parentId: comment });
     await settle();
     expect(browser.received()).toEqual([]);
   });

@@ -60,10 +60,10 @@ describe("feed", () => {
     await settle();
     expect(container.querySelector("[role=alert]")).not.toBeNull();
     fail = false;
-    click(container, "Coba lagi");
+    click(container, "Try again");
     await settle();
     expect(container.querySelectorAll("[role=article]")).toHaveLength(2);
-    expect(container.textContent).toContain("Anda sudah melihat semuanya");
+    expect(container.textContent).toContain("You have seen everything");
   });
 
   it("shows the empty text", async () => {
@@ -81,7 +81,7 @@ describe("feed", () => {
     });
     services.store.react(services.store.find(1)!, "like");
     flushSync();
-    expect(byName(container, "Reaksi Anda: Suka")).toBeTruthy();
+    expect(byName(container, "Your reaction: Like")).toBeTruthy();
     expect(first.takeRecords().length).toBeGreaterThan(0);
     expect(second.takeRecords()).toHaveLength(0);
   });
@@ -101,20 +101,20 @@ describe("post card", () => {
     ]);
     const links = [...container.querySelectorAll("[role=article] a")].map((a) => a.getAttribute("href"));
     expect(links).toEqual(expect.arrayContaining(["/posts/1", "/person.2", "/groups/coffee", "/search?q=%23coffee", "https://example.org"]));
-    expect(container.textContent).toContain("merasa bahagia di Bandung");
+    expect(container.textContent).toContain("is feeling happy in Bandung");
   });
 
   it("folds long text until asked", async () => {
     const container = await showFeed(fakeServices(), [post(1, { text: `${"word ".repeat(150)}end` })]);
     expect(container.textContent).not.toContain("end");
-    click(container, "Lihat selengkapnya");
+    click(container, "See more");
     expect(container.textContent).toContain("end");
   });
 
   it("shows five tiles for more photos, and the viewer follows the arrow keys", async () => {
     const container = await showFeed(fakeServices(), [post(1, { media: [1, 2, 3, 4, 5, 6, 7].map((id) => photo(id)) })]);
     expect(container.textContent).toContain("+2");
-    click(container, "Buka foto 5 dari 7");
+    click(container, "Open photo 5 of 7");
     const dialog = container.querySelector("dialog[open] [data-k-viewer-stage]")!.parentElement!;
     // The neighbours are there as well, out of reach.
     const shown = () => dialog.querySelector("[data-k-viewer-stage] > :not([inert]) img")!.getAttribute("src");
@@ -132,10 +132,10 @@ describe("post card", () => {
     const container = await showFeed(services, [post(5, { shared: post(1, { text: "Original" }) }), post(6, { shared: "unavailable" })]);
     const [first, second] = container.querySelectorAll("[role=article]");
     expect(first.textContent).toContain("Original");
-    expect(second.textContent).toContain("Kiriman asli tidak tersedia");
+    expect(second.textContent).toContain("The original post is not available");
     await services.store.remove(services.store.find(1)!);
     flushSync();
-    expect(first.textContent).toContain("Kiriman asli tidak tersedia");
+    expect(first.textContent).toContain("The original post is not available");
   });
 
   it("offers editing and deleting only for own posts, and deletes after asking", async () => {
@@ -148,10 +148,10 @@ describe("post card", () => {
     menus[1].click();
     menus[0].click();
     flushSync();
-    click(container, "Hapus kiriman");
+    click(container, "Delete post");
     const dialog = container.querySelector<HTMLElement>("dialog[open]")!;
     expect(remove).not.toHaveBeenCalled();
-    click(dialog, "Hapus");
+    click(dialog, "Delete");
     await settle();
     expect(remove).toHaveBeenCalledWith(1);
     expect(container.querySelectorAll("[role=article]")).toHaveLength(1);
@@ -161,11 +161,11 @@ describe("post card", () => {
     const create = vi.fn(async () => post(9, { shared: post(1, { shareCount: 1 }), isMine: true }));
     const container = await showFeed(fakeServices({ posts: { create } }), [post(5, { shared: post(1) }), post(6, { audience: "friends" })]);
     const [first, second] = container.querySelectorAll("[role=article]");
-    expect([...second.querySelectorAll("button")].some((b) => b.textContent === "Bagikan")).toBe(false);
-    click(first, "Bagikan");
+    expect([...second.querySelectorAll("button")].some((b) => b.textContent === "Share")).toBe(false);
+    click(first, "Share");
     const dialog = container.querySelector<HTMLElement>("dialog[open]")!;
-    type(byName(dialog, "Tambahkan pesan (opsional)"), "Nice");
-    click(dialog, "Bagikan sekarang");
+    type(byName(dialog, "Add a message (optional)"), "Nice");
+    click(dialog, "Share now");
     await settle();
     expect(create).toHaveBeenCalledWith({ text: "Nice", audience: "friends", sharedPostId: 1 });
     expect(container.querySelector("dialog[open]")).toBeNull();
@@ -176,12 +176,12 @@ describe("post card", () => {
     const container = await showFeed(fakeServices({ posts: { update } }), [post(1, { isMine: true })]);
     container.querySelector<HTMLElement>("[aria-haspopup=menu]")!.click();
     flushSync();
-    click(container, "Edit kiriman");
+    click(container, "Edit post");
     const dialog = container.querySelector<HTMLElement>("dialog[open]")!;
-    type(byName(dialog, "Isi kiriman"), "  ");
-    expect(byName(dialog, "Simpan").hasAttribute("disabled")).toBe(true);
-    type(byName(dialog, "Isi kiriman"), "New version");
-    click(dialog, "Simpan");
+    type(byName(dialog, "Post text"), "  ");
+    expect(byName(dialog, "Save").hasAttribute("disabled")).toBe(true);
+    type(byName(dialog, "Post text"), "New version");
+    click(dialog, "Save");
     await settle();
     expect(container.querySelector("[role=article]")!.textContent).toContain("New version");
     expect(container.querySelector("dialog[open]")).toBeNull();
@@ -197,28 +197,28 @@ describe("reactions", () => {
 
   it("likes and takes back with a click", async () => {
     const { react, container } = await show();
-    click(container, "Suka");
+    click(container, "Like");
     await settle();
-    click(container, "Reaksi Anda: Suka");
+    click(container, "Your reaction: Like");
     await settle();
     expect(react.mock.calls).toEqual([[1, "like"], [1, null]]);
   });
 
   it("can be chosen with the keyboard, and Escape closes the picker", async () => {
     const { react, container } = await show();
-    const like = byName(container, "Suka");
+    const like = byName(container, "Like");
     vi.spyOn(like, "matches").mockReturnValue(true);
     like.focus();
     flushSync();
     const options = [...container.querySelectorAll<HTMLElement>("[data-reaction]")];
-    expect(options.map((o) => o.getAttribute("aria-label"))).toEqual(["Suka", "Cinta", "Peduli", "Haha", "Wow", "Sedih", "Marah"]);
+    expect(options.map((o) => o.getAttribute("aria-label"))).toEqual(["Like", "Love", "Care", "Haha", "Wow", "Sad", "Angry"]);
     press(like, "ArrowRight");
     press(options[0], "ArrowRight");
     expect(document.activeElement).toBe(options[1]);
     options[1].click();
     await settle();
     expect(react).toHaveBeenCalledWith(1, "love");
-    expect(document.activeElement).toBe(byName(container, "Reaksi Anda: Cinta"));
+    expect(document.activeElement).toBe(byName(container, "Your reaction: Love"));
     expect(container.querySelector("[data-reaction]")).toBeNull();
     like.blur();
     like.focus();
@@ -233,7 +233,7 @@ describe("reactions", () => {
     const swell = async (label: string) => {
       const { container } = await show();
       click(container, label);
-      const icon = () => byName(container, "Reaksi Anda: Suka").querySelector("svg")!.style.transform;
+      const icon = () => byName(container, "Your reaction: Like").querySelector("svg")!.style.transform;
       clock.advanceBy(80);
       await settle();
       const moving = icon();
@@ -241,17 +241,17 @@ describe("reactions", () => {
       await settle();
       return [moving, icon()];
     };
-    const [moving, after] = await swell("Suka");
+    const [moving, after] = await swell("Like");
     expect([Number(moving.match(/scale\(([\d.]+)/)?.[1]) > 1.1, after]).toEqual([true, "none"]);
     screen.dispose();
     vi.stubGlobal("matchMedia", () => ({ matches: true, addEventListener: () => {}, removeEventListener: () => {} }));
-    expect(await swell("Suka")).toEqual(["none", "none"]);
+    expect(await swell("Like")).toEqual(["none", "none"]);
   });
 
   it("lists names per reaction", async () => {
     const reactors = async () => [{ person: summary(4), kind: "wow" as const }, { person: summary(5), kind: "like" as const }];
     const container = await showFeed(fakeServices({ posts: { reactors } }), [post(1, { reactions: { total: 2, top: ["like", "wow"], mine: null } })]);
-    click(container, "2 reaksi. Lihat siapa saja");
+    click(container, "2 reactions. See who reacted");
     await settle();
     const dialog = container.querySelector("dialog[open]")!;
     expect(dialog.querySelectorAll("li")).toHaveLength(2);
@@ -266,9 +266,9 @@ describe("comments", () => {
     const add = vi.fn(async (_id: number, c: { text: string }) => comment(8, { text: c.text, canDelete: true }));
     const remove = vi.fn(async () => {});
     const container = await showFeed(fakeServices({ comments: { add, remove } }), [post(1)]);
-    click(container, "Komentari");
+    click(container, "Comment");
     await settle();
-    const field = byName(container, "Tulis komentar");
+    const field = byName(container, "Write a comment");
     expect(document.activeElement).toBe(field);
     type(field, "Great");
     press(field, "Enter", { shiftKey: true });
@@ -276,10 +276,10 @@ describe("comments", () => {
     press(field, "Enter");
     await settle();
     expect(container.querySelector("[role=article] section li")!.textContent).toContain("Great");
-    expect(container.textContent).toContain("1 komentar");
-    click(container, "Hapus");
+    expect(container.textContent).toContain("1 comment");
+    click(container, "Delete");
     expect(remove).not.toHaveBeenCalled();
-    click(container, "Hapus");
+    click(container, "Delete");
     await settle();
     expect(container.querySelector("[role=article] section li")).toBeNull();
   });
@@ -287,14 +287,14 @@ describe("comments", () => {
   it("opens replies one level deep", async () => {
     const list = async (_post: number, parentId: number | null) => page([parentId ? comment(3, { parentId, text: "Answer" }) : comment(2, { replyCount: 1 })]);
     const container = await showFeed(fakeServices({ comments: { list } }), [post(1, { commentCount: 2 })]);
-    click(container, "2 komentar");
+    click(container, "2 comments");
     await settle();
-    click(container, "Lihat 1 balasan");
+    click(container, "View 1 reply");
     await settle();
     expect(container.textContent).toContain("Answer");
-    expect([...container.querySelectorAll("button")].filter((b) => b.textContent === "Balas")).toHaveLength(1);
-    click(container, "Balas");
-    expect(document.activeElement).toBe(byName(container, "Balas Person 3"));
+    expect([...container.querySelectorAll("button")].filter((b) => b.textContent === "Reply")).toHaveLength(1);
+    click(container, "Reply");
+    expect(document.activeElement).toBe(byName(container, "Reply to Person 3"));
   });
 });
 
@@ -302,12 +302,12 @@ describe("composer", () => {
   it("publishes to the top of the feed", async () => {
     const create = vi.fn(async (draft: { text: string }) => post(9, { text: draft.text, isMine: true }));
     const container = await showFeed(fakeServices({ posts: { create } }), [post(1)], { composer: {} });
-    click(container, "Apa yang Anda pikirkan, Person?");
+    click(container, "What are you thinking about, Person?");
     const dialog = container.querySelector<HTMLElement>("dialog[open]")!;
-    expect(byName(dialog, "Kirim").hasAttribute("disabled")).toBe(true);
+    expect(byName(dialog, "Post").hasAttribute("disabled")).toBe(true);
     type(dialog.querySelector("textarea")!, "Hello everyone");
-    click(dialog, "Laut");
-    click(dialog, "Kirim");
+    click(dialog, "Ocean");
+    click(dialog, "Post");
     await settle();
     expect(create).toHaveBeenCalledWith(expect.objectContaining({ text: "Hello everyone", background: "ocean" }));
     expect(container.querySelector("[role=article]")!.textContent).toContain("Hello everyone");
@@ -325,7 +325,7 @@ describe("single post", () => {
     screen.dispose();
     screen = renderPosts(() => PostScreen(2, services));
     await settle();
-    expect(screen.container.textContent).toContain("Kiriman ini tidak tersedia");
+    expect(screen.container.textContent).toContain("This post is not available");
   });
 });
 
@@ -349,13 +349,13 @@ describe("home", () => {
     expect(container.querySelectorAll("[role=article]")).toHaveLength(1);
     expect(source).toHaveBeenCalledOnce();
 
-    click(container, "Cerita baru dari Person 2");
+    click(container, "New story by Person 2");
     const dialog = container.querySelector<HTMLElement>("dialog[open]")!;
     expect(dialog.textContent).toContain("Story 1");
     press(dialog, "ArrowRight");
     expect(dialog.textContent).toContain("Story 2");
     press(dialog, "ArrowLeft");
-    click(dialog, "Cerita berikutnya");
+    click(dialog, "Next story");
     expect(dialog.textContent).toContain("Story 2");
     press(dialog, "ArrowRight");
     expect(container.querySelector("dialog[open]")).toBeNull();

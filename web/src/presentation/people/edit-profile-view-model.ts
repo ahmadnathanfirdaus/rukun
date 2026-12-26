@@ -6,8 +6,9 @@ import type { MediaUploads } from "../../di/uploads.ts";
 import type { PeopleRepository } from "../../domain/people/people.ts";
 import { PICTURE_FIELD, type PictureKind } from "../../domain/people/pictures.ts";
 import { profileChanges, toProfileForm, validateProfile, type ProfileForm } from "../../domain/people/profile-form.ts";
+import { pageLanguage } from "../../resources/locales.ts";
 import { getString } from "../../resources/people/profile-editor/strings.ts";
-import { errorsFrom, pageLanguage, rulesFrom } from "../shared/domain-rules.ts";
+import { errorsFrom, rulesFrom } from "../shared/domain-rules.ts";
 import { sayProblem } from "./form-errors.ts";
 import type { MakePicture } from "./pictures/make-picture.ts";
 

@@ -7,8 +7,9 @@ Use bun. Before calling a change done: `bun run typecheck && bun run test && bun
 ## Code style
 
 - Prefer arrow functions, also for composables.
-- Names, comments, error messages, constants, tests, and documentation in English. Interface text in `strings.json`, in both languages.
-- Identifiers in English. One file per topic, no catch-all `utils` files.
+- Names, comments, error messages, constants, tests, and documentation in English. Nothing in the code is in Indonesian.
+- Interface text in `strings.json`, in both languages: English in `values/`, which is the default, and Indonesian in `values-id/`. The texts of push messages are in `api/src/contexts/push/` in the same way.
+- One file per topic, no catch-all `utils` files.
 - Avoid new dependencies.
 
 ## Rules
@@ -25,12 +26,15 @@ Use bun. Before calling a change done: `bun run typecheck && bun run test && bun
 - Import `Modifier` from `presentation/theme/modifier.ts` for looks that repeat (`plainLink()`, `titleLink()`, `quietRow()`).
 - Forms: `FormDialog` or `FormSteps` with `rememberFormState`, and the rules of the domain through `rulesFrom()`. The server checks everything again.
 - Do not use Facebook's brand, logo, or text.
+- The dummy data is in English, with about a fifth of the posts and comments in Indonesian, from `api/seed/text/indonesian.json`. A test counts them. Names of people, places, and dishes may be Indonesian.
+- `bun run seed` replaces the content of the local database. Never run it to try something out: set `RUKUN_DATABASE` and `RUKUN_UPLOADS` to a temporary folder first.
+- Tests use the English interface. The few that check Indonesian are in `web/tests/languages.test.ts` and take the words from the string files.
 
 - A new table or column that refers to an uploaded file has to be added to `IS_USED` in `api/src/contexts/media/repository.ts`. Otherwise the cleanup deletes files that are still shown.
 
 ## Known pitfalls
 
-- `stringResource()` only works while composing. In event handlers use `getString(locale, ...)`.
+- `stringResource()` only works while composing. In event handlers use `getString(locale, ...)`, and in ViewModels `getString(pageLanguage(), ...)`.
 - Give Playwright's WebKit `serviceWorkers: "block"`. Otherwise the page stops at `pushManager.getSubscription()`.
 - The dev server only finds a new page file after a restart.
 - `PostFeed` reads its source once. Wrap it in `key()` when the source can change.

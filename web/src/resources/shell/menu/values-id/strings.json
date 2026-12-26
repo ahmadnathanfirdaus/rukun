@@ -1,0 +1,21 @@
+{
+  "account": "Akun",
+  "profile": "Lihat profil",
+  "friend_code": "Kode teman",
+  "saved": "Tersimpan",
+  "settings": "Pengaturan",
+  "help": "Bantuan",
+  "sign_out": "Keluar",
+  "colors": "Tampilan",
+  "colors_system": "Ikuti perangkat",
+  "colors_light": "Terang",
+  "colors_dark": "Gelap",
+  "language": "Bahasa",
+  "shortcuts": "Pintasan papan tombol",
+  "shortcuts_off": "Bisa dimatikan di Pengaturan.",
+  "key_search": "Cari",
+  "key_home": "Ke beranda",
+  "key_messages": "Buka obrolan",
+  "key_notifications": "Buka notifikasi",
+  "key_list": "Lihat daftar ini"
+}

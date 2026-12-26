@@ -3,6 +3,7 @@ import {
   type ColorMode, type Content,
 } from "compose-typescript";
 import { Button, Colors, ListItem, SecureTextField, SegmentedButton, SingleChoiceSegmentedButtonRow, SkeletonText, Text } from "compose-typescript/ui";
+import type { Language } from "rukun-contract";
 import type { FieldErrors } from "../../domain/people/people.ts";
 import { deviceSettings } from "../../di/device.ts";
 import { LANGUAGES } from "../../resources/locales.ts";
@@ -114,13 +115,17 @@ const AppearanceChoice = () => {
   });
 };
 
-/** Shows this page again in the other language. */
+/** Shows this page again in the other language, and remembers it for the next visit. */
 const LanguageChoice = () => {
   const router = LocalRouter.current;
   const current = rememberLocale();
+  const choose = (language: Language) => {
+    deviceSettings.change({ language });
+    router.navigate(router.href("/settings", language));
+  };
   SingleChoiceSegmentedButtonRow({ label: stringResource("settings_language"), modifier: Modifier.fillMaxWidth().widthIn({ max: 420 }) }, () => {
     for (const { locale, name } of LANGUAGES) {
-      key(locale, () => SegmentedButton({ selected: locale === current, onClick: () => router.navigate(router.href("/settings", locale)), icon: () => {} }, () =>
+      key(locale, () => SegmentedButton({ selected: locale === current, onClick: () => choose(locale), icon: () => {} }, () =>
         Text(name, { style: Type.body, modifier: Modifier.attr("lang", locale) })));
     }
   });

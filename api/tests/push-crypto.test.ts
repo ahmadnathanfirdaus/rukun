@@ -39,8 +39,8 @@ describe("encryption", () => {
       expect(text.at(-1)).toBe(2);
       return text.subarray(0, -1).toString();
     };
-    const [first, second] = [1, 2].map(() => encryptPayload(Buffer.from("rahasia ☕"), keys));
-    expect(open(first)).toBe("rahasia ☕");
+    const [first, second] = [1, 2].map(() => encryptPayload(Buffer.from("secret ☕"), keys));
+    expect(open(first)).toBe("secret ☕");
     expect(first.subarray(0, 86).equals(second.subarray(0, 86))).toBe(false);
     expect(() => open(first, Buffer.alloc(16))).toThrow();
 
@@ -112,9 +112,9 @@ test("only known push services are contacted", () => {
   ]) expect(parseEndpoint(address, hosts)).toBe(address);
   for (const address of [
     "http://fcm.googleapis.com/x", "https://localhost/x", "https://127.0.0.1/x", "https://[::1]/x", "https://169.254.169.254/latest/meta-data", "https://192.168.1.1/",
-    "https://fcm.googleapis.com:8443/x", "https://fcm.googleapis.com@127.0.0.1/x", "https://a:b@fcm.googleapis.com/x", "https://fcm.googleapis.com.jahat.test/x",
-    "https://jahatpush.apple.com/x", "https://push.apple.com/x", "https://.push.apple.com/x", "https://fcm.googleapis.com./x", "https://jahat.test/?fcm.googleapis.com",
-    "https://jahat.test/#.push.apple.com", "https://jahat.test\\.push.apple.com/", "file:///etc/passwd", "//fcm.googleapis.com/x", "", null, 5, `https://fcm.googleapis.com/${"a".repeat(2000)}`,
+    "https://fcm.googleapis.com:8443/x", "https://fcm.googleapis.com@127.0.0.1/x", "https://a:b@fcm.googleapis.com/x", "https://fcm.googleapis.com.evil.test/x",
+    "https://evilpush.apple.com/x", "https://push.apple.com/x", "https://.push.apple.com/x", "https://fcm.googleapis.com./x", "https://evil.test/?fcm.googleapis.com",
+    "https://evil.test/#.push.apple.com", "https://evil.test\\.push.apple.com/", "file:///etc/passwd", "//fcm.googleapis.com/x", "", null, 5, `https://fcm.googleapis.com/${"a".repeat(2000)}`,
   ]) expect([address, parseEndpoint(address, hosts)]).toEqual([address, null]);
   expect(readConfig({ RUKUN_PUSH_HOSTS: " Push.Example.test, " }).push.hosts).toEqual(["push.example.test"]);
 });

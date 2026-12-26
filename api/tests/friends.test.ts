@@ -166,12 +166,12 @@ describe("lists", () => {
 
   test("friends can be paged and filtered, with LIKE wildcards taken literally", async () => {
     const me = api.addUser();
-    const friends = Array.from({ length: 7 }, (_, i) => api.addUser(i === 3 ? "Seratus 100% Asli" : undefined));
+    const friends = Array.from({ length: 7 }, (_, i) => api.addUser(i === 3 ? "Hundred 100% Real" : undefined));
     for (const f of friends) api.befriend(me, f);
     api.db.query("UPDATE friendships SET accepted_at = 5 WHERE user_a = ? OR user_b = ?").run(me, me);
     expect(ids(await allPages(me, "/api/friends", 3))).toEqual([...friends].reverse());
     expect(ids((await get(me, "/api/friends?query=%25")).items)).toEqual([friends[3]]);
-    expect(ids((await get(me, "/api/friends?query=SERATUS")).items)).toEqual([friends[3]]);
+    expect(ids((await get(me, "/api/friends?query=HUNDRED")).items)).toEqual([friends[3]]);
     expect(ids((await get(me, "/api/friends?query=_")).items)).toEqual([]);
     expect(ids((await get(me, `/api/friends?query=${usernameOf(friends[5])}`)).items)).toEqual([friends[5]]);
   });
@@ -190,7 +190,7 @@ describe("lists", () => {
 
   test("online: active friends first, at most 30", async () => {
     const me = api.addUser();
-    const [away, active] = [api.addUser("Pergi", { last_seen_at: 1000 }), api.addUser("Aktif", { last_seen_at: Date.now() })];
+    const [away, active] = [api.addUser("Away", { last_seen_at: 1000 }), api.addUser("Active", { last_seen_at: Date.now() })];
     api.addUser("Not A Friend", { last_seen_at: Date.now() });
     for (const f of [away, active]) api.befriend(me, f);
     expect((await get(me, "/api/friends/online")).map((p: any) => [p.id, p.isOnline])).toEqual([[active, true], [away, false]]);
@@ -201,14 +201,14 @@ describe("lists", () => {
   test("cards carry at most three avatars of mutual friends", async () => {
     const [me, other] = [api.addUser(), api.addUser()];
     for (let i = 0; i < 5; i++) {
-      const common = api.addUser(undefined, { avatar_url: `/umum-${i}.svg` });
+      const common = api.addUser(undefined, { avatar_url: `/common-${i}.svg` });
       api.befriend(me, common);
       api.befriend(common, other);
     }
     api.befriend(other, api.addUser());
     const unknown = 999_999;
     expect(createCardLoader(api.db, Date.now)([unknown, other], me)).toMatchObject([
-      { id: other, mutualFriendCount: 5, mutualAvatars: ["/umum-0.svg", "/umum-1.svg", "/umum-2.svg"] },
+      { id: other, mutualFriendCount: 5, mutualAvatars: ["/common-0.svg", "/common-1.svg", "/common-2.svg"] },
     ]);
     expect(createCardLoader(api.db, Date.now)([], me)).toEqual([]);
   });
@@ -245,12 +245,12 @@ describe("suggestions", () => {
   test("stays fast with 600 people and 15,000 friendships", async () => {
     const big = createTestApi();
     const people = big.db.transaction(() => {
-      const list = Array.from({ length: 600 }, (_, i) => big.addUser(`Orang ${i}`, { city: `Kota ${i % 12}` }));
+      const list = Array.from({ length: 600 }, (_, i) => big.addUser(`Person ${i}`, { city: `City ${i % 12}` }));
       for (let step = 1; step <= 25; step++) list.forEach((id, i) => big.befriend(id, list[(i + step * 7) % 600]));
       return list;
     })();
     expect(big.db.query<{ n: number }, []>("SELECT count(*) AS n FROM friendships").get()!.n).toBe(15_000);
-    for (const path of ["/api/friends/suggestions?limit=50", "/api/friends?limit=50", "/api/search/people?q=orang&limit=50"]) {
+    for (const path of ["/api/friends/suggestions?limit=50", "/api/friends?limit=50", "/api/search/people?q=person&limit=50"]) {
       await big.call(people[0], "GET", path);
       const start = performance.now();
       const { status, body } = await big.call(people[1], "GET", path);

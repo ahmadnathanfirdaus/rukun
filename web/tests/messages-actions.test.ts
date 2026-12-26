@@ -17,15 +17,15 @@ it("a message can be quoted, with the right mouse button and with the button nex
   const bubble = [...screen.container.querySelectorAll<HTMLElement>("[dir=auto]")].find((b) => b.textContent === "One\nTwo")!;
   bubble.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true, button: 2 }));
   flushSync();
-  expect(menu().map((i) => i.textContent)).toEqual(["Salin teks", "Kutip"]);
+  expect(menu().map((i) => i.textContent)).toEqual(["Copy text", "Quote"]);
   menu()[1]!.click();
   await settle();
   expect(store.thread(7).draft.value).toBe("> One\n> Two\n");
   expect(document.activeElement?.localName).toBe("textarea");
-  const button = [...screen.container.querySelectorAll<HTMLElement>("button[aria-label='Pilihan pesan']")].at(-1)!;
+  const button = [...screen.container.querySelectorAll<HTMLElement>("button[aria-label='Options for this message']")].at(-1)!;
   button.click();
   flushSync();
-  expect(menu().map((i) => i.textContent)).toEqual(["Salin teks", "Kutip"]);
+  expect(menu().map((i) => i.textContent)).toEqual(["Copy text", "Quote"]);
 });
 
 it("text that somebody has written already is worth more than a ready question", () => {
@@ -52,7 +52,7 @@ it("a group chat needs two friends, and opens once it is there", async () => {
   };
   await choose("Person 2");
   await submit();
-  expect([startGroup.mock.calls.length, document.body.textContent!.includes("Pilih paling sedikit 2 teman.")]).toEqual([0, true]);
+  expect([startGroup.mock.calls.length, document.body.textContent!.includes("Choose at least 2 friends.")]).toEqual([0, true]);
   await choose("Person 4");
   await submit();
   expect([startGroup.mock.lastCall, onStarted.mock.lastCall]).toEqual([[[2, 4], ""], [90]]);

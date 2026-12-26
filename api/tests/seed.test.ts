@@ -2,6 +2,8 @@ import { afterAll, describe, expect, test } from "bun:test";
 import { DEMO_ACCOUNT } from "../seed/demo-account.ts";
 import { DEMO_ID } from "../seed/people.ts";
 import { seedDatabase } from "../seed/index.ts";
+import { CITIES } from "../seed/text/places.ts";
+import { TEXTS } from "../seed/text/languages.ts";
 import { openDatabase } from "../src/shared/database/open.ts";
 import { VISIBLE_POST } from "../src/shared/visibility.ts";
 
@@ -69,7 +71,7 @@ describe("dummy data", () => {
 
   test("leaves no template marks in the texts", () => {
     for (const [table, column] of [["posts", "text"], ["comments", "text"], ["messages", "text"], ["stories", "text"], ["post_reports", "note"], ["offers", "note"], ["seller_reviews", "text"], ["events", "title"], ["events", "description"], ["listings", "title"], ["listings", "description"], ["users", "bio"], ["users", "work"], ["groups", "description"]]) {
-      none(`SELECT 1 FROM ${table} WHERE ${column} GLOB '*[][{}|]*' OR ${column} LIKE '%=>%' OR ${column} LIKE '%undefined%' OR ${column} LIKE '%(foto:%'`);
+      none(`SELECT 1 FROM ${table} WHERE ${column} GLOB '*[][{}|]*' OR ${column} LIKE '%=>%' OR ${column} LIKE '%undefined%' OR ${column} LIKE '%(photo:%'`);
     }
     none("SELECT 1 FROM comments WHERE text = ''");
     none("SELECT 1 FROM messages WHERE text = '' AND media_url IS NULL");
@@ -111,6 +113,24 @@ describe("dummy data", () => {
     none("SELECT 1 FROM comments x JOIN posts p ON p.id = x.post_id WHERE p.group_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM group_members m WHERE m.group_id = p.group_id AND m.user_id = x.author_id AND m.role <> 'requested')");
   });
 
+  test("is in English, with a fifth of the posts and comments in Indonesian", () => {
+    const wordsOf = (text: string): string[] => text.toLowerCase().match(/\p{L}+/gu) ?? [];
+    const english = new Set(wordsOf(JSON.stringify([TEXTS.en, CITIES])));
+    const indonesian = new Set(wordsOf(JSON.stringify(TEXTS.id)).filter((word) => !english.has(word)));
+    const isIndonesian = (text: string): boolean => wordsOf(text).filter((word) => indonesian.has(word)).length > wordsOf(text).length * 0.4;
+    // Names of people and places stay Indonesian.
+    const share = (texts: string[]) => texts.filter(isIndonesian).length / texts.length;
+    const textsOf = (sql: string) => all<{ text: string }>(sql).map((r) => r.text);
+    expect(share(textsOf("SELECT text FROM posts WHERE is_share = 0"))).toBeWithin(0.15, 0.25);
+    const indonesianPosts = new Set(all<{ id: number; text: string }>("SELECT coalesce(o.id, p.id) AS id, coalesce(o.text, p.text) AS text FROM posts p LEFT JOIN posts o ON o.id = p.shared_post_id").filter((p) => isIndonesian(p.text)).map((p) => p.id));
+    const comments = all<{ id: number }>("SELECT coalesce(p.shared_post_id, p.id) AS id FROM comments c JOIN posts p ON p.id = c.post_id");
+    expect(comments.filter((c) => indonesianPosts.has(c.id)).length / comments.length).toBeWithin(0.15, 0.25);
+    for (const sql of [
+      "SELECT text FROM messages", "SELECT text FROM stories WHERE text IS NOT NULL", "SELECT title || ' ' || description AS text FROM events", "SELECT title || ' ' || description AS text FROM listings",
+      "SELECT name || ' ' || description AS text FROM groups", "SELECT bio || ' ' || coalesce(work, '') || ' ' || coalesce(education, '') AS text FROM users", "SELECT note AS text FROM offers", "SELECT text FROM seller_reviews", "SELECT note AS text FROM post_reports", "SELECT alt AS text FROM media",
+    ]) expect(textsOf(sql).filter(isIndonesian), sql).toEqual([]);
+  });
+
   test("nests replies one level deep, after what they answer", () => {
     expect(one("SELECT count(*) FROM comments WHERE parent_id IS NOT NULL")).toBeGreaterThan(8000);
     none("SELECT 1 FROM comments r JOIN comments c ON c.id = r.parent_id WHERE c.parent_id IS NOT NULL OR c.post_id <> r.post_id OR c.id >= r.id OR c.created_at > r.created_at");
@@ -120,8 +140,8 @@ describe("dummy data", () => {
     const kinds = all<{ kind: string }>("SELECT DISTINCT kind FROM post_reactions").map((r) => r.kind).sort();
     expect(kinds).toEqual(["angry", "care", "haha", "like", "love", "sad", "wow"]);
     const share = (kind: string, like: string) => one("SELECT avg(r.kind = $kind) FROM post_reactions r JOIN posts p ON p.id = r.post_id WHERE p.text LIKE $like", { kind, like });
-    expect(share("haha", "%tempat tidur%kardusnya%")).toBeGreaterThan(0.4);
-    expect(share("haha", "%Hilang: kucing%")).toBe(0);
+    expect(share("haha", "%sleeps in the box%")).toBeGreaterThan(0.4);
+    expect(share("haha", "%Lost: % cat, short tail%")).toBe(0);
   });
 
   test("registers pictures with their real size and a description", () => {

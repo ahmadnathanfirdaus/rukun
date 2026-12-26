@@ -10,7 +10,7 @@ import { REPORT_NOTES } from "./text/reports.ts";
 
 const ACCENTS: readonly GroupAccent[] = ["teal", "green", "orange", "red", "purple", "blue"];
 /** The groups that the demo user looks after always look different from Rukun itself. */
-const DEMO_ACCENTS: Record<string, GroupAccent> = { "Klub Baca Sabtu Sore": "purple", "Warga Dago Bersatu": "green" };
+const DEMO_ACCENTS: Record<string, GroupAccent> = { "Saturday Book Club": "purple", "Dago Neighbors": "green" };
 const DEMO_OPEN = 9;
 const DEMO_CLOSED = 14;
 

@@ -1,0 +1,9 @@
+{
+  "title": "Obrolan grup baru",
+  "people": "Teman yang ikut",
+  "people_none": "Pilih teman",
+  "too_few": "Pilih paling sedikit %s teman.",
+  "name": "Nama grup (boleh kosong)",
+  "name_hint": "Tanpa nama, obrolan memakai nama pesertanya.",
+  "start": "Mulai obrolan"
+}

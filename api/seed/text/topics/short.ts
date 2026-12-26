@@ -3,66 +3,64 @@ import type { Story, Topic } from "./topic.ts";
 /** One or two lines, often shown on a colored background. */
 export const thoughts: Topic = {
   tone: "warm", photos: [], feelings: ["happy", "tired", "grateful"],
-  comments: ["Setuju", "Ini aku banget", "Dalam sekali", "Terima kasih, butuh baca ini hari ini", "Kutipan buat dipajang", "Haha, betul juga", "Wah, kena"],
+  comments: ["Agreed", "This is so me", "That's deep", "Thanks, I needed to read this today", "Put it on a mug", "Haha, true", "Ouch, that one hit"],
   stories: [
-    "Istirahat juga bagian dari pekerjaan.", "Yang pelan juga sampai.", "Hari ini cukup. Besok kita coba lagi.", "Rumah itu tempat sandal jepitmu tidak pernah hilang.",
-    "Sudah makan? Kalau belum, makan dulu. Masalahnya nanti saja.", "Minum air putih, balas pesan ibumu, tidur lebih awal.", "Tidak semua grup harus dibalas malam ini.", "Salam untuk yang sedang berusaha diam-diam.",
-    "Cita-cita {day} ini: rebahan tanpa merasa bersalah.", "Dompet tipis, kawan tebal. Alhamdulillah.", "Kalau capek, duduk dulu. Dunia tidak akan lari.", "Ternyata bahagia itu nasi hangat, telur, dan tidak ada yang buru-buru.",
-    "Jangan lupa jemuran.", "Hal kecil yang bikin senang hari ini: [angkot langsung jalan|lampu hijau semua|ketemu uang di saku].", "Belajar bilang \"tidak tahu\" itu melegakan.",
-    "Pulang tidak harus punya alasan.", "Semoga urusanmu dimudahkan, siapa pun yang membaca ini.", "Tanggal tua mengajarkan banyak hal, terutama matematika.", "Kerja keras boleh, lupa makan jangan.",
-    "Orang baik itu ada. Tadi pagi satu orang menahan pintu lift untukku.", "Hari ini resmi: aku kalah dari diskon.", "Kangen, tapi gengsi. Akhirnya kirim gambar kucing.", "Semua orang sedang belajar. Termasuk yang kelihatan paling yakin.",
-    "Doakan ya, besok hari penting.", "Teman yang baik: yang mengingatkan ada cabai di gigi.", "Musim hujan, musim mi rebus.", "Tidak apa-apa mulai dari nol. Nol itu juga angka.",
-    "Tertawa sampai sakit perut hari ini. Terima kasih, {friend}.", "Yang penting bukan cepat, yang penting tidak berhenti.", "Sinyal hilang, obrolan datang.", "Sabtu selalu lebih pendek dari Senin. Tolong diselidiki.",
-    "Kata Ibu: kalau ragu, tanya. Kalau malu, tanya pelan-pelan.", "Hari ini aku memaafkan diri sendiri karena lupa ulang tahun teman. Selamat ulang tahun, {friend}. Dua hari lalu.",
-    "Terima kasih, badan. Hari ini kuat sekali.", "Satu hari lagi menuju libur. Bertahan.",
-  ].map((text): Story => ({ text, comments: [] })).concat({ text: "Ada yang masih bangun? Sama.", comments: ["Masih, tidak tahu kenapa", "Tidur sana => Kamu dulu"], hours: [22, 23] }),
+    "Resting is part of the job.", "Slow people get there too.", "That's enough for today. We'll try again tomorrow.",
+    "Drink some water, text your mom back, go to bed early.", "Not every group chat needs an answer tonight.", "To everyone who's trying hard and not telling anyone: I see you.",
+    "My goal for this {day}: lie down and not feel guilty about it.", "If you're tired, sit down. The world isn't going anywhere.", "Turns out happiness is warm rice, an egg, and nobody in a hurry.",
+    "Small thing that made my day: [the bus left right away|every light was green|there was money in my pocket].", "It's such a relief to just say \"I don't know\".",
+    "You don't need a reason to go home.", "Whoever is reading this: I hope it works out.", "Work hard, sure. But who told you to skip lunch?",
+    "Good people exist. One of them held the elevator for me this morning.", "It's official: I can't resist a discount.", "Everybody is still learning. Even the ones who sound very sure.",
+    "Wish me luck, tomorrow is a big day.", "A real friend tells you there's chili between your teeth.", "It's fine to start from zero. Zero is a number too.",
+    "Laughed until it hurt today. Thank you, {friend}.", "It doesn't have to be fast. Just don't stop.", "The signal went away and we started talking.", "Saturday is always shorter than Monday. Somebody should look into that.",
+    "Today I forgive myself for forgetting a birthday. Happy birthday, {friend}. Two days ago.",
+    "Dear body, you did well today. Thank you.", "One more day until the weekend. Hold on.",
+  ].map((text): Story => ({ text, comments: [] })).concat({ text: "Is anyone still awake? Me too.", comments: ["Yes, and I don't know why", "Go to bed => You first"], hours: [22, 23] }),
 };
 
+/** People who practice their English, and those who help them. */
 export const english: Topic = {
   tone: "warm", photos: ["coffee", "beach", "books", "city"], feelings: ["happy", "grateful", "excited"],
-  comments: ["Love this!", "So true", "Where is this? => Near {city}, about an hour by motorbike", "Miss you, let's catch up soon => Yes please, coffee next week?", "Keren, bahasa Inggrisnya makin lancar", "Have fun!", "This made my day"],
+  comments: ["Love this!", "So true", "Where is this? => Near {city}, about an hour by motorbike", "Miss you, let's catch up soon => Yes please, coffee next week?", "Your English gets better every week", "Have fun!", "This made my day"],
   stories: [
     { text: "Practicing my English by writing one post a week. Topic of the week: my neighbor's rooster, who believes sunrise is at 2 a.m.", comments: ["The rooster needs a new calendar", "Haha, same rooster lives here", "Great progress, keep going!"], tone: "funny", photos: ["village"] },
     { text: "Three things I learned from my first solo trip: pack less, talk more, and always ask the old lady at the market where she eats.", comments: ["The last one is golden advice", "Where did you go? => A small town near {hometown}", "Adding this to my notes"], photos: ["market", "road"] },
     { text: "Slow morning, warm coffee, no plans. Highly recommended.", comments: ["Living the dream", "Five stars", "Save me a cup"], hours: [6, 11], photos: ["coffee"] },
     { text: "Our little reading club is turning one! We started with four people and a borrowed table. Now we need more chairs.", comments: ["Congrats! I'll bring a chair", "How do I join? => Just come on Saturday, no registration", "One year already, wow"], tone: "proud", photos: ["books"] },
-    { text: "Got the scholarship. Still can't believe it. Mum cried, Dad pretended he had something in his eye.", comments: ["CONGRATULATIONS!", "So proud of you", "Dad's eye thing is universal"], tone: "proud", who: "student", photos: [] },
+    { text: "Got the scholarship. Still can't believe it. Mom cried, Dad pretended he had something in his eye.", comments: ["CONGRATULATIONS!", "So proud of you", "Dad's eye thing is universal"], tone: "proud", who: "student", photos: [] },
     { text: "The sea does not care about your inbox. Go outside.", comments: ["Printing this out", "My inbox disagrees", "Needed this today"], tone: "beautiful", photos: ["beach"] },
-    { text: "Looking for a language buddy: I can help with Indonesian, you help me with English. Bad grammar welcome, snacks required.", comments: ["What kind of snacks? => Banana fritters, obviously", "I'm in!", "Boleh ikut walau masih pemula? => Boleh banget"], tone: "plain", photos: [] },
+    { text: "Looking for a language buddy: I can help with Indonesian, you help me with English. Bad grammar welcome, snacks required.", comments: ["What kind of snacks? => Banana fritters, obviously", "I'm in!", "Can I join if I'm a complete beginner? => Of course"], tone: "plain", photos: [] },
   ],
 };
 
 /** Only used inside groups. */
 export const groupTalk: Topic = {
   tone: "plain", photos: [], feelings: [],
-  comments: ["Selamat bergabung", "Hadir", "Siap, terima kasih infonya", "Menyimak dulu", "Setuju dengan aturannya", "Halo, salam kenal dari {city} => Salam kenal juga"],
+  comments: ["Welcome!", "I'm here", "Okay, thanks for letting us know", "Just reading along for now", "Good rules", "Hi, greetings from {city} => Nice to meet you!"],
   stories: [
-    { text: "Halo semuanya, saya {me} dari {city}. Baru gabung hari ini, mohon bimbingannya. Sudah baca aturan, sudah baca kiriman lama, sekarang mau tanya: anggota di sini biasanya kumpul di mana?", comments: ["Selamat datang! Biasanya tiap akhir bulan => Wah, bulan depan aku ikut", "Halo, salam dari {city}", "Jangan sungkan bertanya ya"], tone: "warm" },
-    { text: "Pengingat untuk anggota baru: gunakan kolom pencarian sebelum bertanya, sopan saat berbeda pendapat, dan jangan jualan di luar hari {day}. Terima kasih sudah menjaga grup ini tetap nyaman.", comments: ["Terima kasih admin", "Hari jualan jadi berapa hari? => Satu hari saja, seharian penuh", "Semoga makin tertib"] },
-    { text: "Jajak pendapat: pertemuan berikutnya enaknya [Sabtu sore|Minggu pagi] atau hari kerja malam? Tulis pilihanmu di komentar, hasilnya diumumkan {day}.", comments: ["Sabtu sore", "Minggu pagi, sekalian sarapan", "Ikut suara terbanyak"] },
-    { text: "Terima kasih untuk semua yang datang kemarin. Dari yang awalnya cuma [enam|delapan] orang, sekarang kursinya kurang. Fotonya menyusul ya.", comments: ["Seru sekali kemarin", "Ditunggu fotonya => Malam ini diunggah", "Bulan depan bawa kursi sendiri"], tone: "warm" },
-    { text: "Pertanyaan pemula, jangan ditertawakan ya: kalau mau mulai, apa yang paling penting dibeli dulu? Dananya terbatas.", comments: ["Jangan beli apa-apa dulu, pinjam saja => Masuk akal, terima kasih", "Datang ke pertemuan, banyak yang mau meminjamkan", "Semua orang di sini pernah bertanya hal yang sama"] },
-    { text: "Sudah lama jadi pembaca diam di sini. Hari ini memberanikan diri menulis: terima kasih, banyak sekali yang kupelajari dari kiriman kalian.", comments: ["Akhirnya muncul juga, salam kenal", "Ditunggu cerita-ceritanya", "Pembaca diam lainnya, ayo menyusul"], tone: "warm" },
-    { text: "Rangkuman pertemuan terakhir:\n\n- Hadir [tujuh belas|dua puluh satu] orang\n- Kas aman sampai [tiga|empat] bulan ke depan\n- Tempat berikutnya di sekitar {place}\n- Yang membawa {cake} mohon membawanya lagi", comments: ["Poin terakhir paling penting", "Terima kasih rangkumannya", "Siapa yang bawa itu? => {Friend}, dan semua sepakat"] },
-    { text: "Kalau baru bisa ikut kegiatan sebulan sekali karena kerja, apakah tetap boleh di sini? Rasanya tidak enak cuma jadi penonton.", comments: ["Boleh banget, tidak ada absen => Lega bacanya", "Aku juga begitu, sudah dua tahun", "Yang penting saling jaga, bukan sering-seringan"] },
-    { text: "Satu hal yang kalian tahu sekarang, tapi andai saja tahu dari awal ikut hobi ini? Mulai dari aku: tidak usah terburu-buru beli alat bagus.", comments: ["Bertanya itu lebih cepat dari menebak", "Istirahat juga bagian dari latihan", "Hasil orang lain bukan ukuran kita => Ini yang paling lama kupahami"], tone: "warm" },
-    { text: "Tolong bantu admin: dua akun mencurigakan masuk tadi malam dan mengirim tautan aneh. Jangan dibuka, laporkan saja. Sudah kami keluarkan.", comments: ["Terima kasih gerak cepatnya", "Pantas ada pesan masuk aneh => Abaikan saja, jangan dibalas", "Semoga tidak kejadian lagi"] },
-    { text: "Tantangan pekan ini: unggah satu hasil yang menurutmu gagal, lalu ceritakan apa yang dipelajari. Yang paling jujur dapat [stiker|traktiran kopi] dari pengurus.", comments: ["Bahanku banyak sekali", "Akhirnya ada lomba yang bisa kumenangkan", "Batasnya sampai kapan? => {Day} malam"], tone: "funny" },
-    { text: "Dicari sukarelawan untuk acara grup bulan depan: [dokumentasi|konsumsi|pendaftaran], masing-masing dua orang. Bayarannya makan siang dan ucapan terima kasih yang tulus.", comments: ["Aku konsumsi ya => Dicatat, terima kasih", "Dokumentasi siap", "Makan siangnya apa? Penting ini"], tone: "funny" },
+    { text: "Hi everyone, I'm {me} from {city}. I joined today, so be gentle. I've read the rules, I've read the old posts, and now I have a question: where do you usually meet?", comments: ["Welcome! Usually at the end of the month => Great, I'll be there next month", "Hi, greetings from {city}", "Ask us anything"], tone: "warm" },
+    { text: "Quick poll: should the next meeting be on [Saturday afternoon|Sunday morning] or on a weeknight? Write your answer below, we'll announce the result on {day}.", comments: ["The weekend please", "Any morning, then we can have breakfast", "I'll go with the majority"] },
+    { text: "Beginner's question, please don't laugh: if I want to start, what's the one thing I should buy first? I don't have much to spend.", comments: ["Nothing. Borrow first => That makes sense, thank you", "Come to a meeting, there's always someone with a spare", "We all asked that once"] },
+    { text: "I've been reading here for a long time without saying anything. Today I'm brave enough to write: thank you, I've learned so much from all of you.", comments: ["There you are! Nice to meet you", "Now we want to hear your stories", "The other quiet ones: you can come out too"], tone: "warm" },
+    { text: "Notes from the last meeting:\n\n- [Seventeen|Twenty-one] people came\n- We have enough money for [three|four] more months\n- Next time we meet around {place}\n- Whoever brought the {cake}: please do it again", comments: ["The last point is the important one", "Thanks for writing this down", "Who brought it? => {Friend}, and we all agree"] },
+    { text: "With my job I can only join once a month. Is that all right? I feel a bit guilty just watching.", comments: ["Of course it is, nobody takes attendance => That's good to hear", "Same for me, two years now", "It's not about how often you come"] },
+    { text: "What do you know now that you wish you had known when you started with this hobby? I'll begin: don't rush to buy the good equipment.", comments: ["Asking is quicker than guessing", "Breaks are part of practice", "Don't measure yourself against other people => That took me the longest"], tone: "warm" },
+    { text: "This week's challenge: post something you think went wrong and tell us what you learned from it. The most honest one gets [a sticker|a coffee] from the admins.", comments: ["I have so much material", "Finally a contest I can win", "How long do we have? => Until {day} evening"], tone: "funny" },
+    { text: "Looking for volunteers for next month's event: two people for [photos|food|the front desk]. You'll be paid in lunch and sincere gratitude.", comments: ["I'll help => Wonderful, you're on the list", "Count me in", "What's for lunch? It matters"], tone: "funny" },
   ],
 };
 
 /** What people write above a post they share. */
 export const SHARE_TEXTS = [
-  "Bagus ini, sayang kalau tidak dibagikan.", "Buat yang butuh.", "Baca sampai habis ya.", "Ini persis yang kita bicarakan kemarin, {friend}.", "Bantu sebarkan, siapa tahu ada yang di {city}.", "Setuju dengan semuanya.",
-  "Disimpan di sini biar tidak lupa.", "Ikut senang bacanya.", "Haha, ini kita banget.", "", "", "Cerita kecil yang menghangatkan hari.", "Untuk grup keluarga yang selalu ribut soal ini.", "Akhirnya ada yang menuliskannya.", "Yang di rumah wajib baca.", "Sharing this one, too good.",
+  "Too good not to share.", "For anyone who needs this.", "Read it to the end.", "This is what we were talking about yesterday, {friend}.", "Please pass it on, maybe somebody in {city} can help.", "I agree with every word.",
+  "Keeping this here so I don't lose it.", "This made me happy.", "Haha, this is us.", "", "", "A little story to warm up your day.", "For the family chat, which argues about this every week.", "Finally somebody wrote it down.", "Everyone at home has to read this.", "Look at this!",
 ];
 
 /** Text-only stories. */
 export const STORY_TEXTS = [
-  "Selamat {day}, semuanya!", "Lagi di jalan, doakan lancar", "Ada yang punya rekomendasi film ringan?", "Hujan lagi, tarik selimut lagi", "Terima kasih untuk hari ini", "Siapa mau {snack}? Aku titip", "Besok libur!", "Masih setengah jalan menuju akhir pekan",
-  "Sudah minum air belum?", "Tanya dong: kopi atau teh?", "Selamat ulang tahun, {friend}!", "Pulang kampung, akhirnya", "Hari yang panjang, tapi baik", "Lagi belajar sabar, jangan diganggu", "Buka pesanan sampai nanti malam ya", "Sampai jumpa di {city}",
+  "Happy {day}, everyone!", "On the road, wish us luck", "Any tips for an easy movie tonight?", "Rain again, back under the blanket", "Thank you for today", "Anyone going out for {snack}? Bring me some", "No work tomorrow!", "Halfway to the weekend",
+  "Did you drink any water today?", "Quick question: coffee or tea?", "Happy birthday, {friend}!", "Going home, finally", "Long day, but a good one", "Practicing patience, do not disturb", "Taking orders until tonight", "See you in {city}",
 ];
 
-export const REPLIES = ["Betul juga", "Haha iya", "Nah, sepakat", "Terima kasih ya", "Siap", "Wah, baru tahu", "Aku juga begitu", "Amin", "Boleh banget", "Noted, makasih", "Ayo kapan-kapan", "Bisa saja kamu", "Hahaha", "Sama-sama", "Kangen, ayo ketemu", "Nanti aku kabari ya", "Persis", "Tos dulu", "Ditunggu kabarnya", "Kamu juga ya, semangat"] as const;
-export const THANKS = ["Terima kasih banyak", "Siap, makasih infonya", "Oke, dicatat", "Wah, makasih ya", "Sip", "Mantap, terima kasih", "Baik, nanti kucoba", "Asyik, makasih"] as const;
+export const REPLIES = ["True", "Haha yes", "Exactly, agreed", "Thank you!", "Okay", "Oh, I didn't know that", "Same here", "I hope so", "Of course!", "Noted, thanks", "Let's, one of these days", "You're funny", "Hahaha", "You're welcome", "Miss you, let's meet up", "I'll let you know", "Exactly", "High five", "Keep me posted", "You too, take care"] as const;
+export const THANKS = ["Thank you so much", "Great, thanks for the info", "Okay, noted", "Oh nice, thanks", "Perfect", "Great, thank you", "Okay, I'll try that", "Yay, thanks"] as const;

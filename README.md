@@ -18,7 +18,7 @@ bun install
 bun run dev         # API on :8788 and the app on :5174
 bun run build       # output in web/dist
 bun run preview     # the build on :4174
-bun run seed        # start over with fresh dummy data
+bun run seed        # replaces everything in the local database with fresh dummy data
 bun run test
 bun run typecheck
 bun scripts/count-components.ts   # which parts of the framework are used
@@ -26,9 +26,11 @@ bun scripts/count-components.ts   # which parts of the framework are used
 
 ## What is inside
 
-The layout and style follow Facebook, but the name and logo are our own. It has a feed, seven reactions, comments, stories, profiles, friends, realtime chat and notifications, groups, events, a marketplace, search, two languages, and dark mode. Friends find each other with a QR code, buyers make offers and rate the seller, and the admins of a group have a page for members and reports.
+The layout and style follow Facebook, but the name and logo are our own. It has a feed, seven reactions, comments, stories, profiles, friends, realtime chat and notifications, groups, events, a marketplace, search, and dark mode. The app is in English at `/` and in Indonesian at `/id`. Friends find each other with a QR code, buyers make offers and rate the seller, and the admins of a group have a page for members and reports.
 
-The first `bun run dev` fills the database with dummy data (never in production). `bun run seed` does it again: 600 people, 6,000 posts, 45,000 comments, 180,000 reactions, and 20,000 messages. The server draws the pictures, so nothing is downloaded. Seeding **deletes what was in the Rukun database**. Run it again before a demo, because stories disappear after 24 hours.
+The first `bun run dev` fills the database with dummy data (never in production). `bun run seed` does it again: 600 people, 6,000 posts, 45,000 comments, 180,000 reactions, and 20,000 messages. The people live in Indonesia and write in English, and about a fifth of the posts and comments are in Indonesian. The server draws the pictures, so nothing is downloaded.
+
+Seeding **replaces the content of the local database**: everything in it is deleted first, also what you wrote yourself. Files in the upload folder stay, but nothing uses them any more. To keep your data, set `RUKUN_DATABASE` and `RUKUN_UPLOADS` to other places while seeding. A database from before the texts were in English keeps its old texts until you seed again. Run it again before a demo, because stories disappear after 24 hours.
 
 Sign in with the demo button on the sign-in page. The account is in `api/seed/demo-account.ts`. The button is off when `NODE_ENV=production`.
 
@@ -37,6 +39,7 @@ api/src/
   shared/       http, realtime, database, the rule for who may see a post
   contexts/     accounts, friends, posts, comments, reactions, stories, media,
                 messages, notifications, groups, group-care, events, marketplace, search
+api/seed/       the dummy data; its texts are in text/, the Indonesian ones in text/indonesian.json
 web/src/
   domain/ data/ presentation/ di/ resources/     each layer is split by feature
 ```

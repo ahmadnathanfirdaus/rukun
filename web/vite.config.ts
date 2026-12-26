@@ -11,10 +11,10 @@ const proxy = {
 };
 
 const pwa: PwaOptions = {
-  name: "Rukun", description: "Tempat kabar tetangga, teman lama, dan keluarga jauh bertemu.", lang: "id", categories: ["social"],
+  name: "Rukun", description: "Where neighbors, old friends, and faraway family catch up.", lang: "en", categories: ["social"],
   themeColor: "#ffffff", themeColorDark: "#23262b", backgroundColor: "#f0f2f5",
   icons: ["/icon-192.png", "/icon-512.png", { src: "/icon-maskable-512.png", purpose: "maskable" }],
-  shortcuts: [{ name: "Obrolan", url: "/messages" }, { name: "Notifikasi", url: "/notifications" }],
+  shortcuts: [{ name: "Messages", url: "/messages" }, { name: "Notifications", url: "/notifications" }],
   rules: {
     // Drawings of the sample data, the same for everyone. Nothing else is stored: answers of the API and uploaded files are personal.
     "/media/generated/**": { strategy: "cache-first", maxEntries: 200, maxAgeSeconds: 30 * 24 * 60 * 60 },

@@ -1,9 +1,9 @@
 import type { ReportReason } from "rukun-contract";
 
 export const REPORT_NOTES: Record<ReportReason, readonly string[]> = {
-  spam: ["Sudah tiga kali muncul minggu ini.", "Isinya jualan terus, tidak ada hubungannya dengan grup.", "Kiriman yang sama ada di grup lain juga."],
-  unkind: ["Menyindir anggota lain, bikin suasana tidak enak.", "Bahasanya kasar untuk grup ini."],
-  false_info: ["Saya cek ke pak RT, infonya tidak benar.", "Jadwalnya salah, sudah diganti sejak bulan lalu.", "Sumbernya tidak jelas."],
-  off_topic: ["Lebih cocok di grup jual beli.", "Tidak ada hubungannya dengan topik grup.", "Mungkin salah kirim grup?"],
-  other: ["Ada nomor telepon orang lain di fotonya.", "Orang di foto ini tidak tahu kalau diunggah."],
+  spam: ["Third time I've seen this today.", "They only ever sell things, it has nothing to do with this group.", "The same post is in other groups too."],
+  unkind: ["This is aimed at another member and it spoils the mood.", "Not the kind of language we use here."],
+  false_info: ["I asked the head of our block and this isn't true.", "The schedule is wrong, it changed last month.", "No idea where this comes from."],
+  off_topic: ["Belongs in a buy-and-sell group.", "This has nothing to do with our topic.", "Maybe posted in the wrong group?"],
+  other: ["You can read somebody else's phone number in the picture.", "The person in this picture doesn't know it was posted."],
 };

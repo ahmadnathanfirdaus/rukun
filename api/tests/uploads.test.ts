@@ -53,10 +53,10 @@ describe("sending a file in parts", () => {
     expect((await complete(me, id)).status).toBe(409);
     for (let offset = 60 * KB; offset < content.length; offset += 64 * KB) await put(me, id, offset, content.slice(offset, offset + 64 * KB));
 
-    const done = await complete(me, id, { alt: " Ombak ", durationMs: 2900.4, width: 640, height: 480 });
+    const done = await complete(me, id, { alt: " Waves ", durationMs: 2900.4, width: 640, height: 480 });
     expect(done.status).toBe(201);
     expect(done.body).toEqual({
-      id: expect.any(Number), kind: "video", url: expect.stringMatching(/^\/media\/uploads\/[0-9a-f-]{36}\.mp4$/), width: 640, height: 480, alt: "Ombak",
+      id: expect.any(Number), kind: "video", url: expect.stringMatching(/^\/media\/uploads\/[0-9a-f-]{36}\.mp4$/), width: 640, height: 480, alt: "Waves",
       durationMs: 3000, sizeBytes: content.length, mimeType: "video/mp4",
     });
     expect(existsSync(partial(id))).toBe(false);
@@ -192,10 +192,10 @@ describe("completing", () => {
 
   test("pictures are cleaned and measured by the server", async () => {
     const me = api.addUser();
-    const secret = bytes(png().slice(0, 33), [0, 0, 0, 7], "tEXtrahasia", [0, 0, 0, 0], png().slice(33));
+    const secret = bytes(png().slice(0, 33), [0, 0, 0, 7], "tEXtprivate", [0, 0, 0, 0], png().slice(33));
     const { body } = await upload(me, secret, { mimeType: "image/png", purpose: "avatar" }, { width: 5, height: 5 });
     expect(body).toMatchObject({ kind: "image", width: 1920, height: 1080, sizeBytes: png().length });
-    expect((await api.call(me, "GET", body.url)).body).not.toContain("rahasia");
+    expect((await api.call(me, "GET", body.url)).body).not.toContain("private");
   });
 
   test("takes measurements only when they make sense", async () => {
@@ -323,7 +323,7 @@ describe("sessions", () => {
   test("another site cannot write to them", async () => {
     const me = api.addUser();
     const { id } = (await start(me)).body;
-    expect((await put(me, id, 0, "x", { Origin: "https://jahat.test" })).status).toBe(403);
+    expect((await put(me, id, 0, "x", { Origin: "https://evil.test" })).status).toBe(403);
   });
 
   test("cancelling deletes what arrived, also in the middle of a part", async () => {

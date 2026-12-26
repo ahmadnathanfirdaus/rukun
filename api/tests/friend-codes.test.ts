@@ -43,9 +43,9 @@ describe("adding a friend by code", () => {
   });
 
   test("nobody sees the code of somebody else, and visitors see nothing", async () => {
-    const ani = api.addUser("Kode Rahasia", { username: "kode.rahasia" });
+    const ani = api.addUser("Secret Code", { username: "secret.code" });
     const { code } = (await api.call(ani, "GET", "/api/me/friend-code")).body;
-    expect(JSON.stringify((await api.call(api.addUser(), "GET", "/api/users/kode.rahasia")).body)).not.toContain(code);
+    expect(JSON.stringify((await api.call(api.addUser(), "GET", "/api/users/secret.code")).body)).not.toContain(code);
     expect((await api.call(null, "GET", `/api/friend-codes/${code}`)).status).toBe(401);
     expect((await api.call(null, "GET", "/api/me/friend-code")).status).toBe(401);
   });

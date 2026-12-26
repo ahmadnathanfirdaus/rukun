@@ -1,7 +1,8 @@
 import { FormState, type FormScope } from "compose-typescript";
 import type { FieldErrors, SaveResult } from "../../domain/communities/save-result.ts";
+import { pageLanguage } from "../../resources/locales.ts";
 import { getString } from "../../resources/communities/strings.ts";
-import { errorsFrom, pageLanguage, rulesFrom } from "../shared/domain-rules.ts";
+import { errorsFrom, rulesFrom } from "../shared/domain-rules.ts";
 import { sayProblem } from "./field-error.ts";
 
 export interface DomainFormOptions<Values, Saved> {

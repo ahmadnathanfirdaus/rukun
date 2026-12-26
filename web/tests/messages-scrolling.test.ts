@@ -54,7 +54,7 @@ describe("message log", () => {
     expect(find("Message 90")!.getBoundingClientRect().bottom).toBe(SCREEN);
     expect(repository.markRead.mock.calls).toEqual([[7]]);
     const texts = page.items.map((el) => el.textContent!);
-    expect(texts.findIndex((t) => t === "Pesan baru")).toBe(texts.findIndex((t) => t.endsWith("Message 89")) - 1);
+    expect(texts.findIndex((t) => t === "New messages")).toBe(texts.findIndex((t) => t.endsWith("Message 89")) - 1);
     page.scrollBy(-3000);
     await rest();
     page.scrollBy(-3000);
@@ -68,13 +68,13 @@ describe("message log", () => {
     page.scrollBy(-300);
     await rest();
     const before = topOf("Message 32");
-    expect(button("Ke pesan terbaru")).toBeDefined();
+    expect(button("To the latest message")).toBeDefined();
     emit({ type: "message.new", message: message(41, { senderId: 7 }) });
     await rest();
-    expect([topOf("Message 32"), Boolean(button("1 pesan baru")), repository.markRead.mock.calls.length]).toEqual([before, true, 0]);
+    expect([topOf("Message 32"), Boolean(button("1 new message")), repository.markRead.mock.calls.length]).toEqual([before, true, 0]);
     page.scrollTo(100_000);
     await rest();
-    expect([button("1 pesan baru"), repository.markRead.mock.calls.length]).toEqual([undefined, 1]);
+    expect([button("1 new message"), repository.markRead.mock.calls.length]).toEqual([undefined, 1]);
     // Now at the end, so the next one is followed and seen at once.
     emit({ type: "message.new", message: message(42, { senderId: 7 }) });
     await rest();
@@ -88,7 +88,7 @@ describe("message log", () => {
     store.thread(7).write("Message from me");
     await rest();
     // The line below it tells that it was sent.
-    expect(find("Message from meTerkirim")!.getBoundingClientRect().bottom).toBe(SCREEN);
+    expect(find("Message from meSent")!.getBoundingClientRect().bottom).toBe(SCREEN);
   });
 
   it("loads older pages ahead of the reader without moving what is on the screen", async () => {

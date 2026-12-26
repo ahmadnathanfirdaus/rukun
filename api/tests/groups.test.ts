@@ -14,7 +14,7 @@ const addGroup = (row: Record<string, unknown> = {}, members: Record<number, str
   Object.entries(members).forEach(([user, role], i) => api.insert("group_members", { group_id: id, user_id: Number(user), role, joined_at: 1000 + i }));
   return { id, slug };
 };
-const input = { name: "Pecinta Kopi & Teh", description: "Ngopi bareng", isPrivate: false, category: "kuliner" };
+const input = { name: "Coffee & Tea Lovers", description: "Drinking coffee together", isPrivate: false, category: "food" };
 
 describe("creating", () => {
   test("makes the creator an admin and gives a readable, unique address", async () => {
@@ -22,13 +22,13 @@ describe("creating", () => {
     const { status, body } = await api.call(ani, "POST", "/api/groups", input);
     expect(status).toBe(201);
     expect(body).toMatchObject({
-      slug: "pecinta-kopi-teh", name: input.name, description: input.description, isPrivate: false, category: "kuliner",
+      slug: "coffee-tea-lovers", name: input.name, description: input.description, isPrivate: false, category: "food",
       memberCount: 1, membership: "admin", canRead: true, friendsInGroup: [], postsPerDay: 0,
     });
     expect(body.coverUrl).toMatch(/^\/media\/generated\/group\/\d+\.svg$/);
     expect(body).not.toHaveProperty("role");
-    expect((await api.call(ani, "POST", "/api/groups", input)).body.slug).toBe("pecinta-kopi-teh-2");
-    expect((await api.call(ani, "POST", "/api/groups", input)).body.slug).toBe("pecinta-kopi-teh-3");
+    expect((await api.call(ani, "POST", "/api/groups", input)).body.slug).toBe("coffee-tea-lovers-2");
+    expect((await api.call(ani, "POST", "/api/groups", input)).body.slug).toBe("coffee-tea-lovers-3");
   });
 
   test("addresses survive accents, symbols, long names and reserved words", () => {

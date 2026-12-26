@@ -58,39 +58,39 @@ describe("offers", () => {
   it("are made by a buyer, who then follows what becomes of them", async () => {
     const repository = fake([]);
     await open(repository);
-    await press("Ajukan tawaran");
-    await submit("Ajukan tawaran");
-    expect([repository.make.mock.calls.length, text().includes("Wajib diisi.")]).toEqual([0, true]);
+    await press("Make an offer");
+    await submit("Make an offer");
+    expect([repository.make.mock.calls.length, text().includes("This is required.")]).toEqual([0, true]);
     type("price", "150000");
     type("note", "Saturday");
-    await submit("Ajukan tawaran");
+    await submit("Make an offer");
     expect(repository.make.mock.lastCall).toEqual([5, { price: 150_000, note: "Saturday" }]);
-    expect(text()).toContain("Anda menawar Rp 150.000");
-    expect(text()).toContain("Menunggu jawaban penjual");
+    expect(text()).toContain("You offered Rp 150,000");
+    expect(text()).toContain("Waiting for the seller");
   });
 
   it("are answered by the seller, who hears when something changed meanwhile", async () => {
     const repository = fake([offer(1), offer(2, { status: "declined" })]);
     const { onSold } = await open(repository, listing({ isMine: true }));
-    await press("Terima");
+    await press("Accept");
     expect(repository.answer.mock.lastCall).toEqual([1, "accepted"]);
-    expect(text()).toContain("Diterima, menunggu serah terima");
+    expect(text()).toContain("Accepted, waiting for the handover");
     repository.answer.mockRejectedValueOnce(new OfferChangedError());
-    await press("Sudah diserahkan");
+    await press("Handed over");
     expect([onSold.mock.calls.length, repository.ofListing.mock.calls.length]).toEqual([0, 2]);
   });
 
   it("end with a review of the buyer", async () => {
     const repository = fake([offer(1, { status: "done", answeredAt: "2026-12-03T00:00:00Z", doneAt: "2026-12-04T00:00:00Z" })]);
     await open(repository);
-    expect(text()).toContain("Barang sudah berpindah tangan");
-    await submit("Nilai penjual");
+    expect(text()).toContain("The item changed hands");
+    await submit("Rate the seller");
     expect(repository.review).not.toHaveBeenCalled();
     const stars = screen!.container.querySelectorAll<HTMLInputElement>("input[type=radio]");
     stars[3]!.click();
     flushSync();
-    await submit("Nilai penjual");
+    await submit("Rate the seller");
     expect(repository.review.mock.lastCall).toEqual([1, { stars: 4, text: "" }]);
-    expect(screen!.container.querySelector("form[aria-label='Nilai penjual']")).toBeNull();
+    expect(screen!.container.querySelector("form[aria-label='Rate the seller']")).toBeNull();
   });
 });

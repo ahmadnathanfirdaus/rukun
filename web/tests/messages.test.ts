@@ -116,11 +116,13 @@ describe("thread rows", () => {
   });
   it("writes times the way people say them", () => {
     const now = new Date(2025, 4, 12, 18).getTime();
-    expect(formatSectionTime(new Date(2025, 4, 12, 9, 5).toISOString(), "id", true, now)).toBe("Hari ini 09.05");
-    expect(formatSectionTime(new Date(2025, 4, 11, 23, 5).toISOString(), "id", true, now)).toBe("Kemarin 23.05");
-    expect(formatSectionTime(new Date(2025, 4, 8, 9, 5).toISOString(), "id", true, now)).toBe("Kamis 09.05");
-    expect(formatSectionTime(new Date(2024, 4, 8, 9, 5).toISOString(), "id", true, now)).toBe("8 Mei 2024 09.05");
-    expect(formatSectionTime(new Date(2025, 4, 12, 9, 5).toISOString(), "id", false, now)).toBe("09.05");
+    const said = (at: Date, locale = "en", withDay = true) => formatSectionTime(at.toISOString(), locale, withDay, now).replace(/\s/g, " ");
+    expect(said(new Date(2025, 4, 12, 9, 5))).toBe("Today 9:05 AM");
+    expect(said(new Date(2025, 4, 11, 23, 5))).toBe("Yesterday 11:05 PM");
+    expect(said(new Date(2025, 4, 8, 9, 5))).toBe("Thursday 9:05 AM");
+    expect(said(new Date(2024, 4, 8, 9, 5))).toBe("May 8, 2024 9:05 AM");
+    expect(said(new Date(2025, 4, 12, 9, 5), "en", false)).toBe("9:05 AM");
+    expect(said(new Date(2025, 4, 12, 9, 5), "id", false)).toBe("09.05");
   });
 });
 

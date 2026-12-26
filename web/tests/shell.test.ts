@@ -41,12 +41,12 @@ describe("sign-in screen", () => {
     const { auth, screen, type, submit } = show({ outcome: "invalid", errors: { password: "wrong" } });
     await submit();
     expect(auth.signIn).not.toHaveBeenCalled();
-    expect(screen.container.textContent).toContain("Wajib diisi.");
+    expect(screen.container.textContent).toContain("This is required.");
     type("email", "ani@example.test");
     type("password", "wrong");
     await submit();
     expect(auth.signIn).toHaveBeenCalledOnce();
-    expect(screen.container.textContent).toContain("Email atau kata sandi salah.");
+    expect(screen.container.textContent).toContain("Wrong email or password.");
     screen.dispose();
   });
 
@@ -54,7 +54,7 @@ describe("sign-in screen", () => {
     const { screen } = show({ outcome: "unavailable" });
     const attributes = [...screen.container.querySelectorAll("input")].map((i) => [i.name, i.type, i.autocomplete]);
     expect(attributes).toEqual([["email", "email", "username"], ["password", "password", "current-password"]]);
-    const eye = screen.container.querySelector<HTMLElement>('button[aria-label="Tampilkan kata sandi"]')!;
+    const eye = screen.container.querySelector<HTMLElement>('button[aria-label="Show password"]')!;
     eye.click();
     flushSync();
     expect([screen.container.querySelector<HTMLInputElement>("[name=password]")!.type, eye.getAttribute("aria-pressed")]).toEqual(["text", "true"]);
@@ -66,7 +66,7 @@ describe("sign-in screen", () => {
     const waiting = () => new Promise<SignInResult>((done) => { answer = done; });
     const auth = { signIn: vi.fn(waiting), signInAsDemo: vi.fn(waiting), register: vi.fn(waiting) };
     const screen = renderSignedIn(() => SignInScreen(auth));
-    const [demo, submit] = ["demo", "Masuk"].map((text) => [...screen.container.querySelectorAll("button")].find((b) => b.textContent!.includes(text))!);
+    const [demo, submit] = ["demo", "Sign in"].map((text) => [...screen.container.querySelectorAll("button")].find((b) => b.textContent!.includes(text))!);
     demo.click();
     flushSync();
     demo.click();
@@ -80,7 +80,7 @@ describe("sign-in screen", () => {
   describe("sign-up", () => {
     const setup = async () => {
       const { auth, screen } = show({ outcome: "unavailable" });
-      [...screen.container.querySelectorAll("button")].find((b) => b.textContent === "Buat akun baru")!.click();
+      [...screen.container.querySelectorAll("button")].find((b) => b.textContent === "Create new account")!.click();
       await vi.waitFor(() => { flushSync(); expect(screen.container.querySelector("dialog")?.open).toBe(true); });
       await settle();
       const dialog = screen.container.querySelector("dialog")!;
@@ -95,7 +95,7 @@ describe("sign-in screen", () => {
         flushSync();
       };
       const next = async () => {
-        [...dialog.querySelectorAll("button")].find((b) => b.textContent === "Lanjut")!.click();
+        [...dialog.querySelectorAll("button")].find((b) => b.textContent === "Continue")!.click();
         await settle();
       };
       const submit = async () => {
@@ -105,20 +105,20 @@ describe("sign-in screen", () => {
       return { auth, screen, dialog, field, type, next, submit };
     };
     const fill = (type: (label: string, value: string) => void) => {
-      for (const [label, value] of [["Nama depan", "Ani"], ["Nama belakang", "Sari"]]) type(label, value);
+      for (const [label, value] of [["First name", "Ani"], ["Last name", "Sari"]]) type(label, value);
     };
 
     it("sends a typed birthday in the same form as before", async () => {
       const { auth, screen, dialog, field, type, next, submit } = await setup();
-      expect([field("Tanggal lahir").autocomplete, field("Tanggal lahir").placeholder]).toEqual(["bday", "17/05/1995"]);
+      expect([field("Date of birth").autocomplete, field("Date of birth").placeholder]).toEqual(["bday", "05/17/1995"]);
       fill(type);
-      type("Tanggal lahir", "31/1/2000");
+      type("Date of birth", "1/31/2000");
       await next();
       type("Email", "ani@example.test");
-      type("Kata sandi", "very-secret");
+      type("Password", "very-secret");
       await next();
       // City and interests may stay empty, and are left out then.
-      expect(dialog.querySelector("[aria-current=step]")!.textContent).toContain("Tentang Anda");
+      expect(dialog.querySelector("[aria-current=step]")!.textContent).toContain("About you");
       await submit();
       expect(auth.register).toHaveBeenCalledWith(valid);
       screen.dispose();
@@ -129,10 +129,10 @@ describe("sign-in screen", () => {
       fill(type);
       const year = new Date().getFullYear();
       for (const [typed, message] of [
-        ["", "Wajib diisi."], ["31/2/2000", "Tanggal atau jam ini tidak bisa dibaca."], [`1/1/${year + 1}`, "Usia minimal 13 tahun."],
-        [`1/1/${year - 5}`, "Usia minimal 13 tahun."], ["1/1/1800", "Pilih 1 Januari 1900 atau setelahnya."],
+        ["", "This is required."], ["2/31/2000", "This is not a date or time we can read."], [`1/1/${year + 1}`, "You must be at least 13 years old."],
+        [`1/1/${year - 5}`, "You must be at least 13 years old."], ["1/1/1800", "Choose January 1, 1900 or later."],
       ]) {
-        type("Tanggal lahir", typed);
+        type("Date of birth", typed);
         await next();
         expect([typed, dialog.textContent!.includes(message)]).toEqual([typed, true]);
       }
@@ -142,16 +142,16 @@ describe("sign-in screen", () => {
 
     it("offers a calendar that begins with the years", async () => {
       const { screen, dialog, field } = await setup();
-      dialog.querySelector<HTMLElement>('button[aria-label="Buka kalender"]')!.click();
+      dialog.querySelector<HTMLElement>('button[aria-label="Open calendar"]')!.click();
       flushSync();
       const pick = (selector: string) => {
         dialog.querySelector<HTMLElement>(selector)!.click();
         flushSync();
       };
-      pick('[aria-label="Tahun"] [data-value="2000"]');
-      pick('[aria-label="Bulan, 2000"] [data-value="5"]');
+      pick('[aria-label="Year"] [data-value="2000"]');
+      pick('[aria-label="Month, 2000"] [data-value="5"]');
       pick('[data-date="2000-05-17"]');
-      expect(field("Tanggal lahir").value).toBe("17/05/2000");
+      expect(field("Date of birth").value).toBe("05/17/2000");
       screen.dispose();
     });
   });
@@ -160,7 +160,7 @@ describe("sign-in screen", () => {
     const { screen } = show({ outcome: "unavailable" });
     [...screen.container.querySelectorAll("button")].find((b) => b.textContent!.includes("demo"))!.click();
     await settle();
-    expect(screen.container.querySelector("[role=alert]")!.textContent).toContain("server tidak menjawab");
+    expect(screen.container.querySelector("[role=alert]")!.textContent).toContain("server is not answering");
     screen.dispose();
   });
 });
@@ -169,7 +169,7 @@ describe("header", () => {
   it("marks the open section, also for pages below it", () => {
     const screen = renderSignedIn(() => AppHeader(me), "/groups/garden");
     const nav = screen.container.querySelector("nav")!;
-    expect([...nav.querySelectorAll("a")].map((a) => a.getAttribute("aria-label"))).toEqual(["Beranda", "Teman", "Jual beli", "Grup", "Acara"]);
+    expect([...nav.querySelectorAll("a")].map((a) => a.getAttribute("aria-label"))).toEqual(["Home", "Friends", "Marketplace", "Groups", "Events"]);
     screen.dispose();
   });
 });

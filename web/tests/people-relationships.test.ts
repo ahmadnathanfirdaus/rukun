@@ -42,7 +42,7 @@ const show = (server: ReturnType<typeof manualServer>, ...people: PersonCard[]) 
 describe("FriendControls", () => {
   it("shows the right actions for every relationship", () => {
     const expected: Record<Relationship, string[]> = {
-      self: [], none: ["Tambah teman"], request_sent: ["Batalkan permintaan"], request_received: ["Terima", "Tolak"], friends: ["Teman"],
+      self: [], none: ["Add friend"], request_sent: ["Cancel request"], request_received: ["Accept", "Decline"], friends: ["Friends"],
     };
     for (const [relationship, texts] of Object.entries(expected)) {
       show(manualServer(), person(2, { relationship: relationship as Relationship }));
@@ -55,44 +55,44 @@ describe("FriendControls", () => {
   it("changes right away in both places that show the person, and goes back when the server fails", async () => {
     const server = manualServer();
     show(server, person(2), person(2));
-    await press("Tambah teman");
-    expect(labels()).toEqual(["Batalkan permintaan", "Batalkan permintaan"]);
+    await press("Add friend");
+    expect(labels()).toEqual(["Cancel request", "Cancel request"]);
     server.calls[0].fail();
     await settle();
-    expect(labels()).toEqual(["Tambah teman", "Tambah teman"]);
-    expect(messages.current.value?.text).toBe("Belum berhasil. Coba lagi sebentar lagi.");
+    expect(labels()).toEqual(["Add friend", "Add friend"]);
+    expect(messages.current.value?.text).toBe("That did not work. Try again in a moment.");
   });
 
   it("keeps the same button element, so focus is not lost", async () => {
     show(manualServer(), person(2, { relationship: "request_received" }));
     const [main] = buttons();
     main.focus();
-    await press("Terima");
+    await press("Accept");
     expect(buttons()[0]).toBe(main);
     expect(document.activeElement).toBe(main);
     expect(main.getAttribute("aria-haspopup")).toBe("menu");
-    expect(main.getAttribute("aria-label")).toBe("Teman: Person 2");
+    expect(main.getAttribute("aria-label")).toBe("Friends: Person 2");
   });
 
   it("asks before unfriending", async () => {
     const server = manualServer();
     show(server, person(2, { relationship: "friends" }));
-    await press("Teman");
-    await press("Hapus dari teman");
+    await press("Friends");
+    await press("Unfriend");
     const dialog = screen!.container.querySelector("dialog")!;
     expect(dialog.open).toBe(true);
-    await press("Batal");
+    await press("Cancel");
     expect([dialog.open, server.disconnect.mock.calls.length]).toEqual([false, 0]);
 
-    await press("Teman");
-    await press("Hapus dari teman");
-    await press("Hapus dari teman");
+    await press("Friends");
+    await press("Unfriend");
+    await press("Unfriend");
     expect(server.disconnect).toHaveBeenCalledWith(2);
     // Stays open while the server is busy, and cannot be pressed twice.
     expect([dialog.open, dialog.querySelectorAll("[aria-disabled=true]").length]).toEqual([true, 2]);
     server.calls[0].answer("none");
     await settle();
-    expect([dialog.open, labels()]).toEqual([false, ["Tambah teman"]]);
+    expect([dialog.open, labels()]).toEqual([false, ["Add friend"]]);
   });
 
   it("asks before refusing a request, and leaves the focus on the button that stays", async () => {
@@ -101,22 +101,22 @@ describe("FriendControls", () => {
     expect(screen!.container.querySelector("dialog")).toBeNull();
     const [main, decline] = buttons();
     decline.focus();
-    await press("Tolak");
+    await press("Decline");
     const dialog = screen!.container.querySelector("dialog")!;
-    expect(dialog.textContent).toContain("Tolak permintaan dari Person 2?");
+    expect(dialog.textContent).toContain("Decline the request from Person 2?");
     expect(server.disconnect).not.toHaveBeenCalled();
     [...dialog.querySelectorAll("button")].at(-1)!.click();
     await settle();
     server.calls[0].fail();
     await settle();
     // The request is back, because the server did not hear about it.
-    expect([dialog.open, labels(), messages.current.value?.text]).toEqual([false, ["Terima", "Tolak"], "Belum berhasil. Coba lagi sebentar lagi."]);
-    await press("Tolak");
+    expect([dialog.open, labels(), messages.current.value?.text]).toEqual([false, ["Accept", "Decline"], "That did not work. Try again in a moment."]);
+    await press("Decline");
     [...dialog.querySelectorAll("button")].at(-1)!.click();
     await settle();
     server.calls[1].answer("none");
     await settle();
-    expect([labels(), document.activeElement]).toEqual([["Tambah teman"], main]);
+    expect([labels(), document.activeElement]).toEqual([["Add friend"], main]);
   });
 });
 

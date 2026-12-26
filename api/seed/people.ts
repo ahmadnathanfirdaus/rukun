@@ -7,7 +7,7 @@ import { DEMO_ACCOUNT } from "./demo-account.ts";
 import { inserter } from "./insert.ts";
 import { popularity } from "./spread.ts";
 import { AVOIDED_NAMES, LAST_NAMES, MEN, MENS_LAST_NAMES, WOMEN, WOMENS_LAST_NAMES } from "./text/names.ts";
-import { BIOS, CITIES, DEMO_BIO, EMPLOYERS, HIGH_SCHOOLS, HOMETOWNS, OWN_BUSINESSES, UNIVERSITIES, type City } from "./text/places.ts";
+import { BIOS, CITIES, DEMO_BIO, EMPLOYERS, HIGH_SCHOOLS, HOMETOWNS, OWN_BUSINESSES, STUDENT, UNIVERSITIES, type City } from "./text/places.ts";
 import { fill } from "./text/spin.ts";
 import { TOPIC_IDS, type TopicId } from "./text/topics/index.ts";
 
@@ -34,7 +34,7 @@ export interface Person {
 export const DEMO_ID = 1;
 
 const DEMO_PROFILE = {
-  age: 29, city: CITIES[0], hometown: "Garut", role: "Pengembang web", employer: "Kreasi Kode Nusantara", highSchool: "SMA Tunas Bangsa Bandung", university: "Universitas Nusa Cendekia",
+  age: 29, city: CITIES[0], hometown: "Garut", role: "Web developer", employer: "Kreasi Kode Nusantara", highSchool: "Tunas Bangsa High School Bandung", university: "Nusa Cendekia University",
   bio: DEMO_BIO, interests: ["reading", "gadgets", "coffee", "commuting", "gardening", "photography", "cats"] as TopicId[],
 };
 
@@ -75,7 +75,7 @@ export const seedPeople = (db: Database, random: Random, now: number): Person[] 
     const ownBusiness = !isDemo && !isStudent && random.chance(0.22);
     const job = random.pick(EMPLOYERS);
     const employer = isDemo ? DEMO_PROFILE.employer : isStudent || ownBusiness ? null : fill(job.name, random, { ...place });
-    const role = isDemo ? DEMO_PROFILE.role : isStudent ? "Mahasiswa" : ownBusiness ? random.pick(OWN_BUSINESSES) : random.pick(job.roles);
+    const role = isDemo ? DEMO_PROFILE.role : isStudent ? STUDENT : ownBusiness ? random.pick(OWN_BUSINESSES) : random.pick(job.roles);
     const university = isDemo ? DEMO_PROFILE.university : isStudent || random.chance(0.5) ? random.pick(UNIVERSITIES) : null;
     const highSchool = isDemo ? DEMO_PROFILE.highSchool : fill(random.pick(HIGH_SCHOOLS), random, { ...place });
     const hometown = isDemo ? DEMO_PROFILE.hometown : random.pick(HOMETOWNS);
@@ -91,7 +91,7 @@ export const seedPeople = (db: Database, random: Random, now: number): Person[] 
     insert(
       id, isDemo ? DEMO_ACCOUNT.username : name.toLowerCase().replace(/ /g, "."), isDemo ? DEMO_ACCOUNT.email : `${name.toLowerCase().replace(/ /g, ".")}@example.test`, isDemo ? demoHash : lockedHash,
       name, avatarUrl(look, isDemo ? 9 : id), coverUrl(covers), bio,
-      isDemo || random.chance(0.86) ? (employer ? `${role} di ${employer}` : role) : null, isDemo || random.chance(0.8) ? (university ?? highSchool) : null, city.name, isDemo || random.chance(0.85) ? hometown : null, birthday, joinedAt, isDemo ? now - HOUR : lastSeen,
+      isDemo || random.chance(0.86) ? (employer ? `${role} at ${employer}` : role) : null, isDemo || random.chance(0.8) ? (university ?? highSchool) : null, city.name, isDemo || random.chance(0.85) ? hometown : null, birthday, joinedAt, isDemo ? now - HOUR : lastSeen,
     );
     return {
       id, name, firstName, city, hometown, age, isStudent, role, employer, highSchool, university, joinedAt,

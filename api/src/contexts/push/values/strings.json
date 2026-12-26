@@ -1,0 +1,32 @@
+{
+  "messages": {
+    "image": "sent a photo",
+    "video": "sent a video",
+    "audio": "sent a voice message",
+    "file": "sent a file",
+    "namedFile": "sent the file %s"
+  },
+  "notifications": {
+    "friend_request": "Sent you a friend request",
+    "friend_accepted": "Accepted your friend request",
+    "post_reaction": "Reacted to your post",
+    "post_like": "Liked your post",
+    "post_comment": "Commented on your post",
+    "comment_reply": "Replied to your comment",
+    "comment_reaction": "Reacted to your comment",
+    "comment_like": "Liked your comment",
+    "post_share": "Shared your post",
+    "group_post": "Posted in your group",
+    "event_invite": "Invited you to",
+    "event_cancelled": "Cancelled",
+    "offer_received": "Made an offer for",
+    "offer_accepted": "Accepted your offer for",
+    "offer_declined": "Declined your offer for",
+    "offer_done": "Marked your purchase as done:",
+    "birthday": "Has a birthday today. Send your wishes!"
+  },
+  "andOthers": {
+    "one": "%s and %d other person",
+    "other": "%s and %d other people"
+  }
+}

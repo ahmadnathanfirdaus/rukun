@@ -47,7 +47,7 @@ const create = (prepare: PreparePhoto = async (photo) => photo) => {
 };
 const names = (vm: NewListingViewModel) => vm.photos.all.map((photo) => photo.file.name);
 
-const UNFINISHED = "Ada foto yang belum terunggah. Lanjutkan, ulangi, atau hapus dulu.";
+const UNFINISHED = "Some photos were not uploaded. Resume, retry, or remove them first.";
 
 describe("photos of a new listing", () => {
   it("wait for each other, and are saved in the order buyers will see", async () => {
@@ -128,7 +128,7 @@ describe("photo picker", () => {
 
   it("takes pasted pictures, up to the limit", async () => {
     const { vm, container, dispose } = await open();
-    expect(container.textContent).toContain("Seret foto ke sini");
+    expect(container.textContent).toContain("Drop photos here");
     const paste = async (files: File[]) => {
       document.dispatchEvent(Object.assign(new Event("paste", { bubbles: true, cancelable: true }), { clipboardData: { files, types: ["Files"] } }));
       await settle();
@@ -136,7 +136,7 @@ describe("photo picker", () => {
     await paste([file("a.png"), file("notes.txt", "text/plain")]);
     expect(names(vm)).toEqual(["a.png"]);
     await paste(Array.from({ length: 9 }, (_, i) => file(`${i}.png`)));
-    expect([vm.photos.all.length, buttonIn(container, "Tambah foto").disabled]).toEqual([8, true]);
+    expect([vm.photos.all.length, buttonIn(container, "Add photos").disabled]).toEqual([8, true]);
     dispose();
   });
 
@@ -147,17 +147,17 @@ describe("photo picker", () => {
     for (const upload of sent) upload.finish();
     flushSync();
     const tiles = () => [...container.querySelectorAll("li")];
-    const covers = () => tiles().map((tile) => tile.textContent!.includes("Sampul"));
+    const covers = () => tiles().map((tile) => tile.textContent!.includes("Cover"));
     expect(covers()).toEqual([true, false]);
-    const handle = container.querySelector<HTMLElement>("[aria-label='Pindahkan foto b.png']")!;
-    expect(handle.getAttribute("aria-description")).toContain("Spasi untuk meletakkan");
+    const handle = container.querySelector<HTMLElement>("[aria-label='Move photo b.png']")!;
+    expect(handle.getAttribute("aria-description")).toContain("Space to drop");
     handle.focus();
     for (const key of [" ", "ArrowLeft", " "]) {
       document.activeElement!.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }));
       flushSync();
     }
     expect([names(vm), covers()]).toEqual([["b.png", "a.png"], [true, false]]);
-    expect(document.activeElement!.getAttribute("aria-label")).toBe("Pindahkan foto b.png");
+    expect(document.activeElement!.getAttribute("aria-label")).toBe("Move photo b.png");
     expect(tiles()[0].querySelector("img")!.getAttribute("src")).toBe("/p/b.png");
     dispose();
   });
@@ -166,7 +166,7 @@ describe("photo picker", () => {
     const { vm, container, dispose } = await open();
     vm.addPhotos([file("a.png")]);
     await settle();
-    expect(container.querySelector("[aria-label^='Pindahkan']")).toBeNull();
+    expect(container.querySelector("[aria-label^='Move']")).toBeNull();
     dispose();
   });
 
@@ -176,15 +176,15 @@ describe("photo picker", () => {
     await settle();
     const click = (label: string) => { buttonIn(container, label).click(); flushSync(); };
     expect(container.querySelector("progress")!.value).toBe(0.5);
-    click("Jeda unggahan a.png");
+    click("Pause uploading a.png");
     expect(sent[0].status()).toBe("paused");
-    click("Lanjutkan unggahan a.png");
+    click("Resume uploading a.png");
     sent[0].fail();
     flushSync();
-    expect(container.textContent).toContain("Gagal diunggah");
-    click("Unggah ulang a.png");
+    expect(container.textContent).toContain("Upload failed");
+    click("Upload a.png again");
     expect(sent[0].status()).toBe("uploading");
-    click("Hapus foto a.png");
+    click("Remove photo a.png");
     expect([names(vm), sent[0].status()]).toEqual([[], "cancelled"]);
     dispose();
   });

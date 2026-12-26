@@ -138,10 +138,10 @@ test("content has to fit the announced type", () => {
 });
 
 test("names of downloads are safe and honest", () => {
-  expect(safeFileName("Laporan Akhir.PDF", "pdf")).toBe("Laporan Akhir.pdf");
+  expect(safeFileName("Final Report.PDF", "pdf")).toBe("Final Report.pdf");
   expect(safeFileName("tagihan.pdf.exe", "txt")).toBe("tagihan.pdf.exe.txt");
   expect(safeFileName("page.html", "txt")).toBe("page.html.txt");
-  expect(safeFileName("foto\u202egpj.exe", "zip")).toBe("fotogpj.exe.zip");
+  expect(safeFileName("photo\u202egpj.exe", "zip")).toBe("photogpj.exe.zip");
   expect(safeFileName("../../etc/passwd", "txt")).toBe("_.._etc_passwd.txt");
   expect(safeFileName("a\r\nSet-Cookie: x=1.txt", "txt")).toBe("aSet-Cookie_ x=1.txt");
   expect(safeFileName("CON.txt", "txt")).toBe("_CON.txt");

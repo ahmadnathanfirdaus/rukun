@@ -6,6 +6,7 @@ import { createFakeMediaDevices } from "compose-typescript/device/testing";
 import { createFakePermissions, restoreBrowser } from "compose-typescript/permissions/testing";
 import type { FriendRequest, MediaItem, Page, Post, Profile } from "rukun-contract";
 import { createPeopleApiRepository } from "../src/data/people/people-api-repository.ts";
+import { deviceSettings } from "../src/di/device.ts";
 import { relationships } from "../src/di/people.ts";
 import type { MediaUploads } from "../src/di/uploads.ts";
 import type { PeopleRepository } from "../src/domain/people/people.ts";
@@ -94,17 +95,17 @@ describe("profile page", () => {
   it("shows the person and moves between tabs in the address", async () => {
     await open();
     expect(screen!.container.querySelector("h1")!.textContent).toBe("Person 2");
-    expect(text()).toContain("Tinggal di Bandung");
-    expect(find("Kiriman").getAttribute("aria-current")).toBe("page");
+    expect(text()).toContain("Lives in Bandung");
+    expect(find("Posts").getAttribute("aria-current")).toBe("page");
 
-    await press("Tentang");
+    await press("About");
     expect(location.search).toBe("?tab=about");
-    expect(find("Tentang").getAttribute("aria-current")).toBe("page");
-    expect(find("Kiriman").getAttribute("aria-current")).toBe("false");
-    expect(text()).toContain("17 Mei 1990");
-    expect(text()).not.toContain("Belum diisi");
+    expect(find("About").getAttribute("aria-current")).toBe("page");
+    expect(find("Posts").getAttribute("aria-current")).toBe("false");
+    expect(text()).toContain("May 17, 1990");
+    expect(text()).not.toContain("Not filled in yet");
 
-    await press("Foto");
+    await press("Photos");
     await PhotoAlbums.preload();
     await settle();
     await settle();
@@ -124,26 +125,26 @@ describe("profile page", () => {
     input.value = "zzz";
     input.dispatchEvent(new Event("input"));
     await settle(300);
-    expect(text()).toContain("Tidak ada yang cocok dengan “zzz”");
+    expect(text()).toContain("Nobody matches “zzz”");
   });
 
   it("counts a friendship that starts on this screen", async () => {
     await open(fakePeople({ profile: async () => profile({ relationship: "request_received" }) }));
-    expect(text()).toContain("12 teman");
-    await press("Terima");
-    expect(text()).toContain("13 teman");
-    expect(find("Edit profil")).toBeUndefined();
+    expect(text()).toContain("12 friends");
+    await press("Accept");
+    expect(text()).toContain("13 friends");
+    expect(find("Edit profile")).toBeUndefined();
   });
 
   it("is friendly about unknown usernames, and can retry after a failure", async () => {
     await open(fakePeople({ profile: async () => null }));
-    expect(text()).toContain("Profil ini tidak ditemukan");
+    expect(text()).toContain("We could not find this profile");
     screen!.dispose();
 
     let online = false;
     await open(fakePeople({ profile: async () => { if (!online) throw new Error("cut off"); return profile(); } }));
     online = true;
-    await press("Coba lagi");
+    await press("Try again");
     expect(text()).toContain("Person 2");
   });
 
@@ -175,7 +176,7 @@ describe("profile page", () => {
     online = false;
     expect(await vm.refresh("posts")).toBe(false);
     flushSync();
-    expect([text().includes("Tinggal di Bandung"), vm.isRefreshing.value]).toEqual([true, false]);
+    expect([text().includes("Lives in Bandung"), vm.isRefreshing.value]).toEqual([true, false]);
     vm.clear();
   });
 
@@ -206,8 +207,8 @@ describe("profile page", () => {
 
   it("edits the own profile and passes the new name on to the header", async () => {
     const { onMeChanged } = await open(fakePeople({ profile: async () => profile({ relationship: "self" }) }));
-    await press("Edit profil");
-    const dialog = screen!.container.querySelector<HTMLDialogElement>('dialog[aria-label="Edit profil"]')!;
+    await press("Edit profile");
+    const dialog = screen!.container.querySelector<HTMLDialogElement>('dialog[aria-label="Edit profile"]')!;
     expect(dialog.open).toBe(true);
     const name = screen!.container.querySelector<HTMLInputElement>("dialog input[name=name]")!;
     name.value = " ";
@@ -235,7 +236,7 @@ describe("edit dialog", () => {
     const vm = new ProfileViewModel("person.2", { people: learningPeople(people, relationships), relationships, onMeChanged: vi.fn(), loadEditor: loadEditor(people) });
     screen = renderSignedIn(() => ProfileScreen(vm, "about"), "/person.2?tab=about");
     await settle();
-    await press("Edit profil");
+    await press("Edit profile");
     return vm;
   };
   const pressIcon = async (label: string) => {
@@ -253,18 +254,18 @@ describe("edit dialog", () => {
 
   it("asks before throwing away changes, and only then", async () => {
     const vm = await open();
-    await pressIcon("Tutup");
+    await pressIcon("Close");
     expect(vm.editor.value).toBeNull();
 
-    await press("Edit profil");
+    await press("Edit profile");
     vm.editor.value!.form.set("bio", "Something new");
     flushSync();
-    await pressIcon("Tutup");
+    await pressIcon("Close");
     expect(shown()).toHaveLength(2);
-    await press("Lanjut mengedit");
+    await press("Keep editing");
     expect([shown().length, vm.editor.value!.form.values.bio]).toEqual([1, "Something new"]);
-    await pressIcon("Tutup");
-    await press("Buang");
+    await pressIcon("Close");
+    await press("Discard");
     expect([shown().length, vm.editor.value]).toEqual([0, null]);
   });
 
@@ -286,10 +287,10 @@ describe("edit dialog", () => {
     };
     await leave();
     expect([location.pathname, shown().length]).toEqual(["/person.2", 2]);
-    await press("Lanjut mengedit");
+    await press("Keep editing");
     expect([location.pathname, shown().length, vm.editor.value!.form.values.bio]).toEqual(["/person.2", 1, "Something new"]);
     await leave();
-    await press("Buang");
+    await press("Discard");
     expect([location.pathname, shown().length]).toEqual(["/friends", 1]);
     // The page goes away, and with it the form, although its lists stay for the back button.
     screen!.dispose();
@@ -299,51 +300,51 @@ describe("edit dialog", () => {
 
   it("opens a chosen photo in the cropper, and refuses other files", async () => {
     const vm = await open();
-    await pick("Pilih: Foto profil", new File(["not a picture"], "notes.txt", { type: "text/plain" }));
-    expect([shown().length, text().includes("Gambar ini tidak bisa dipakai.")]).toEqual([1, true]);
-    await pick("Pilih: Foto profil", new File([PNG], "me.png", { type: "image/png" }));
+    await pick("Choose: Profile picture", new File(["not a picture"], "notes.txt", { type: "text/plain" }));
+    expect([shown().length, text().includes("This picture cannot be used.")]).toEqual([1, true]);
+    await pick("Choose: Profile picture", new File([PNG], "me.png", { type: "image/png" }));
     expect(shown()).toHaveLength(2);
-    const area = screen!.container.querySelector('[aria-label="Bagian foto yang dipakai"]')!;
+    const area = screen!.container.querySelector('[aria-label="Part of the photo that is used"]')!;
     const img = area.querySelector("img")!;
     Object.defineProperties(img, { naturalWidth: { value: 800 }, naturalHeight: { value: 600 } });
     img.dispatchEvent(new Event("load"));
     flushSync();
-    await press("Pakai foto ini");
+    await press("Use this photo");
     await settle();
     expect(shown()).toHaveLength(1);
     expect(vm.editor.value!.pictures.value.avatar!.upload!.result!.url).toBe("/media/uploads/me.png");
-    expect(text()).toContain("Siap. Simpan profil untuk memakainya.");
+    expect(text()).toContain("Ready. Save your profile to use it.");
   });
 
   it("takes a photo after explaining the camera, and turns it off again", async () => {
     const media = createFakeMediaDevices({ permissions: createFakePermissions({ camera: "prompt" }) });
     await open();
-    await pressIcon("Ambil foto: Foto profil");
-    expect([media.running, text().includes("Browser akan meminta izin")]).toEqual([[], true]);
-    await press("Izinkan kamera");
+    await pressIcon("Take photo: Profile picture");
+    expect([media.running, text().includes("The browser will ask")]).toEqual([[], true]);
+    await press("Allow the camera");
     await settle();
     expect(media.running).toEqual(["video:Front camera"]);
-    const shutter = [...shown()[1].querySelectorAll("button")].find((b) => b.textContent === "Ambil foto")!;
+    const shutter = [...shown()[1].querySelectorAll("button")].find((b) => b.textContent === "Take photo")!;
     shutter.click();
     await settle();
-    expect(screen!.container.querySelector('[aria-label="Bagian foto yang dipakai"]')).toBeTruthy();
+    expect(screen!.container.querySelector('[aria-label="Part of the photo that is used"]')).toBeTruthy();
     expect(media.running).toEqual([]);
   });
 
   it("offers a file when there is no camera, or it is blocked", async () => {
     createFakeMediaDevices({ permissions: createFakePermissions({ camera: "denied" }) });
     await open();
-    await pressIcon("Ambil foto: Foto sampul");
-    expect(shown()[1].textContent).toContain("Kamera diblokir untuk Rukun.");
-    expect([...shown()[1].querySelectorAll("button")].some((b) => b.textContent === "Pilih")).toBe(true);
+    await pressIcon("Take photo: Cover photo");
+    expect(shown()[1].textContent).toContain("The camera is blocked for Rukun.");
+    expect([...shown()[1].querySelectorAll("button")].some((b) => b.textContent === "Choose")).toBe(true);
     screen!.dispose();
 
     restoreBrowser();
     createFakeMediaDevices({ permissions: createFakePermissions(), cameras: [] });
     await open();
-    await pressIcon("Ambil foto: Foto sampul");
-    await press("Izinkan kamera");
-    expect(shown()[1].textContent).toContain("Tidak ada kamera di perangkat ini.");
+    await pressIcon("Take photo: Cover photo");
+    await press("Allow the camera");
+    expect(shown()[1].textContent).toContain("There is no camera on this device.");
   });
 });
 
@@ -375,7 +376,7 @@ describe("profile form", () => {
     await settle();
     void vm.form.submit();
     await settle();
-    expect([vm.form.error, updateProfile.mock.calls.length]).toEqual([expect.stringContaining("belum selesai diunggah"), 0]);
+    expect([vm.form.error, updateProfile.mock.calls.length]).toEqual([expect.stringContaining("not uploaded yet"), 0]);
     answers["b.png"]();
     answers["a.png"]();
     await settle();
@@ -403,7 +404,7 @@ describe("profile form", () => {
     vm.form.set("bio", "New");
     void vm.form.submit();
     await settle();
-    expect([vm.form.errors, vm.form.isSubmitting]).toEqual([{ bio: "Terlalu panjang." }, false]);
+    expect([vm.form.errors, vm.form.isSubmitting]).toEqual([{ bio: "Too long." }, false]);
     vm.form.set("bio", "Short");
     expect(vm.form.errors).toEqual({});
     expect(onSaved).not.toHaveBeenCalled();
@@ -426,7 +427,7 @@ describe("profile form", () => {
     expect(upload!.status).toBe("done");
     void vm.form.submit();
     await settle();
-    expect([vm.form.error, vm.form.values.name, onSaved.mock.calls.length]).toEqual(["Perubahan belum tersimpan. Coba lagi sebentar lagi.", "Other Name", 0]);
+    expect([vm.form.error, vm.form.values.name, onSaved.mock.calls.length]).toEqual(["Your changes are not saved yet. Try again in a moment.", "Other Name", 0]);
   });
 
   it("explains photos that cannot be opened", async () => {
@@ -444,22 +445,22 @@ describe("friends page", () => {
     await settle();
     return vm;
   };
-  const badge = () => find("Permintaan pertemanan" + (unreadCounts.current.value.friendRequests || "")) !== undefined;
+  const badge = () => find("Friend requests" + (unreadCounts.current.value.friendRequests || "")) !== undefined;
 
   it("follows ?tab= and counts waiting requests, also those on later pages", async () => {
     unreadCounts.change({ friendRequests: 41 });
     await open();
     expect(text()).toContain("Person 8");
     expect([unreadCounts.current.value.friendRequests, badge()]).toEqual([41, true]);
-    find("Terima").click();
+    find("Accept").click();
     flushSync();
     // Before the server has answered.
     expect([unreadCounts.current.value.friendRequests, badge()]).toEqual([40, true]);
     await settle();
-    expect(text()).toContain("Sekarang Anda berteman");
-    await press("Saran teman");
+    expect(text()).toContain("You are now friends");
+    await press("Suggestions");
     expect([location.search, text().includes("Person 7")]).toEqual(["?tab=suggestions", true]);
-    await press("Semua teman");
+    await press("All friends");
     expect([location.search, text().includes("Person 5")]).toEqual(["?tab=all", true]);
   });
 
@@ -472,20 +473,20 @@ describe("friends page", () => {
     vm.requests.loadMore();
     await settle();
     expect(["Person 27", "Person 28", "Person 29"].every((name) => text().includes(name))).toBe(true);
-    await press("Terima");
+    await press("Accept");
     requests.mockResolvedValue(page(request(28)));
-    await press("Muat ulang");
+    await press("Refresh");
     expect([text().includes("Person 27"), text().includes("Person 28")]).toEqual([false, true]);
-    await press("Saran teman");
+    await press("Suggestions");
     expect(suggestions).toHaveBeenCalledOnce();
   });
 
   it("shows empty and failed states", async () => {
     await open(fakePeople({ requests: async () => page() }));
-    expect(text()).toContain("Tidak ada permintaan baru");
+    expect(text()).toContain("No new requests");
     screen!.dispose();
     await open(fakePeople({ suggestions: async () => { throw new Error("cut off"); } }), "/friends?tab=suggestions");
-    expect(find("Coba lagi")).toBeTruthy();
+    expect(find("Try again")).toBeTruthy();
   });
 });
 
@@ -505,25 +506,25 @@ describe("settings", () => {
     vm.edit({ current: "old", next: "long-enough", repeated: "long-enough" });
     vm.submit();
     await settle();
-    expect(text()).toContain("Kata sandi sekarang tidak cocok.");
+    expect(text()).toContain("This is not your current password.");
     right = true;
     vm.submit();
     await settle();
-    expect([vm.form.value.current, text().includes("Kata sandi sudah diganti.")]).toEqual(["", true]);
+    expect([vm.form.value.current, text().includes("Your password was changed.")]).toEqual(["", true]);
 
     const choices = (label: string) => [...screen!.container.querySelectorAll<HTMLElement>(`[role=radiogroup][aria-label="${label}"] [role=radio]`)];
-    expect(choices("Bahasa").map((m) => [m.textContent, m.getAttribute("aria-checked")])).toEqual([["Bahasa Indonesia", "true"], ["English", "false"]]);
-    const modes = choices("Warna");
-    expect([...modes].map((m) => [m.textContent, m.getAttribute("aria-checked")])).toEqual([["Ikuti perangkat", "true"], ["Terang", "false"], ["Gelap", "false"]]);
+    expect(choices("Language").map((m) => [m.textContent, m.getAttribute("aria-checked")])).toEqual([["English", "true"], ["Bahasa Indonesia", "false"]]);
+    const modes = choices("Colors");
+    expect([...modes].map((m) => [m.textContent, m.getAttribute("aria-checked")])).toEqual([["Match the device", "true"], ["Light", "false"], ["Dark", "false"]]);
     modes[2].click();
     flushSync();
     expect(modes[2].getAttribute("aria-checked")).toBe("true");
     expect(document.documentElement.dataset.theme).toBe("dark");
-    find("Keluar").click();
+    find("Sign out").click();
     expect(onSignOut).toHaveBeenCalledOnce();
-    choices("Bahasa")[1].click();
+    choices("Language")[1].click();
     await settle();
-    expect(location.pathname).toBe("/en/settings");
+    expect([location.pathname, deviceSettings.current.value.language]).toEqual(["/id/settings", "id"]);
   });
 });
 

@@ -1,5 +1,6 @@
 import type { Database } from "bun:sqlite";
-import type { MediaKind } from "rukun-contract";
+import type { Language, MediaKind } from "rukun-contract";
+import { DEFAULT_LANGUAGE } from "./content.ts";
 
 export interface Subscription {
   id: number;
@@ -8,8 +9,11 @@ export interface Subscription {
   /** base64url, as sent by the browser. */
   p256dh: string;
   auth: string;
+  language: Language;
 }
-export interface NewSubscription extends Omit<Subscription, "id"> {
+export interface NewSubscription extends Omit<Subscription, "id" | "language"> {
+  /** null when the browser replaced the subscription by itself: then it stays what this session had, or else English. */
+  language: Language | null;
   sessionHash: string;
 }
 /** A message as its receivers may see it. */
@@ -31,14 +35,15 @@ export const createPushRepository = (db: Database) => ({
    */
   save: db.transaction((subscription: NewSubscription, maxPerPerson: number): boolean => {
     const { endpoint, userId, p256dh, auth } = subscription;
-    const existing = db.query<Subscription, [string]>("SELECT id, user_id AS userId, p256dh, auth FROM push_subscriptions WHERE endpoint = ?").get(endpoint);
+    const existing = db.query<Omit<Subscription, "endpoint" | "language">, [string]>("SELECT id, user_id AS userId, p256dh, auth FROM push_subscriptions WHERE endpoint = ?").get(endpoint);
     if (existing && existing.userId !== userId && (existing.p256dh !== p256dh || existing.auth !== auth)) return false;
+    const language = subscription.language ?? db.query<{ language: Language }, [string]>("SELECT language FROM push_subscriptions WHERE session_hash = ? ORDER BY id DESC").get(subscription.sessionHash)?.language ?? DEFAULT_LANGUAGE;
     // Deleting first gives the row a new id, which marks it as the latest device.
     if (existing) db.query("DELETE FROM push_subscriptions WHERE id = ?").run(existing.id);
     db.query(`
-      INSERT INTO push_subscriptions (id, user_id, session_hash, endpoint, p256dh, auth)
-      VALUES ((SELECT coalesce(max(id), 0) + 1 FROM push_subscriptions), $userId, $sessionHash, $endpoint, $p256dh, $auth)
-    `).run({ ...subscription });
+      INSERT INTO push_subscriptions (id, user_id, session_hash, endpoint, p256dh, auth, language)
+      VALUES ((SELECT coalesce(max(id), 0) + 1 FROM push_subscriptions), $userId, $sessionHash, $endpoint, $p256dh, $auth, $language)
+    `).run({ ...subscription, language });
     db.query(`
       DELETE FROM push_subscriptions WHERE user_id = $userId AND id NOT IN (
         SELECT id FROM push_subscriptions WHERE user_id = $userId ORDER BY id DESC LIMIT $maxPerPerson
@@ -53,7 +58,7 @@ export const createPushRepository = (db: Database) => ({
   /** Only of sessions that are still valid. Signing out deletes the session, and with it the subscription. */
   of: (userIds: number[], now: number): Subscription[] =>
     db.query<Subscription, [string, number]>(`
-      SELECT p.id, p.user_id AS userId, p.endpoint, p.p256dh, p.auth
+      SELECT p.id, p.user_id AS userId, p.endpoint, p.p256dh, p.auth, p.language
       FROM push_subscriptions p JOIN sessions s ON s.token_hash = p.session_hash
       WHERE p.user_id IN (SELECT value FROM json_each(?)) AND s.expires_at > ? AND s.user_id = p.user_id
     `).all(JSON.stringify(userIds), now),

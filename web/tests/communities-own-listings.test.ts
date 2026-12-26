@@ -72,7 +72,7 @@ describe("table of own listings", () => {
     await settle();
     expect(new URLSearchParams(location.search).get("page")).toBeNull();
     expect(names().length).toBe(23);
-    expect(container.querySelector("caption")!.textContent).toBe("Jualan Anda");
+    expect(container.querySelector("caption")!.textContent).toBe("Your listings");
     dispose();
   });
 
@@ -81,13 +81,13 @@ describe("table of own listings", () => {
     const { container, click, text, dispose } = await open();
     const sorts = () => [...container.querySelectorAll("th[scope=col]")].slice(1).map((th) => th.getAttribute("aria-sort"));
     expect(sorts()).toEqual(["none", "none", null, "descending", null, null]);
-    await click("Harga");
+    await click("Price");
     expect(own.mock.lastCall![0]).toMatchObject({ sort: "price", descending: false, page: 1 });
     expect([location.search, sorts()[1]]).toEqual(["?mine=1&sort=price", "ascending"]);
-    expect(text()).toContain("Urutan: termurah dulu");
-    await click("Harga");
+    expect(text()).toContain("Order: cheapest first");
+    await click("Price");
     expect([location.search, sorts()[1]]).toEqual(["?mine=1&sort=-price", "descending"]);
-    await click("Dipasang");
+    await click("Listed");
     expect(location.search).toBe("?mine=1");
     dispose();
   });
@@ -96,7 +96,7 @@ describe("table of own listings", () => {
     serve(many);
     const { container, names, dispose } = await open("/marketplace?mine=1&query=Item");
     expect(names().length).toBe(10);
-    container.querySelector<HTMLAnchorElement>("a[aria-label='Halaman 3']")!.click();
+    container.querySelector<HTMLAnchorElement>("a[aria-label='Page 3']")!.click();
     await settle();
     await settle();
     expect([location.search, names()]).toEqual(["?mine=1&query=Item&page=3", ["Item 21", "Item 22", "Item 23"]]);
@@ -111,10 +111,10 @@ describe("table of own listings", () => {
     await settle();
     expect(location.search).toBe("?mine=1&query=Item+2");
     expect(names().length).toBe(5);
-    await click("Terjual");
+    await click("Sold");
     expect([location.search, own.mock.lastCall![0].status]).toEqual(["?mine=1&query=Item+2&status=sold", "sold"]);
-    expect(text()).toContain("Tidak ada barang yang cocok");
-    await click("Hapus semua saringan");
+    expect(text()).toContain("Nothing matches");
+    await click("Clear all filters");
     expect([location.search, container.querySelector<HTMLInputElement>("input[type=search]")!.value]).toEqual(["?mine=1", ""]);
     dispose();
   });
@@ -122,37 +122,37 @@ describe("table of own listings", () => {
   it("marks as sold at once, with a way back", async () => {
     serve([item(1), item(2)]);
     const { click, container, names, dispose } = await open("/marketplace?mine=1&status=available");
-    await click("Tandai Item 1 terjual");
-    expect([names(), messages.current.value!.text]).toEqual([["Item 2"], "Ditandai terjual."]);
+    await click("Mark Item 1 as sold");
+    expect([names(), messages.current.value!.text]).toEqual([["Item 2"], "Marked as sold."]);
     messages.current.value!.action!.onClick();
     await settle();
     await settle();
     expect(names()).toEqual(["Item 1", "Item 2"]);
-    expect(buttonIn(container, "Tandai Item 1 terjual")).toBeDefined();
+    expect(buttonIn(container, "Mark Item 1 as sold")).toBeDefined();
     dispose();
   });
 
   it("takes the mark back when the server fails", async () => {
     serve([item(1)], { setSold: async () => { throw new Error("cut off"); } });
     const { container, dispose } = await open();
-    buttonIn(container, "Tandai Item 1 terjual").click();
+    buttonIn(container, "Mark Item 1 as sold").click();
     flushSync();
-    expect(buttonIn(container, "Tandai Item 1 masih ada")).toBeDefined();
+    expect(buttonIn(container, "Mark Item 1 as available")).toBeDefined();
     await settle();
-    expect(buttonIn(container, "Tandai Item 1 terjual")).toBeDefined();
-    expect(messages.current.value!.text).toContain("Belum berhasil");
+    expect(buttonIn(container, "Mark Item 1 as sold")).toBeDefined();
+    expect(messages.current.value!.text).toContain("That did not work");
     dispose();
   });
 
   it("deletes after a question, and leaves an empty last page", async () => {
     serve(many.slice(0, 11));
     const { container, click, names, dispose } = await open("/marketplace?mine=1&page=2");
-    await click("Hapus Item 11");
+    await click("Delete Item 11");
     const dialog = container.querySelector("dialog[open]")!;
-    expect(dialog.textContent).toContain('Hapus "Item 11"?');
-    await click("Hapus jualan", dialog);
+    expect(dialog.textContent).toContain('Delete "Item 11"?');
+    await click("Delete listing", dialog);
     await settle();
-    expect([location.search, names().length, messages.current.value!.text]).toEqual(["?mine=1", 10, "Jualan sudah dihapus."]);
+    expect([location.search, names().length, messages.current.value!.text]).toEqual(["?mine=1", 10, "The listing was deleted."]);
     dispose();
   });
 
@@ -160,9 +160,9 @@ describe("table of own listings", () => {
     const own = serve([]);
     own.mockRejectedValueOnce(new Error("cut off"));
     const { click, text, dispose } = await open();
-    expect(text()).toContain("Gagal memuat");
-    await click("Coba lagi");
-    expect(text()).toContain("Anda belum menjual apa pun");
+    expect(text()).toContain("This did not load");
+    await click("Try again");
+    expect(text()).toContain("You are not selling anything yet");
     dispose();
   });
 
@@ -170,7 +170,7 @@ describe("table of own listings", () => {
     const own = serve(many);
     const { container, dispose } = await open();
     const select = container.querySelector<HTMLSelectElement>("[data-k-dt-card-only] select")!;
-    expect([...select.options].map((o) => o.text)).toContain("nama A ke Z");
+    expect([...select.options].map((o) => o.text)).toContain("name, A to Z");
     type(select, "title");
     await settle();
     await settle();
@@ -185,16 +185,17 @@ describe("several own listings at once", () => {
   it("are marked as sold across pages, with a way back for those that were not", async () => {
     serve(many);
     const { container, click, dispose } = await open();
-    choose(container, "Pilih Item 1");
-    choose(container, "Pilih Item 2");
-    container.querySelector<HTMLAnchorElement>("a[aria-label='Halaman 2']")!.click();
+    choose(container, "Select Item 1");
+    choose(container, "Select Item 2");
+    container.querySelector<HTMLAnchorElement>("a[aria-label='Page 2']")!.click();
     await settle();
     await settle();
-    choose(container, "Pilih Item 12");
-    expect(container.textContent).toContain("3 dipilih");
-    await click("Tandai terjual");
+    choose(container, "Select Item 12");
+    expect(container.textContent).toContain("3 selected");
+    await click("Mark as sold");
     expect(repository.setAllSold).toHaveBeenCalledWith([1, 12], true);
-    expect(container.textContent).not.toContain("dipilih");
+    // The bar about the selection may take a moment to leave.
+    await vi.waitFor(() => expect(container.textContent).not.toMatch(/\d selected/));
     messages.current.value!.action!.onClick();
     await settle();
     expect(repository.setAllSold).toHaveBeenLastCalledWith([1, 12], false);
@@ -204,13 +205,13 @@ describe("several own listings at once", () => {
   it("are deleted after one question, also those on pages that were never loaded", async () => {
     serve(many);
     const { container, click, names, dispose } = await open("/marketplace?mine=1&status=available");
-    choose(container, "Pilih Item 1");
-    await click("Pilih semua 12");
-    await click("Hapus");
+    choose(container, "Select Item 1");
+    await click("Select all 12");
+    await click("Delete");
     const dialog = container.querySelector("dialog[open]")!;
-    expect(dialog.textContent).toContain("Hapus 12 jualan?");
+    expect(dialog.textContent).toContain("Delete 12 listings?");
     expect(repository.removeAll).not.toHaveBeenCalled();
-    await click("Hapus", dialog);
+    await click("Delete", dialog);
     expect((repository.removeAll as ReturnType<typeof vi.fn>).mock.calls[0][0]).toEqual(many.filter((l) => !l.isSold).map((l) => l.id));
     await settle();
     expect([names(), container.querySelector("dialog[open]")]).toEqual([[], null]);
@@ -220,30 +221,31 @@ describe("several own listings at once", () => {
   it("stay chosen when the server fails, and are forgotten with another filter", async () => {
     serve(many, { removeAll: async () => { throw new Error("cut off"); } });
     const { container, click, dispose } = await open();
-    choose(container, "Pilih Item 1");
-    choose(container, "Pilih Item 3");
-    await click("Hapus");
-    await click("Hapus", container.querySelector("dialog[open]")!);
-    expect([messages.current.value!.text.includes("Belum berhasil"), container.textContent!.includes("2 dipilih")]).toEqual([true, true]);
-    await click("Batal", container.querySelector("dialog[open]")!);
-    await click("Terjual");
-    expect(container.textContent).not.toContain("dipilih");
+    choose(container, "Select Item 1");
+    choose(container, "Select Item 3");
+    await click("Delete");
+    await click("Delete", container.querySelector("dialog[open]")!);
+    expect([messages.current.value!.text.includes("That did not work"), container.textContent!.includes("2 selected")]).toEqual([true, true]);
+    await click("Cancel", container.querySelector("dialog[open]")!);
+    await click("Sold");
+    // The bar about the selection may take a moment to leave.
+    await vi.waitFor(() => expect(container.textContent).not.toMatch(/\d selected/));
     dispose();
   });
 
   it("go into one file from every page, without the hidden columns", async () => {
     const own = serve([...many, ...Array.from({ length: 100 }, (_, i) => item(100 + i, { title: `More ${i}` }))]);
     const { container, click, dispose } = await open("/marketplace?mine=1&sort=price");
-    await click("Tampilan");
-    [...container.querySelectorAll("label")].find((l) => l.textContent === "Kota")!.querySelector("input")!.click();
+    await click("View");
+    [...container.querySelectorAll("label")].find((l) => l.textContent === "City")!.querySelector("input")!.click();
     await settle();
     expect(container.querySelectorAll("th[scope=col]").length).toBe(6);
-    await click("Unduh CSV");
+    await click("Download CSV");
     await settle();
     expect(own.mock.calls.slice(-2).map(([q]) => [q.page, q.pageSize, q.sort])).toEqual([[1, 100, "price"], [2, 100, "price"]]);
     const [file, name] = saveFile.mock.lastCall!;
     const lines = (await file.text()).trim().split("\r\n");
-    expect([name, lines.length, lines[0].replace("\ufeff", ""), lines[2]]).toEqual(["jualan-saya.csv", 114, "Barang;Harga;Status;Dipasang", "Item 2;2000;Terjual;2026-02-03"]);
+    expect([name, lines.length, lines[0].replace("\ufeff", ""), lines[2]]).toEqual(["my-listings.csv", 114, "Item,Price,Status,Listed", "Item 2,2000,Sold,2026-02-03"]);
     dispose();
   });
 });

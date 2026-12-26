@@ -1,5 +1,6 @@
 import { ViewModel, mutableStateOf, type State } from "compose-typescript";
 import type { Credentials, Me, Registration } from "rukun-contract";
+import { addressIn, pageLanguage } from "../../resources/locales.ts";
 import type { SessionRepository, SignInResult } from "../../domain/session/session.ts";
 
 export type SessionStatus = "checking" | "signed_in" | "signed_out" | "unreachable";
@@ -46,7 +47,7 @@ export class SessionViewModel extends ViewModel {
     await this.forgetDevice();
     await this.repository.signOut();
     // A fresh page drops everything that was loaded for this person.
-    location.assign("/");
+    location.assign(addressIn("/", pageLanguage()));
   }
   /** After editing the own profile. */
   updateMe(change: Partial<Me>): void {

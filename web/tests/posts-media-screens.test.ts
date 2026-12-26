@@ -58,7 +58,7 @@ it("a video in the feed starts without sound in view, and gets sound with a clic
   const container = await showFeed(fakeServices(), [post(1, { media: [video(5)] }), post(2, { media: [video(6)] })]);
   // Only a picture and a button, until it is on the screen.
   expect([container.querySelectorAll("video").length, container.querySelector("img[src='/m/5.jpg']") !== null]).toEqual([0, true]);
-  for (const play of container.querySelectorAll("[aria-label='Putar: Video dari Person 2']")) bringIntoView(play.parentElement!);
+  for (const play of container.querySelectorAll("[aria-label='Play: Video by Person 2']")) bringIntoView(play.parentElement!);
   await settle();
   const [first, second] = container.querySelectorAll("video");
   expect([first.getAttribute("poster"), first.getAttribute("preload"), playback.playing.length]).toEqual(["/m/5.jpg", "none", 0]);
@@ -66,7 +66,7 @@ it("a video in the feed starts without sound in view, and gets sound with a clic
   bringIntoView(second);
   await settle();
   expect([playback.playing.length, first.muted, second.muted]).toEqual([2, true, true]);
-  const [forFirst, forSecond] = [...container.querySelectorAll<HTMLElement>("[aria-label='Nyalakan suara']")].filter((b) => b.textContent);
+  const [forFirst, forSecond] = [...container.querySelectorAll<HTMLElement>("[aria-label='Turn on sound']")].filter((b) => b.textContent);
   forFirst.click();
   await settle();
   expect([first.muted, second.muted]).toEqual([false, true]);
@@ -79,7 +79,7 @@ it("a video in the feed starts without sound in view, and gets sound with a clic
 it("a video starts with sound when it is clicked, also for people who want nothing to move by itself", async () => {
   vi.stubGlobal("matchMedia", () => ({ matches: true, addEventListener() {}, removeEventListener() {} }));
   const container = await showFeed(fakeServices(), [post(1, { media: [video(5)] })]);
-  const play = byName(container, "Putar: Video dari Person 2");
+  const play = byName(container, "Play: Video by Person 2");
   bringIntoView(play.parentElement!);
   await settle();
   expect(container.querySelector("video")).toBeNull();
@@ -93,19 +93,19 @@ it("a video between photos shows its length, and plays in the viewer", async () 
   const react = vi.fn(async () => ({ total: 1, top: ["like" as const], mine: "like" as const }));
   const services = fakeServices({ posts: { react } });
   const container = await showFeed(services, [post(1, { media: [photo(4), video(5)], commentCount: 3 })]);
-  expect(byName(container, "Buka video 2 dari 2").textContent).toContain("1:05");
-  click(container, "Buka foto 1 dari 2");
+  expect(byName(container, "Open video 2 of 2").textContent).toContain("1:05");
+  click(container, "Open photo 1 of 2");
   const dialog = openDialog(container);
   await settle();
   expect(dialog.querySelector("video")!.paused).toBe(true);
   press(dialog.querySelector("[data-k-viewer-stage]")!, "ArrowRight");
   await settle();
   expect(dialog.querySelector("video")!.paused).toBe(false);
-  click(dialog, "Suka");
+  click(dialog, "Like");
   await settle();
   expect(react).toHaveBeenCalledWith(1, "like");
-  expect(dialog.querySelector("[aria-label='Reaksi Anda: Suka']")).not.toBeNull();
-  click(dialog, "3 komentar");
+  expect(dialog.querySelector("[aria-label='Your reaction: Like']")).not.toBeNull();
+  click(dialog, "3 comments");
   expect([container.querySelector("dialog[open]"), location.pathname]).toEqual([null, "/posts/1"]);
 });
 
@@ -119,14 +119,14 @@ const pasteInto = (target: EventTarget, files: File[]) => {
 it("takes a pasted screenshot, refuses other files with a reason, and sends what is there", async () => {
   const create = vi.fn(async () => post(9, { isMine: true }));
   const container = await showFeed(fakeServices({ posts: { create }, upload: async () => photo(31) }), [post(1)], { composer: {} });
-  click(container, "Apa yang Anda pikirkan, Person?");
+  click(container, "What are you thinking about, Person?");
   const dialog = openDialog(container);
   pasteInto(dialog, [new File(["x"], "notes.pdf", { type: "application/pdf" }), file("shot.png")]);
-  expect(dialog.querySelector("[role=alert]")!.textContent).toContain("notes.pdf bukan foto atau video");
+  expect(dialog.querySelector("[role=alert]")!.textContent).toContain("notes.pdf is not a photo or video");
   await settle();
-  expect(dialog.textContent).toContain("Terunggah");
-  await vi.waitFor(() => expect(dialog.textContent).toContain("Kualitas foto"));
-  click(dialog, "Kirim");
+  expect(dialog.textContent).toContain("Uploaded");
+  await vi.waitFor(() => expect(dialog.textContent).toContain("Photo quality"));
+  click(dialog, "Post");
   await settle();
   expect(create).toHaveBeenCalledWith(expect.objectContaining({ mediaIds: [31] }));
   expect(container.querySelector("dialog[open]")).toBeNull();
@@ -135,32 +135,32 @@ it("takes a pasted screenshot, refuses other files with a reason, and sends what
 it("explains a failed upload, which can be retried or taken out", async () => {
   const upload = vi.fn().mockRejectedValue(Object.assign(new Error("full"), { status: 413 }));
   const container = await showFeed(fakeServices({ upload }), [post(1)], { composer: {} });
-  click(container, "Apa yang Anda pikirkan, Person?");
+  click(container, "What are you thinking about, Person?");
   const dialog = openDialog(container);
   pasteInto(dialog, [file("shot.png")]);
   await settle();
-  expect(dialog.textContent).toContain("Ruang penyimpanan Anda penuh");
-  click(dialog, "Coba lagi shot.png");
+  expect(dialog.textContent).toContain("Your storage is full");
+  click(dialog, "Try shot.png again");
   await settle();
   expect(upload).toHaveBeenCalledTimes(2);
-  click(dialog, "Hapus shot.png");
+  click(dialog, "Remove shot.png");
   expect(dialog.textContent).not.toContain("shot.png");
 });
 
 it("asks before closing a dialog with content", async () => {
   const container = await showFeed(fakeServices(), [post(1)], { composer: {} });
-  click(container, "Apa yang Anda pikirkan, Person?");
+  click(container, "What are you thinking about, Person?");
   const composer = openDialog(container);
   type(composer.querySelector("textarea")!, "Hello");
-  click(composer, "Tutup");
+  click(composer, "Close");
   const question = openDialog(container);
-  expect([question.getAttribute("role"), question.textContent]).toEqual(["alertdialog", expect.stringContaining("Buang kiriman ini?")]);
-  click(question, "Lanjut menulis");
+  expect([question.getAttribute("role"), question.textContent]).toEqual(["alertdialog", expect.stringContaining("Discard this draft?")]);
+  click(question, "Keep writing");
   expect([openDialog(container), composer.querySelector("textarea")!.value]).toEqual([composer, "Hello"]);
-  click(composer, "Tutup");
-  click(openDialog(container), "Buang");
+  click(composer, "Close");
+  click(openDialog(container), "Discard");
   expect(container.querySelector("dialog[open]")).toBeNull();
-  click(container, "Apa yang Anda pikirkan, Person?");
+  click(container, "What are you thinking about, Person?");
   expect(openDialog(container).querySelector("textarea")!.value).toBe("");
 });
 
@@ -174,19 +174,19 @@ it("brings a draft back after a reload, until it is posted", async () => {
     return showFeed(fakeServices({ posts: { create } }), [post(1)], { composer: {} });
   };
   let container = await showFeed(fakeServices(), [post(1)], { composer: {} });
-  click(container, "Apa yang Anda pikirkan, Person?");
+  click(container, "What are you thinking about, Person?");
   type(openDialog(container).querySelector("textarea")!, "Half a thought");
-  click(openDialog(container), "Hutan");
+  click(openDialog(container), "Forest");
 
   container = await reload();
   click(container, "Half a thought");
-  expect(byName(openDialog(container), "Hutan").getAttribute("aria-pressed")).toBe("true");
-  click(openDialog(container), "Kirim");
+  expect(byName(openDialog(container), "Forest").getAttribute("aria-pressed")).toBe("true");
+  click(openDialog(container), "Post");
   await settle();
   expect(create).toHaveBeenCalledWith(expect.objectContaining({ text: "Half a thought", background: "forest" }));
 
   container = await reload();
-  expect(byName(container, "Apa yang Anda pikirkan, Person?")).toBeTruthy();
+  expect(byName(container, "What are you thinking about, Person?")).toBeTruthy();
 });
 
 it("keeps the question open with a message when deleting fails", async () => {
@@ -194,11 +194,11 @@ it("keeps the question open with a message when deleting fails", async () => {
   const container = await showFeed(fakeServices({ posts: { remove } }), [post(1, { isMine: true })]);
   container.querySelector<HTMLElement>("[aria-haspopup=menu]")!.click();
   flushSync();
-  click(container, "Hapus kiriman");
-  click(openDialog(container), "Hapus");
+  click(container, "Delete post");
+  click(openDialog(container), "Delete");
   await settle();
-  expect(openDialog(container).querySelector("[role=alert]")!.textContent).toContain("Belum berhasil");
-  click(openDialog(container), "Hapus");
+  expect(openDialog(container).querySelector("[role=alert]")!.textContent).toContain("That did not work");
+  click(openDialog(container), "Delete");
   await settle();
   expect([container.querySelector("dialog[open]"), container.querySelectorAll("[role=article]").length]).toEqual([null, 0]);
 });
@@ -214,8 +214,8 @@ it("offers newer posts on top without moving the list", async () => {
   vm.lookForNewer(0);
   await settle();
   expect(count()).toBe(1);
-  click(screen.container, "Lihat 2 kiriman baru");
-  expect([count(), screen.container.textContent!.includes("kiriman baru")]).toEqual([3, false]);
+  click(screen.container, "See 2 new posts");
+  expect([count(), screen.container.textContent!.includes("new post")]).toEqual([3, false]);
 });
 
 const showStories = async (...items: ReturnType<typeof story>[]) => {
@@ -223,7 +223,7 @@ const showStories = async (...items: ReturnType<typeof story>[]) => {
   const vm = new StoriesViewModel({ trays: async () => [tray(2, items)], markSeen: async () => {}, create: async () => story(9), remove: async () => {} }, services.notify);
   screen = renderPosts(() => StorySection(vm, services.createUploads));
   await settle();
-  click(screen.container, "Cerita baru dari Person 2");
+  click(screen.container, "New story by Person 2");
   await settle();
   return openDialog(screen.container);
 };
@@ -244,7 +244,7 @@ it("a video story pauses with the space bar, keeps its sound setting, and goes o
   expect([current().getAttribute("src"), current().paused, current().muted]).toEqual(["/m/6.mp4", false, true]);
   playback.fail(current(), "decode");
   await settle();
-  expect(dialog.textContent).toContain("tidak bisa diputar");
+  expect(dialog.textContent).toContain("cannot be played");
 });
 
 it("a video story plays without sound where the browser does not allow it", async () => {
@@ -253,5 +253,5 @@ it("a video story plays without sound where the browser does not allow it", asyn
   await settle();
   const [current] = dialog.querySelectorAll("video");
   expect([current.paused, current.muted]).toEqual([false, true]);
-  expect(byName(dialog, "Nyalakan suara")).toBeTruthy();
+  expect(byName(dialog, "Turn on sound")).toBeTruthy();
 });

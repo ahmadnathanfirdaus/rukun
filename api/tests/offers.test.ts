@@ -6,7 +6,7 @@ beforeAll(() => { api = createTestApi(); });
 afterAll(() => api.stop());
 
 const addListing = (seller_id: number, row: Record<string, unknown> = {}): number =>
-  api.insert("listings", { seller_id, title: "Sepeda", price: 500_000, city: "Bandung", category: "hobbies", condition: "good", created_at: 1, ...row });
+  api.insert("listings", { seller_id, title: "Bicycle", price: 500_000, city: "Bandung", category: "hobbies", condition: "good", created_at: 1, ...row });
 const setUp = () => {
   const [seller, buyer, other] = [api.addUser("Seller"), api.addUser("Buyer"), api.addUser("Other")];
   return { seller, buyer, other, listing: addListing(seller) };
@@ -18,9 +18,9 @@ const list = async (user: number, listing: number) => (await api.call(user, "GET
 describe("making an offer", () => {
   test("only the buyer and the seller see it", async () => {
     const { seller, buyer, other, listing } = setUp();
-    const { status, body } = await offer(buyer, listing, { price: 450_000, note: "Bisa hari ini?" });
+    const { status, body } = await offer(buyer, listing, { price: 450_000, note: "Can I come today?" });
     expect(status).toBe(201);
-    expect(body).toMatchObject({ buyer: { id: buyer }, price: 450_000, note: "Bisa hari ini?", status: "waiting", answeredAt: null, doneAt: null, review: null });
+    expect(body).toMatchObject({ buyer: { id: buyer }, price: 450_000, note: "Can I come today?", status: "waiting", answeredAt: null, doneAt: null, review: null });
     expect(await list(seller, listing)).toHaveLength(1);
     expect(await list(buyer, listing)).toHaveLength(1);
     expect(await list(other, listing)).toEqual([]);
@@ -68,7 +68,7 @@ describe("answering", () => {
     const { seller, buyer, listing } = setUp();
     const kinds = async (user: number) => (await api.call(user, "GET", "/api/notifications")).body.items.map((n: any) => [n.kind, n.excerpt, n.href]);
     const { id } = (await offer(buyer, listing)).body;
-    expect(await kinds(seller)).toEqual([["offer_received", "Sepeda", `/marketplace/${listing}`]]);
+    expect(await kinds(seller)).toEqual([["offer_received", "Bicycle", `/marketplace/${listing}`]]);
     await answer(seller, id, "accepted");
     await answer(seller, id, "done");
     expect((await kinds(buyer)).map(([kind]: string[]) => kind).sort()).toEqual(["offer_accepted", "offer_done"]);

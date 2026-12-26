@@ -59,7 +59,7 @@ describe("MessagesMenu", () => {
   };
   it("names the unread count, moves through the rows with the arrow keys, and returns the focus on Escape", async () => {
     await render();
-    const button = named("Obrolan, 1 belum dibaca");
+    const button = named("Messages, 1 unread");
     button.click();
     await settle();
     await settle();
@@ -79,7 +79,7 @@ describe("MessagesMenu", () => {
   });
   it("closes on a click elsewhere, and opens a window for the chosen chat", async () => {
     const { dock } = await render();
-    const button = named("Obrolan, 1 belum dibaca");
+    const button = named("Messages, 1 unread");
     button.click();
     await settle();
     document.body.dispatchEvent(new Event("pointerdown", { bubbles: true }));
@@ -111,12 +111,12 @@ describe("ChatDock", () => {
     expect(repository.send).not.toHaveBeenCalled();
     repository.send.mockRejectedValueOnce(new Error("cut off"));
     press(field, "Enter");
-    expect([field.value, find("[role=log]").textContent]).toEqual(["", expect.stringContaining("HelloMengirim")]);
+    expect([field.value, find("[role=log]").textContent]).toEqual(["", expect.stringContaining("HelloSending")]);
     await settle();
-    expect(find("[role=log]").textContent).toContain("Tidak terkirim.");
-    all("button").find((b) => b.textContent === "Kirim ulang")!.click();
+    expect(find("[role=log]").textContent).toContain("Not sent.");
+    all("button").find((b) => b.textContent === "Send again")!.click();
     await settle();
-    expect(find("[role=log]").textContent).toContain("Terkirim");
+    expect(find("[role=log]").textContent).toContain("Sent");
     expect(all("[role=log] [dir=auto]").filter((b) => b.textContent === "Hello")).toHaveLength(1);
   });
   it("keeps three windows, minimizes without losing the draft, and marks as read only what is shown", async () => {
@@ -126,12 +126,12 @@ describe("ChatDock", () => {
     await settle();
     expect(dock.chats.value.map((c) => c.conversationId)).toEqual([7, 6, 5]);
     type(find("textarea"), "not finished");
-    named("Kecilkan").click();
+    named("Minimize").click();
     await settle();
     emit({ type: "message.new", message: message(200) });
     await settle();
     expect(repository.markRead).not.toHaveBeenCalled();
-    named("Buka obrolan dengan Person 7").click();
+    named("Open chat with Person 7").click();
     await settle();
     expect([find<HTMLTextAreaElement>("textarea").value, repository.markRead.mock.calls]).toEqual(["not finished", [[7]]]);
     press(find("textarea"), "Escape");
@@ -147,7 +147,7 @@ describe("ChatDock", () => {
     repository.startWith.mockRejectedValueOnce(new Error("cut off"));
     await dock.openWith(8);
     await settle();
-    expect(messages.current.value?.text).toBe("Belum berhasil. Coba lagi sebentar lagi.");
+    expect(messages.current.value?.text).toBe("That did not work. Try again in a moment.");
   });
   it("leaves rows alone that did not change", async () => {
     const { dock, emit } = await render();
@@ -171,7 +171,7 @@ describe("ContactList", () => {
     await settle();
     setup.emit({ type: "presence", userId: 3, isOnline: true });
     flushSync();
-    expect(all("li button").map((b) => b.getAttribute("aria-label"))).toEqual(["Person 3, sedang aktif", "Person 2"]);
+    expect(all("li button").map((b) => b.getAttribute("aria-label"))).toEqual(["Person 3, active now", "Person 2"]);
     named("Person 2").click();
     await settle();
     expect([setup.repository.startWith.mock.calls, setup.dock.request.value]).toEqual([[[2]], { type: "open", conversationId: 2 }]);
@@ -191,10 +191,10 @@ describe("messages page", () => {
     await settle();
     await settle();
     expect(all("a[href^='/messages/']").map((a) => a.getAttribute("href"))).toEqual(["/messages/7", "/messages/5"]);
-    expect([find("h1").textContent, find("h2").textContent]).toEqual(["Obrolan", "Family3 peserta"]);
+    expect([find("h1").textContent, find("h2").textContent]).toEqual(["Chats", "Family3 participants"]);
     setup.emit({ type: "message.typing", conversationId: 7, userId: 8 });
     flushSync();
-    expect(find("[role=log]").textContent).toContain("Person 8 sedang mengetik…");
+    expect(find("[role=log]").textContent).toContain("Person 8 is typing…");
   });
   it("hides a chat by swiping, or from its menu, and brings it back on request", async () => {
     vi.stubGlobal("matchMedia", () => ({ matches: true, addEventListener() {}, removeEventListener() {} })); // no animations
@@ -203,12 +203,12 @@ describe("messages page", () => {
     await settle();
     await settle();
     const links = () => all("a[href^='/messages/']").map((a) => a.getAttribute("href"));
-    named("Pilihan untuk obrolan dengan Person 5").click();
+    named("Options for the chat with Person 5").click();
     await settle();
-    expect(all("[role=menuitem]").map((i) => i.textContent)).toEqual(["Tandai sudah dibaca", "Sembunyikan obrolan"]);
+    expect(all("[role=menuitem]").map((i) => i.textContent)).toEqual(["Mark as read", "Hide chat"]);
     all("[role=menuitem]")[1].click();
     await vi.waitFor(() => expect(links()).toEqual(["/messages/7"]));
-    expect([messages.current.value?.text, setup.repository.setHidden.mock.lastCall]).toEqual(["Obrolan disembunyikan sampai ada pesan baru.", [5, true]]);
+    expect([messages.current.value?.text, setup.repository.setHidden.mock.lastCall]).toEqual(["Chat hidden until there is a new message.", [5, true]]);
     messages.current.value!.action!.onClick();
     await settle();
     expect([links(), setup.repository.setHidden.mock.lastCall]).toEqual([["/messages/7", "/messages/5"], [5, false]]);
@@ -228,7 +228,7 @@ describe("messages page", () => {
     screen = renderSignedIn(() => MessagesScreen({ store: setup.store, conversationId: 99, findFriends: noFriends }), "/messages/99");
     await settle();
     await settle();
-    expect(screen.container.textContent).toContain("Obrolan tidak ditemukan");
-    expect(screen.container.textContent).toContain("Belum ada obrolan");
+    expect(screen.container.textContent).toContain("Chat not found");
+    expect(screen.container.textContent).toContain("No chats yet");
   });
 });

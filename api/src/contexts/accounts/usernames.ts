@@ -1,6 +1,6 @@
 /** Profiles live at /{username}, so these addresses of the app itself are never handed out. */
 const RESERVED = new Set([
-  "en", "id", "friends", "search", "settings", "messages", "notifications", "groups", "events", "marketplace", "posts", "saved",
+  "id", "friends", "search", "settings", "messages", "notifications", "groups", "events", "marketplace", "posts", "saved",
   "api", "media", "ws",
 ]);
 const MAX_LENGTH = 40;

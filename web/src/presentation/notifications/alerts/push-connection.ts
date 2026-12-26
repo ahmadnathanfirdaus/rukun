@@ -1,6 +1,7 @@
-import { DisposableEffect } from "compose-typescript";
+import { DisposableEffect, rememberLocale } from "compose-typescript";
 import { rememberPermissionState } from "compose-typescript/permissions";
 import { rememberPushSubscription } from "compose-typescript/pwa";
+import type { Language } from "rukun-contract";
 import type { PushRepository } from "../../../domain/notifications/push-repository.ts";
 import type { AlertCenter } from "./alert-center.ts";
 
@@ -12,9 +13,11 @@ export interface PushConnectionProps {
 /** Keeps the subscription of this browser and the server in step. Shows nothing; the settings are in SystemNotificationCard. */
 export const PushConnection = ({ alerts, push: repository, userId }: PushConnectionProps) => {
   const permission = rememberPermissionState("notifications");
+  const language = rememberLocale() as Language;
   const push = rememberPushSubscription({
-    publicKey: () => repository.publicKey(), owner: userId,
-    save: ({ endpoint, keys }) => repository.save({ endpoint: endpoint!, keys: { p256dh: keys!.p256dh, auth: keys!.auth } }),
+    // The server writes in the language of the subscription, so another language means saving again, like another person.
+    publicKey: () => repository.publicKey(), owner: `${userId} ${language}`,
+    save: ({ endpoint, keys }) => repository.save({ endpoint: endpoint!, keys: { p256dh: keys!.p256dh, auth: keys!.auth }, language }),
     remove: ({ endpoint }) => repository.remove(endpoint!),
   });
   const { hasSystemNotifications, pushUserId } = alerts.settings.value;

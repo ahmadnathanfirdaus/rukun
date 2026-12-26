@@ -44,7 +44,7 @@ A "context" on the web means folders of the same name in `src/domain`, `src/data
 - Take components from Compose UI first, then `ActionButton`, `RoundButton`, `EmptyState`, `ErrorNotice`, `Icons`, and `Type` from `presentation/shared`. Colors only from `Colors` and `Tones`, so dark mode stays right. Looks that repeat are in `theme/modifier.ts`; import `Modifier` from there to use them.
 - Forms use `rememberFormState` with the rules of the domain (`shared/domain-rules.ts`), in a `FormDialog` that asks before changes are lost, or as `FormSteps` when they are long.
 - Every screen has a loading, an empty, and a failed state, fits a width of 360px, and works from the keyboard. Icon buttons need a name.
-- Interface text goes in `resources/<context>/values/strings.json` and `values-en/strings.json`, with a `strings.ts` like the one in `resources/common`.
+- Interface text goes in `resources/<context>/values/strings.json` (English) and `values-id/strings.json` (Indonesian), with a `strings.ts` like the one in `resources/common`.
 - Wrap lists rendered in a `for` loop with `key()`.
 
 ## API
@@ -89,7 +89,7 @@ A "context" on the web means folders of the same name in `src/domain`, `src/data
 | `POST /api/uploads/:id/complete` (`UploadCompletion`) | 201 `MediaItem`, the same one when repeated; 409 with `UploadSession` when bytes are missing; 422 `{ file }` when the content is refused, which ends the session. For audio, `waveform` (at most 64 numbers from 0 to 1) comes back in `MediaItem` | Phase 2, 4 |
 | `DELETE /api/uploads/:id` | 200 | Phase 2 |
 | `GET /api/push/key` | `{ publicKey }` | Phase 2 |
-| `PUT /api/push/subscription` (`PushSubscriptionInput`), `DELETE` `{ endpoint }` | 200. Belongs to the session, so send it again after every sign-in | Phase 2 |
+| `PUT /api/push/subscription` (`PushSubscriptionInput`), `DELETE` `{ endpoint }` | 200. Belongs to the session, so send it again after every sign-in. `language` is `en` or `id`; without it, the language this session had before stays, or else English | Phase 2 |
 | `GET /api/listings/mine?page=&pageSize=&sort=&direction=&query=&status=all\|available\|sold` | `NumberedPage<ListingSummary>`; `page` from 1, `pageSize` at most 100, `sort` is `created`, `price`, or `title` | Phase 2 |
 | `GET`, `HEAD /media/uploads/:file` | the file, with `Range` support. Documents are always downloads | B |
 | `GET /media/generated/:kind/:seed` | SVG | D |
@@ -127,6 +127,13 @@ A "context" on the web means folders of the same name in `src/domain`, `src/data
 | `PUT /api/offers/:id/status` `{ status }` | `Offer`. The seller accepts, declines, or marks it as done, the buyer withdraws; 409 with `offer_changed` or `other_offer_accepted`. Done marks the listing as sold and declines the other offers | Phase 6 |
 | `PUT /api/offers/:id/review` (`Review`) | `Offer`, for the buyer of an offer that is done. Writing it again replaces the first one | Phase 6 |
 
+## Languages
+
+- English is the default and has no prefix. Indonesian is at `/id`. The list is in `web/src/resources/locales.ts`, and its first entry is the default.
+- Choosing a language in the settings or on the sign-in page is remembered on that device (`DeviceSettings.language`). An address without a prefix then opens in that language, see `presentation/shell/start-address.ts`. An address with a prefix keeps its own.
+- The language of push messages is a column of `push_subscriptions` (migration 0008). The browser sends it when it subscribes and again when the language of the page changes. The links in those messages lead to pages in the same language.
+- What people write is never translated, and neither are the descriptions of generated pictures, which are part of the dummy data.
+
 ## Realtime
 
 The browser opens `/ws`. The server sends `ServerEvent`; the browser only sends `ClientEvent`. Part C sends messages, notifications, unread counts (`counts`), and presence to friends who are connected.
@@ -135,7 +142,7 @@ The browser sends `visibility` when its page is hidden or shown. A person with a
 
 ## Push messages
 
-Messages and notifications go to every subscribed browser of people without a visible tab. The text is in Indonesian, encrypted for that browser, and read from the database only when it is sent, so anything deleted, hidden, or read meanwhile stays out. Sending happens after the answer; a failure is only logged. A subscription disappears with its session, or when the push service answers 404 or 410. `badgeCount` is what the receiver has unread: notifications and conversations together.
+Messages and notifications go to every subscribed browser of people without a visible tab. The text is in the language of the subscription, encrypted for that browser, and read from the database only when it is sent, so anything deleted, hidden, or read meanwhile stays out. Sending happens after the answer; a failure is only logged. A subscription disappears with its session, or when the push service answers 404 or 410. `badgeCount` is what the receiver has unread: notifications and conversations together.
 
 In the browser:
 

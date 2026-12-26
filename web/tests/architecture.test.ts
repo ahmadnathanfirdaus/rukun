@@ -26,10 +26,10 @@ describe("layers", () => {
 
 describe("strings.json", () => {
   const features = Object.keys(strings).filter((f) => f.includes("/values/"));
-  it.each(features)("%s has the same keys and placeholders in English", (file) => {
-    const [id, en] = [strings[file], strings[file.replace("/values/", "/values-en/")]];
+  it.each(features)("%s has the same keys and placeholders in Indonesian", (file) => {
+    const [en, id] = [strings[file], strings[file.replace("/values/", "/values-id/")]];
     const placeholders = (s: string) => (s.match(/%(\d+\$)?[sd]/g) ?? []).sort();
-    expect(Object.keys(en)).toEqual(Object.keys(id));
-    for (const k of Object.keys(id)) expect([k, placeholders(en[k])]).toEqual([k, placeholders(id[k])]);
+    expect(Object.keys(id)).toEqual(Object.keys(en));
+    for (const k of Object.keys(en)) expect([k, placeholders(id[k])]).toEqual([k, placeholders(en[k])]);
   });
 });

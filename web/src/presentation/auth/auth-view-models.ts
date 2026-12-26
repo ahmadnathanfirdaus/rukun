@@ -2,8 +2,9 @@ import { FormState, ViewModel, mutableStateOf, type FormScope, type State } from
 import type { Credentials, Interest, Registration } from "rukun-contract";
 import { validateCredentials, validateRegistration } from "../../domain/session/registration.ts";
 import type { FieldErrors, SignInResult } from "../../domain/session/session.ts";
+import { pageLanguage } from "../../resources/locales.ts";
 import { getString } from "../../resources/auth/strings.ts";
-import { errorsFrom, pageLanguage, rulesFrom, type SayProblem } from "../shared/domain-rules.ts";
+import { errorsFrom, rulesFrom, type SayProblem } from "../shared/domain-rules.ts";
 
 /** The part of the session that these forms need. */
 export interface Authenticator {

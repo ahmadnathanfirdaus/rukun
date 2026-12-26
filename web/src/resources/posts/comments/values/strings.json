@@ -1,14 +1,14 @@
 {
-  "comment_label": "Komentar",
-  "comment_write": "Tulis komentar",
-  "comment_send": "Kirim komentar",
-  "comment_empty": "Jadilah yang pertama berkomentar.",
-  "comment_more": "Lihat komentar lain",
-  "comment_from": "Komentar dari %s",
-  "comment_delete_ask": "Hapus komentar ini?",
-  "reply_action": "Balas",
-  "reply_label": "Balasan",
-  "reply_write": "Balas %s",
-  "reply_hide": "Sembunyikan balasan",
-  "reply_more": "Lihat balasan lain"
+  "comment_label": "Comments",
+  "comment_write": "Write a comment",
+  "comment_send": "Send comment",
+  "comment_empty": "Be the first to comment.",
+  "comment_more": "View more comments",
+  "comment_from": "Comment by %s",
+  "comment_delete_ask": "Delete this comment?",
+  "reply_action": "Reply",
+  "reply_label": "Replies",
+  "reply_write": "Reply to %s",
+  "reply_hide": "Hide replies",
+  "reply_more": "View more replies"
 }

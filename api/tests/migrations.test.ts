@@ -13,7 +13,7 @@ test("an existing database keeps everything when media learns new kinds", () => 
     old.run(`
       INSERT INTO users (id, username, email, password_hash, name, avatar_url, cover_url, created_at) VALUES (1, 'a', 'a@b.c', '-', 'A', '/a', '/c', 1);
       INSERT INTO media (id, owner_id, kind, url, width, height, alt, created_at) VALUES
-        (5, 1, 'image', '/media/uploads/x.png', 4, 3, 'Foto', 9), (7, 1, 'image', '/media/generated/photo/1.svg', 1, 1, '', 9);
+        (5, 1, 'image', '/media/uploads/x.png', 4, 3, 'Photo', 9), (7, 1, 'image', '/media/generated/photo/1.svg', 1, 1, '', 9);
       INSERT INTO posts (id, author_id, audience, created_at) VALUES (1, 1, 'public', 1);
       INSERT INTO post_media VALUES (1, 0, 5), (1, 1, 7);
       INSERT INTO listings (id, seller_id, title, price, city, category, condition, created_at) VALUES (1, 1, 't', 1, 'c', 'home', 'good', 1);
@@ -27,7 +27,7 @@ test("an existing database keeps everything when media learns new kinds", () => 
     const db = openDatabase(path);
     const all = (sql: string) => db.query(sql).values();
     expect(all("SELECT id, url, alt, created_at, size_bytes FROM media ORDER BY id")).toEqual([
-      [5, "/media/uploads/x.png", "Foto", 9, null], [7, "/media/generated/photo/1.svg", "", 9, null],
+      [5, "/media/uploads/x.png", "Photo", 9, null], [7, "/media/generated/photo/1.svg", "", 9, null],
     ]);
     expect(all("SELECT media_id FROM post_media ORDER BY position")).toEqual([[5], [7]]);
     expect(all("SELECT media_id FROM listing_media")).toEqual([[7]]);
@@ -81,6 +81,25 @@ test("events from before they could be cancelled keep their end", () => {
     old.close();
     const db = openDatabase(path);
     expect(db.query("SELECT ends_at, is_open_ended, cancelled_at FROM events").values()).toEqual([[9, 0, null]]);
+    db.close();
+  } finally {
+    rmSync(folder, { recursive: true, force: true });
+  }
+});
+
+test("browsers that subscribed before there was a language hear from Rukun in English", () => {
+  const folder = mkdtempSync(join(tmpdir(), "rukun-migration-"));
+  const path = join(folder, "rukun.db");
+  try {
+    const old = openDatabase(path, "0007_offers_and_guests.sql");
+    old.run(`
+      INSERT INTO users (id, username, email, password_hash, name, avatar_url, cover_url, created_at) VALUES (1, 'a', 'a@b.c', '-', 'A', '/a', '/c', 1);
+      INSERT INTO sessions (token_hash, user_id, expires_at) VALUES ('t', 1, 9);
+      INSERT INTO push_subscriptions (user_id, session_hash, endpoint, p256dh, auth) VALUES (1, 't', 'https://push.test/1', 'p', 'a');
+    `);
+    old.close();
+    const db = openDatabase(path);
+    expect(db.query("SELECT endpoint, language FROM push_subscriptions").values()).toEqual([["https://push.test/1", "en"]]);
     db.close();
   } finally {
     rmSync(folder, { recursive: true, force: true });

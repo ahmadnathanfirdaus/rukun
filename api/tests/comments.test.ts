@@ -18,7 +18,7 @@ const textsOf = (response: { body: { items: Comment[] } }) => response.body.item
 describe("comment visibility", () => {
   const [author, friend, stranger, member] = [api.addUser(), api.addUser(), api.addUser(), api.addUser()];
   api.befriend(author, friend);
-  const group = api.insert("groups", { slug: "tertutup", name: "Tertutup", cover_url: "/g.svg", is_private: 1, category: "hobby", created_at: 1 });
+  const group = api.insert("groups", { slug: "private", name: "Private", cover_url: "/g.svg", is_private: 1, category: "hobby", created_at: 1 });
   api.db.query("INSERT INTO group_members VALUES (?, ?, 'member', 1), (?, ?, 'requested', 1)").run(group, member, group, stranger);
   const cases: [string, number, number[]][] = [
     ["public", api.addPost(author), [author, friend, stranger, member]],
@@ -72,13 +72,13 @@ describe("comments", () => {
   test("replies to a reply join the same thread", async () => {
     const author = api.addUser();
     const post = api.addPost(author);
-    const top = (await write(author, post, { text: "  Satu  " })).body;
-    expect(top).toMatchObject({ text: "Satu", parentId: null, replyCount: 0, reactions: { total: 0, top: [], mine: null } });
-    const reply = (await write(author, post, { text: "Dua", parentId: top.id })).body;
-    const nested = (await write(author, post, { text: "Tiga", parentId: reply.id })).body;
+    const top = (await write(author, post, { text: "  One  " })).body;
+    expect(top).toMatchObject({ text: "One", parentId: null, replyCount: 0, reactions: { total: 0, top: [], mine: null } });
+    const reply = (await write(author, post, { text: "Two", parentId: top.id })).body;
+    const nested = (await write(author, post, { text: "Three", parentId: reply.id })).body;
     expect([reply.parentId, nested.parentId]).toEqual([top.id, top.id]);
-    expect(textsOf(await commentsOf(author, post))).toEqual(["Satu"]);
-    expect(textsOf(await commentsOf(author, post, `?parentId=${top.id}`))).toEqual(["Dua", "Tiga"]);
+    expect(textsOf(await commentsOf(author, post))).toEqual(["One"]);
+    expect(textsOf(await commentsOf(author, post, `?parentId=${top.id}`))).toEqual(["Two", "Three"]);
   });
 
   test("rejects invalid input", async () => {
@@ -116,9 +116,9 @@ describe("comments", () => {
     const routes = createCommentsModule({ db: api.db, now: Date.now, events: { emit: (e) => events.push(e), on: () => {} } } as Partial<Dependencies> as Dependencies);
     const create = async (viewerId: number, body: Record<string, unknown>) =>
       ((await routes["POST /api/posts/:id/comments"]!({ viewerId, params: { id: String(postId) }, json: async () => body } as Partial<Call> as Call)) as { body: Comment }).body.id;
-    const top = await create(a, { text: "Satu" });
-    const reply = await create(b, { text: "Dua", parentId: top });
-    const nested = await create(a, { text: "Tiga", parentId: reply });
+    const top = await create(a, { text: "One" });
+    const reply = await create(b, { text: "Two", parentId: top });
+    const nested = await create(a, { text: "Three", parentId: reply });
     const base = { type: "comment.created", postId, postAuthorId: author } as const;
     expect(events).toEqual([
       { ...base, actorId: a, commentId: top, parentAuthorId: null },

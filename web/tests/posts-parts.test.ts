@@ -51,12 +51,12 @@ const hover = (el: Element) => el.dispatchEvent(new Event("pointerenter"));
 it("a click before the code is there opens the dialog as soon as it is", async () => {
   const container = await showFeed(fakeServices(), [post(1)], { composer: {} });
   expect(container.querySelector("dialog")).toBeNull();
-  click(container, "Apa yang Anda pikirkan, Person?");
+  click(container, "What are you thinking about, Person?");
   expect(openDialog()).toBeNull();
   await parts.Composer.preload();
   flushSync();
   expect(openDialog()!.querySelector("textarea")).not.toBeNull();
-  click(openDialog()!, "Tutup");
+  click(openDialog()!, "Close");
   expect(openDialog()).toBeNull();
 });
 
@@ -66,15 +66,15 @@ describe("photos", () => {
   it("leave their place in the post while the viewer shows them", async () => {
     const container = await showFeed(fakeServices(), [post(1, { media: [photo(4), photo(5)] }), post(2, { media: [photo(6)] })]);
     const before = pictures();
-    hover(byName(container, "Buka foto 1 dari 2"));
+    hover(byName(container, "Open photo 1 of 2"));
     await parts.MediaViewer.preload();
     await settle();
     expect([overlays.photoTransition.value !== null, openDialog()]).toEqual([true, null]);
-    click(container, "Buka foto 1 dari 2");
+    click(container, "Open photo 1 of 2");
     expect(openDialog()).not.toBeNull();
     expect(pictures().map((picture) => picture.style.visibility)).toEqual(["hidden", "hidden", ""]);
     press(openDialog()!.querySelector("[data-k-viewer-stage]")!, "ArrowRight");
-    click(openDialog()!, "Tutup");
+    click(openDialog()!, "Close");
     expect(pictures().map((picture) => picture.style.visibility)).toEqual(["", "", ""]);
     // The same elements all along, so no picture blinks.
     expect(pictures()).toEqual(before);
@@ -93,16 +93,16 @@ describe("photos", () => {
     };
     try {
       const container = await showFeed(fakeServices(), [post(1, { media: [photo(4), photo(5)] })]);
-      hover(byName(container, "Buka foto 1 dari 2"));
+      hover(byName(container, "Open photo 1 of 2"));
       await settle();
-      click(container, "Buka foto 1 dari 2");
+      click(container, "Open photo 1 of 2");
       await settle();
       expect(new Set(flights)).toEqual(new Set(["/m/4.svg"]));
       flights.length = 0;
       press(openDialog()!.querySelector("[data-k-viewer-stage]")!, "ArrowRight");
       await settle();
       expect(flights).toEqual([]);
-      click(openDialog()!, "Tutup");
+      click(openDialog()!, "Close");
       await settle();
       expect(new Set(flights)).toEqual(new Set(["/m/5.svg"]));
     } finally {
@@ -118,16 +118,16 @@ describe("comments", () => {
     await loadParts();
     const list = vi.fn(async (_post: number, parentId: number | null) => page([parentId ? comment(3, { parentId, text: "Answer" }) : comment(2, { replyCount: 1 })]));
     const container = await showFeed(fakeServices({ comments: { list } }), [post(1, { commentCount: 2 })]);
-    click(container, "2 komentar");
+    click(container, "2 comments");
     await settle();
-    click(container, "Lihat 1 balasan");
+    click(container, "View 1 reply");
     await settle();
-    type(byName(container, "Tulis komentar"), "Half a thought");
-    click(container, "2 komentar");
+    type(byName(container, "Write a comment"), "Half a thought");
+    click(container, "2 comments");
     expect(container.textContent).not.toContain("Answer");
-    click(container, "2 komentar");
+    click(container, "2 comments");
     expect(container.textContent).toContain("Answer");
-    expect([(byName(container, "Tulis komentar") as HTMLTextAreaElement).value, list.mock.calls.length]).toEqual(["Half a thought", 2]);
+    expect([(byName(container, "Write a comment") as HTMLTextAreaElement).value, list.mock.calls.length]).toEqual(["Half a thought", 2]);
   });
 });
 
@@ -144,18 +144,18 @@ describe("composer", () => {
     let id = 0;
     const create = vi.fn(async () => post(9, { isMine: true }));
     const container = await showFeed(fakeServices({ posts: { create }, upload: async () => photo(++id) }), [post(1)], { composer: {} });
-    click(container, "Apa yang Anda pikirkan, Person?");
+    click(container, "What are you thinking about, Person?");
     paste([file("a.png"), file("b.png"), file("c.png")]);
     await settle();
-    const handle = openDialog()!.querySelector<HTMLElement>("[aria-label='Pindahkan c.png']")!;
+    const handle = openDialog()!.querySelector<HTMLElement>("[aria-label='Move c.png']")!;
     handle.focus();
     press(handle, " ");
     press(handle, "ArrowUp");
     press(handle, "ArrowUp");
     press(handle, " ");
     await settle();
-    expect(document.activeElement!.getAttribute("aria-label")).toBe("Pindahkan c.png");
-    click(openDialog()!, "Kirim");
+    expect(document.activeElement!.getAttribute("aria-label")).toBe("Move c.png");
+    click(openDialog()!, "Post");
     await settle();
     expect(create).toHaveBeenCalledWith(expect.objectContaining({ mediaIds: [3, 1, 2] }));
   });
@@ -163,7 +163,7 @@ describe("composer", () => {
   it("holds the person on the page only when photos would be lost", async () => {
     await loadParts();
     const container = await showFeed(fakeServices({ upload: async () => photo(1) }), [post(1)], { composer: {} });
-    click(container, "Apa yang Anda pikirkan, Person?");
+    click(container, "What are you thinking about, Person?");
     type(openDialog()!.querySelector("textarea")!, "Hello");
     const closing = () => {
       const event = new Event("beforeunload", { cancelable: true });
@@ -177,11 +177,11 @@ describe("composer", () => {
     screen.router.navigate("/friends");
     flushSync();
     expect([openDialog()!.getAttribute("role"), location.pathname]).toEqual(["alertdialog", "/"]);
-    click(openDialog()!, "Lanjut menulis");
+    click(openDialog()!, "Keep writing");
     expect(openDialog()!.querySelector("textarea")!.value).toBe("Hello");
     screen.router.navigate("/friends");
     flushSync();
-    click(openDialog()!, "Buang");
+    click(openDialog()!, "Discard");
     await settle();
     expect([location.pathname, closing()]).toEqual(["/friends", false]);
   });
@@ -196,7 +196,7 @@ it("home loads the newest posts and stories again when asked, and leaves hidden 
   const stories = new StoriesViewModel({ trays, markSeen: vi.fn(), create: vi.fn(), remove: vi.fn() }, services.notify);
   screen = renderPosts(() => HomeScreen(feed, stories, services));
   await settle();
-  click(screen.container, "Muat kiriman terbaru");
+  click(screen.container, "Load the newest posts");
   expect([feed.isRefreshing, trays.mock.calls.length, screen.container.querySelectorAll("[role=article]").length]).toEqual([true, 2, 1]);
   answer.resolve(page([post(2), post(1)]));
   await settle();

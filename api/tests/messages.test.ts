@@ -102,9 +102,9 @@ describe("conversations", () => {
 
   test("group chats show their name and everyone else", async () => {
     const [ani, budi, citra] = [api.addUser(), api.addUser(), api.addUser()];
-    const chat = addGroupChat("Panitia", ani, budi, citra);
+    const chat = addGroupChat("Committee", ani, budi, citra);
     const { body } = await api.call(ani, "GET", `/api/conversations/${chat}`);
-    expect(body).toMatchObject({ isGroup: true, title: "Panitia" });
+    expect(body).toMatchObject({ isGroup: true, title: "Committee" });
     expect(body.others.map((p: any) => p.id).sort()).toEqual([budi, citra].sort());
   });
 });
@@ -113,17 +113,17 @@ describe("messages", () => {
   test("are stored trimmed and come back newest first with stable pages", async () => {
     const [ani, budi] = [api.addUser(), api.addUser()];
     const chat = await openChat(ani, budi);
-    const sent = await send(ani, chat, "  satu  ");
+    const sent = await send(ani, chat, "  one  ");
     expect(sent.status).toBe(201);
-    expect(sent.body).toMatchObject({ conversationId: chat, senderId: ani, text: "satu", mediaUrl: null, isRead: false });
-    await send(budi, chat, "dua");
-    await send(ani, chat, "tiga");
+    expect(sent.body).toMatchObject({ conversationId: chat, senderId: ani, text: "one", mediaUrl: null, isRead: false });
+    await send(budi, chat, "two");
+    await send(ani, chat, "three");
 
     const first = (await api.call(ani, "GET", `/api/conversations/${chat}/messages?limit=2`)).body;
-    expect(first.items.map((m: any) => m.text)).toEqual(["tiga", "dua"]);
-    await send(budi, chat, "empat");
+    expect(first.items.map((m: any) => m.text)).toEqual(["three", "two"]);
+    await send(budi, chat, "four");
     const second = (await api.call(ani, "GET", `/api/conversations/${chat}/messages?limit=2&cursor=${first.nextCursor}`)).body;
-    expect(second.items.map((m: any) => m.text)).toEqual(["satu"]);
+    expect(second.items.map((m: any) => m.text)).toEqual(["one"]);
     expect(second.nextCursor).toBeNull();
   });
 
@@ -296,11 +296,11 @@ describe("group chats", () => {
     api.befriend(me, ani);
     api.befriend(me, budi);
     const start = (body: unknown) => api.call(me, "POST", "/api/conversations", body);
-    const { status, body } = await start({ name: "Rencana piknik", userIds: [ani, budi, me] });
+    const { status, body } = await start({ name: "Picnic plans", userIds: [ani, budi, me] });
     expect(status).toBe(201);
-    expect(body).toMatchObject({ isGroup: true, title: "Rencana piknik", lastMessage: null });
+    expect(body).toMatchObject({ isGroup: true, title: "Picnic plans", lastMessage: null });
     expect(body.others.map((p: any) => p.id).sort()).toEqual([ani, budi].sort());
-    expect((await api.call(ani, "POST", `/api/conversations/${body.id}/messages`, { text: "Ikut!" })).status).toBe(201);
+    expect((await api.call(ani, "POST", `/api/conversations/${body.id}/messages`, { text: "I'm in!" })).status).toBe(201);
     expect((await api.call(stranger, "GET", `/api/conversations/${body.id}`)).status).toBe(404);
 
     expect((await start({ name: "x", userIds: [ani, stranger] })).body.fields).toEqual({ userIds: "invalid" });

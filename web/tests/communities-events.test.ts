@@ -31,7 +31,7 @@ beforeEach(() => messages.dismiss());
 describe("answering an event", () => {
   const open = async (found: EventDetail | null, respond: EventRepository["respond"]) => {
     use({ find: async () => found, respond });
-    const screen = renderSignedIn(() => EventPage({ params: { id: "4" }, locale: "id", data: undefined }), "/events/4");
+    const screen = renderSignedIn(() => EventPage({ params: { id: "4" }, locale: "en", data: undefined }), "/events/4");
     await settle();
     const click = (label: string) => { buttonIn(screen.container, label).click(); flushSync(); };
     const pressed = () => screen.container.querySelector("[aria-pressed=true]")?.textContent ?? null;
@@ -49,22 +49,22 @@ describe("answering an event", () => {
   it("shows the answer before the server does, then follows the server", async () => {
     let answer!: (e: EventSummary) => void;
     const screen = await open(event(4), () => new Promise((done) => { answer = done; }));
-    screen.click("Hadir");
-    expect(screen.text()).toContain("6 hadir, 8 tertarik");
-    expect(screen.pressed()).toBe("Hadir");
+    screen.click("Going");
+    expect(screen.text()).toContain("6 going, 8 interested");
+    expect(screen.pressed()).toBe("Going");
     answer(event(4, { goingCount: 20, myResponse: "going" }));
     await settle();
-    expect(screen.text()).toContain("20 hadir, 8 tertarik");
+    expect(screen.text()).toContain("20 going, 8 interested");
     screen.dispose();
   });
 
   it("goes back to the old counts on failure", async () => {
     const screen = await open(event(4, { myResponse: "interested" }), async () => { throw new Error("cut off"); });
-    screen.click("Hadir");
-    expect(screen.text()).toContain("6 hadir, 7 tertarik");
+    screen.click("Going");
+    expect(screen.text()).toContain("6 going, 7 interested");
     await settle();
-    expect(screen.text()).toContain("5 hadir, 8 tertarik");
-    expect(screen.pressed()).toBe("Tertarik");
+    expect(screen.text()).toContain("5 going, 8 interested");
+    expect(screen.pressed()).toBe("Interested");
     expect(messages.visible.value).toBe(true);
     screen.dispose();
   });
@@ -76,9 +76,9 @@ describe("answering an event", () => {
       await new Promise((done) => setTimeout(done, 5));
       return withResponse(event(4), response);
     });
-    screen.click("Hadir");
-    screen.click("Tertarik");
-    screen.click("Tertarik");
+    screen.click("Going");
+    screen.click("Interested");
+    screen.click("Interested");
     await settle(30);
     expect(sent).toEqual(["going", null]);
     expect(screen.pressed()).toBeNull();
@@ -87,47 +87,47 @@ describe("answering an event", () => {
 
   it("shows the time zone and offers to share", async () => {
     const screen = await open(event(4), async () => event(4));
-    expect(screen.text()).toContain(`Zona waktu Anda: ${viewerTimeZone(event(4).startsAt, "id")}`);
-    expect([buttonIn(screen.container, "Bagikan"), buttonIn(screen.container, "Salin alamat")]).not.toContain(undefined);
+    expect(screen.text()).toContain(`Your time zone: ${viewerTimeZone(event(4).startsAt, "en")}`);
+    expect([buttonIn(screen.container, "Share"), buttonIn(screen.container, "Copy address")]).not.toContain(undefined);
     screen.dispose();
   });
 
   it("lets only the host cancel, after a question", async () => {
     const guest = await open(event(4), async () => event(4));
-    expect(buttonIn(guest.container, "Batalkan acara")).toBeUndefined();
+    expect(buttonIn(guest.container, "Cancel event")).toBeUndefined();
     guest.dispose();
 
     const screen = await open(event(4, { host: me }), async () => event(4));
     const cancel = vi.fn<EventRepository["cancel"]>().mockRejectedValueOnce(new Error("cut off")).mockResolvedValueOnce(event(4, { host: me, isCancelled: true }));
     repository.cancel = cancel;
     const confirm = async () => {
-      screen.click("Batalkan acara");
+      screen.click("Cancel event");
       const question = screen.container.querySelector<HTMLElement>("dialog[role=alertdialog][open]")!;
-      expect(question.textContent).toContain("Batalkan Event 4?");
-      buttonIn(question, "Batalkan acara").click();
+      expect(question.textContent).toContain("Cancel Event 4?");
+      buttonIn(question, "Cancel event").click();
       await settle();
     };
-    screen.click("Batalkan acara");
+    screen.click("Cancel event");
     expect(cancel).not.toHaveBeenCalled();
-    screen.click("Tetap adakan");
+    screen.click("Keep event");
     await confirm();
     expect(screen.container.querySelector("[aria-pressed]")).not.toBeNull();
     await confirm();
-    expect(screen.text()).toContain("Acara ini dibatalkan oleh penyelenggaranya");
-    expect([screen.container.querySelector("[aria-pressed]"), buttonIn(screen.container, "Batalkan acara")]).toEqual([null, undefined]);
+    expect(screen.text()).toContain("The host cancelled this event");
+    expect([screen.container.querySelector("[aria-pressed]"), buttonIn(screen.container, "Cancel event")]).toEqual([null, undefined]);
     screen.dispose();
   });
 
   it("shows only the start of an event without an end", async () => {
     const startsAt = new Date("2026-03-12T07:00").toISOString();
     const screen = await open(event(4, { startsAt, endsAt: null, overAt: inDays(1) }), async () => event(4));
-    expect(screen.text()).toContain("Kamis, 12 Maret 2026 pukul 07.00Zona waktu");
+    expect(screen.text()).toContain("Thursday, March 12, 2026 at 7:00 AMYour time zone");
     screen.dispose();
   });
 
   it("offers no answer once the event is over", async () => {
     const screen = await open(event(4, { startsAt: inDays(-2), endsAt: inDays(-1) }), async () => event(4));
-    expect(screen.text()).toContain("Acara ini sudah selesai");
+    expect(screen.text()).toContain("This event is over");
     expect(screen.container.querySelector("[aria-pressed]")).toBeNull();
     screen.dispose();
   });
@@ -139,11 +139,11 @@ describe("events page", () => {
     use({ list: list as EventRepository["list"], respond: async () => { throw new Error("cut off"); } });
     const screen = renderSignedIn(() => EventsPage(), "/events");
     await settle();
-    buttonIn(screen.container, "Tertarik").click();
+    buttonIn(screen.container, "Interested").click();
     flushSync();
-    expect(screen.container.textContent).toContain("5 hadir, 9 tertarik");
+    expect(screen.container.textContent).toContain("5 going, 9 interested");
     await settle();
-    expect(screen.container.textContent).toContain("5 hadir, 8 tertarik");
+    expect(screen.container.textContent).toContain("5 going, 8 interested");
 
     screen.container.querySelector<HTMLAnchorElement>("a[href='/events?filter=past']")!.click();
     await settle();
@@ -176,9 +176,9 @@ describe("calendar of events", () => {
     expect(between.mock.calls[0].slice(0, 2)).toEqual([new Date(2026, 2, 1), new Date(2026, 3, 1)]);
     expect(list).not.toHaveBeenCalled();
     expect(titles()).toEqual(["Event 1", "Event 2", "Event 3"]);
-    expect(day("2026-03-05").getAttribute("aria-label")).toBe("Kamis, 5 Maret 2026, 2 acara");
+    expect(day("2026-03-05").getAttribute("aria-label")).toBe("Thursday, March 5, 2026, 2 events");
     expect([day("2026-03-05"), day("2026-03-06")].map((d) => d.querySelectorAll("[data-k-day-extra] > *").length)).toEqual([2, 0]);
-    expect(container.textContent).toContain("Dibatalkan");
+    expect(container.textContent).toContain("Cancelled");
     dispose();
   });
 
@@ -189,8 +189,8 @@ describe("calendar of events", () => {
     expect([location.search, titles()]).toEqual(["?view=calendar&month=2026-03&day=2026-03-05", ["Event 1", "Event 2"]]);
     day("2026-03-06").click();
     await wait();
-    expect(container.textContent).toContain("Tidak ada acara di hari ini");
-    buttonIn(container, "Tampilkan sebulan penuh").click();
+    expect(container.textContent).toContain("Nothing on this day");
+    buttonIn(container, "Show the whole month").click();
     await wait();
     expect([location.search, titles().length]).toEqual(["?view=calendar&month=2026-03", 3]);
     dispose();
@@ -198,13 +198,13 @@ describe("calendar of events", () => {
 
   it("follows the arrows and links from month to month, and loads each one once", async () => {
     const { container, router, between, wait, dispose } = await open("/events?view=calendar&month=2026-03&day=2026-03-05");
-    container.querySelector<HTMLElement>("button[aria-label='Bulan berikutnya']")!.click();
+    container.querySelector<HTMLElement>("button[aria-label='Next month']")!.click();
     await wait();
     expect(location.search).toBe("?view=calendar&month=2026-04");
-    expect(container.textContent).toContain("Tidak ada acara di bulan ini");
+    expect(container.textContent).toContain("Nothing this month");
     router.navigate("/events?view=calendar&month=2026-03");
     await wait();
-    expect(container.querySelector("table")!.getAttribute("aria-label")).toBe("Maret 2026");
+    expect(container.querySelector("table")!.getAttribute("aria-label")).toBe("March 2026");
     expect([location.search, between.mock.calls.length]).toEqual(["?view=calendar&month=2026-03", 2]);
     dispose();
   });
@@ -233,7 +233,7 @@ describe("new event", () => {
     use({ list: async () => page([]), create });
     const { container, dispose } = renderSignedIn(() => EventsPage(), "/events");
     await settle();
-    buttonIn(container, "Buat acara").click();
+    buttonIn(container, "Create event").click();
     await settle();
     await settle();
     const group = (label: string) => [...container.querySelectorAll("[role=group]")].find((g) => document.getElementById(g.getAttribute("aria-labelledby") ?? "")?.textContent === label);
@@ -246,16 +246,16 @@ describe("new event", () => {
     const submit = async () => { container.querySelector("form")!.dispatchEvent(new Event("submit", { cancelable: true })); await settle(); };
     type(container.querySelector("[name=title]")!, "Street cleaning");
     type(container.querySelector("[name=place]")!, "Park");
-    fill("Mulai", ["12/03/2099", "07.00"]);
-    expect([group("Mulai")!.textContent!.includes(viewerTimeZone("2099-03-12T00:00:00Z", "id")), group("Selesai")]).toEqual([true, undefined]);
+    fill("Starts", ["03/12/2099", "07:00"]);
+    expect([group("Starts")!.textContent!.includes(viewerTimeZone("2099-03-12T00:00:00Z", "en")), group("Ends")]).toEqual([true, undefined]);
 
     container.querySelector<HTMLInputElement>("form input[type=checkbox]")!.click();
     flushSync();
     // It starts out with a usual length, and a missing half is not taken for "no end".
-    expect([...group("Selesai")!.querySelectorAll<HTMLInputElement>("input:not([type=hidden])")].map((i) => i.value)).toEqual(["12/03/2099", "09.00"]);
-    fill("Selesai", ["12/03/2099", ""]);
+    expect([...group("Ends")!.querySelectorAll<HTMLInputElement>("input:not([type=hidden])")].map((i) => i.value)).toEqual(["03/12/2099", "9:00 AM"]);
+    fill("Ends", ["03/12/2099", ""]);
     await submit();
-    expect([create.mock.calls.length, group("Selesai")!.textContent!.includes("Isi tanggal dan jam selesai")]).toEqual([0, true]);
+    expect([create.mock.calls.length, group("Ends")!.textContent!.includes("Enter an end date and time")]).toEqual([0, true]);
 
     container.querySelector<HTMLInputElement>("form input[type=checkbox]")!.click();
     flushSync();

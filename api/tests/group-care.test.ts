@@ -52,7 +52,7 @@ describe("details", () => {
 describe("members", () => {
   test("are sorted, searched, and paged on the server", async () => {
     const [admin, ani, budi] = [api.addUser("Zul"), api.addUser("Ani"), api.addUser("Budi")];
-    const { id, slug } = addGroup({ [admin]: "admin", [ani]: "member", [budi]: "member", [api.addUser("Menunggu")]: "requested" });
+    const { id, slug } = addGroup({ [admin]: "admin", [ani]: "member", [budi]: "member", [api.addUser("Waiting")]: "requested" });
     api.addPost(budi, { group_id: id, created_at: 5000 });
     api.addPost(budi, { group_id: id, created_at: 9000 });
     api.addPost(ani);

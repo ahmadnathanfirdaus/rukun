@@ -1,0 +1,221 @@
+{
+  "topics": {
+    "cooking": {
+      "comments": ["Boleh minta resepnya? => Boleh, nanti aku tulis di kolom komentar ya", "Kelihatannya [gurih|sedap|mantap] banget", "Jadi lapar lihatnya", "Kirim satu porsi ke sini dong => Ongkirnya yang bikin mikir, haha", "Pakai cabai berapa itu? => Sepuluh, tapi keluarga di sini memang tahan pedas", "Besok aku coba masak ini juga ah", "Rajin banget, aku tadi cuma bikin telur ceplok"],
+      "stories": [
+        { "text": "Resep singkat {vegetable} ala rumah kami:\n\n1. Tumis bawang merah, bawang putih, cabai sampai harum\n2. Masukkan sayurnya, aduk sebentar saja\n3. Garam, sedikit gula, sudah\n\nJangan kelamaan di wajan, nanti warnanya kusam. Selamat mencoba.", "comments": ["Ringkas dan jelas, disimpan dulu", "Boleh ditambah ebi? => Boleh banget, malah lebih sedap", "Sudah coba barusan, habis dalam lima menit => Wah senangnya, makasih sudah kabari"] },
+        { "text": "Harga cabai di pasar [bikin menghela napas|naik lagi]. Akhirnya beli sedikit, sisanya diganti lada. Ada yang punya ide masakan enak tanpa cabai?", "comments": ["Sop bening, tinggal sayur sisa di kulkas", "Semur tahu telur, anak-anak juga doyan => Ide bagus, telurnya masih ada", "Tanam sendiri di pot, lumayan buat harian", "Di {city} juga naik, sama saja"], "tone": "plain", "photos": ["market"] }
+      ]
+    },
+    "streetFood": {
+      "comments": ["Lokasinya di mana? => Dekat pasar lama, buka mulai sore", "Wajib coba kalau ke {city}", "Porsinya banyak tidak? => Banyak, berdua juga cukup", "Harganya masih ramah? => Masih, bawa dua puluh ribu sudah kenyang", "Jangan disebar, nanti antreannya makin panjang", "Sudah langganan dari zaman sekolah"],
+      "stories": [
+        { "text": "Tim bubur ayam diaduk atau tidak diaduk? Di kantor sampai ada yang [pindah meja|bikin jajak pendapat].", "comments": ["Tidak diaduk, titik", "Diaduk dong, biar rasanya rata", "Tim yang penting ditraktir", "Aku tim kerupuknya dibanyakin => Nah ini jalan tengah"], "tone": "funny", "photos": ["meal"] }
+      ]
+    },
+    "coffee": {
+      "comments": ["Kopinya apa nih? => Kopi tubruk biasa, yang istimewa suasananya", "Tempatnya nyaman, bisa kerja di situ? => Bisa, colokannya banyak", "Seruput dulu biar tenang", "Kapan ngopi bareng lagi? => Minggu depan yuk, kabari saja", "Aku tim teh, tapi tetap mampir"],
+      "stories": [
+        { "text": "Meja pojok, hujan di luar, satu cangkir yang sudah dingin karena keasyikan [baca|melamun|menulis]. {Day} yang baik.", "comments": ["Melamun juga butuh waktu khusus", "Fotonya bikin pengin ke sana", "Kopi dingin karena lupa itu tanda bahagia"], "photos": ["rain", "coffee"], "tone": "beautiful" }
+      ]
+    },
+    "commuting": {
+      "comments": ["Semangat, sebentar lagi sampai", "Rutenya sama, mungkin kita pernah satu gerbong", "Berangkat jam berapa biasanya? => Jam lima lewat seperempat, kalau telat sepuluh menit saja sudah penuh", "Pulang pergi berapa jam? => Tiga jam kalau lancar", "Sabar, ini ujian harian kita semua", "Aku sudah pindah ke sepeda, lebih waras"],
+      "stories": [
+        { "text": "Helm [ketinggalan|tertukar] di parkiran, warna dan stikernya persis sama. Pemilik helm satunya, kalau baca ini, punyaku yang ada bau minyak anginnya.", "comments": ["Ciri khasnya kuat sekali", "Semoga tertukar kembali dengan selamat", "Aku ketawa di bagian minyak angin"], "tone": "funny", "photos": [] }
+      ]
+    },
+    "work": {
+      "comments": ["Semangat, istirahat juga jangan lupa", "Relate banget", "Yang penting gajian tepat waktu", "Sama, di sini juga begitu", "Pelan-pelan, satu-satu dulu"],
+      "stories": [
+        { "text": "Lowongan di tempat kami: bagian [gudang|administrasi|pelayanan pelanggan], penempatan {city}. Yang penting teliti dan mau belajar. Tanya-tanya boleh lewat pesan.", "comments": ["Bisa untuk lulusan baru? => Bisa, ada pelatihan dua minggu", "Aku teruskan ke adikku ya", "Sampai kapan bukanya? => Akhir bulan ini"], "tone": "plain", "photos": [] }
+      ]
+    },
+    "rain": {
+      "comments": ["Di sini juga hujan dari tadi", "Hati-hati di jalan ya", "Semoga cepat reda", "Jaga diri semuanya", "Daerah mana ini? => {City}, dekat sungai", "Kalau butuh bantuan kabari ya => Terima kasih banyak, sejauh ini aman"],
+      "stories": [
+        { "text": "Alhamdulillah sudah surut. Sekarang bagian [ngepel lumpur|jemur kasur]. Satu gang keluar semua bawa sekop dan sapu, ada yang bawa pisang goreng. Capek, tapi tidak sendirian.", "comments": ["Gotong royong begini yang bikin kuat", "Pisang gorengnya penyelamat", "Salut buat warga sana"], "tone": "warm", "photos": ["flood", "village"], "feelings": ["grateful", "tired"] },
+        { "text": "Info jalan: {place} tergenang, motor masih bisa lewat pelan-pelan, mobil kecil sebaiknya [putar balik|cari jalan lain]. Update sekitar sepuluh menit lalu.", "comments": ["Makasih infonya, hampir lewat sana", "Kalau lewat jalan atas aman? => Aman, cuma agak padat", "Bantu bagikan"], "tone": "plain", "photos": ["flood"] }
+      ]
+    },
+    "neighborhood": {
+      "comments": ["Kompak terus warganya", "Kapan ya di tempatku begini", "Ini di RT berapa? => RT lima, dekat musala", "Senang lihatnya", "Rindu suasana kampung", "Aku menyusul bawa minum ya => Siap, ditunggu"],
+      "stories": [
+        { "text": "Jadwal ronda malam ini: aku, {friend}, dan [termos kopi|kartu domino]. Yang mau menemani boleh, yang mau bawa [singkong rebus|gorengan] sangat boleh.", "comments": ["Singkong menyusul jam sepuluh", "Dominonya jangan sampai lupa ronda => Tiap satu jam keliling kok, tenang", "Semangat penjaga kampung"], "hours": [17,23], "tone": "funny" },
+        { "text": "Persiapan lomba tujuh belasan mulai ramai. Panitia butuh [karung goni|kerupuk ukuran besar] dan orang yang [rela jadi wasit|tidak gampang ngambek]. Daftar ke {friend} ya.", "comments": ["Aku daftar tarik tambang", "Wasit balap karung siap", "Hadiahnya apa tahun ini? => Masih rahasia, yang jelas ada ember"], "tone": "funny" }
+      ]
+    },
+    "homeProjects": {
+      "comments": ["Rapi banget hasilnya", "Habis berapa kira-kira? => Kurang dari dua ratus ribu, kayunya bekas", "Belajar dari mana? => Tanya tukang dekat rumah, sisanya nekat", "Boleh pesan satu? => Belum berani, ini saja miring sedikit", "Tutorialnya dong"],
+      "stories": [
+        { "text": "Keran bocor dari minggu lalu akhirnya beres. Masalahnya cuma karet [seharga dua ribu|sebesar kuku]. Aku hampir ganti satu rumah.", "comments": ["Karet kecil biang kerok", "Tukang andal baru nih", "Punyaku juga netes, besok kucoba => Matikan keran utama dulu, jangan sepertiku"], "tone": "funny", "photos": [] }
+      ]
+    },
+    "gadgets": {
+      "comments": ["Coba dimatikan lalu dinyalakan lagi", "Punyaku pernah begitu juga", "Bawa ke tempat servis yang dekat kampus, orangnya jujur", "Cadangkan data dulu sebelum diapa-apakan => Betul, sudah kucadangkan", "Kalau sudah ketemu solusinya kabari ya"],
+      "stories": [
+        { "text": "Buat yang sering kehabisan ruang simpan: hapus video grup keluarga yang [sama|dikirim lima kali]. Barusan dapat ruang kosong dua belas giga.", "comments": ["Langsung coba, dapat delapan giga", "Isinya ucapan selamat pagi semua", "Tips paling berguna bulan ini"], "tone": "funny", "photos": [] }
+      ]
+    },
+    "school": {
+      "comments": ["Semangat belajarnya", "Gurunya sabar sekali", "Jadi ingat zaman sekolah dulu", "Kelas berapa sekarang? => Kelas empat, cepat sekali rasanya", "Pintar, titip salam ya"],
+      "stories": [
+        { "text": "PR anak kelas [tiga|empat]: buat prakarya dari barang bekas, dikumpulkan besok, baru bilang {time}. Satu rumah sekarang jadi pabrik kardus.", "comments": ["Baru bilang malam-malam itu tradisi", "Lem dan guntingnya masih ada?", "Jadi apa akhirnya? => Robot, tapi mirip lemari"], "tone": "funny", "who": "parent", "hours": [18,22], "photos": ["desk"] }
+      ]
+    },
+    "campus": {
+      "comments": ["Semangat, wisuda menunggu", "Pelan-pelan yang penting maju", "Jurusan apa? => {Major}", "Dosenku dulu juga begitu", "Kamu pasti bisa", "Traktiran jangan lupa kalau sudah lulus => Mi instan ya"],
+      "stories": [
+        { "text": "Anak kos akhir bulan: [telur dibagi untuk dua hari|nasi, kecap, dan harapan]. Kreativitas lahir dari dompet yang tipis.", "comments": ["Kecap itu bumbu serbaguna", "Sini makan di rumahku => Serius? Aku berangkat sekarang", "Tinggal seminggu lagi, bertahanlah"], "tone": "funny", "who": "student", "photos": ["noodles", "meal"] }
+      ]
+    },
+    "reading": {
+      "comments": ["Masuk daftar baca", "Pinjam dong kalau sudah selesai => Boleh, tapi janji dikembalikan", "Tebal tidak? => Tiga ratusan halaman, tapi cepat habis", "Aku juga lagi baca {book}", "Tumpukan bukuku malah nambah terus"],
+      "stories": [
+        { "text": "Tukar buku yuk. Aku punya {book} dan [kumpulan cerita pendek|buku resep lama]. Cari cerita [detektif|anak-anak|sejarah kota]. COD {city} atau lewat pos.", "comments": ["Aku ada cerita detektif, masih mulus => Wah mau, aku kirim pesan ya", "Seru, tahun lalu dapat tiga dari sini", "Untuk luar pulau bisa? => Bisa, ongkir masing-masing"], "tone": "plain" }
+      ]
+    },
+    "football": {
+      "comments": ["Minggu depan main lagi? => Main, kurang satu kiper", "Lututnya aman?", "Aku nonton dari pinggir saja, sudah umur", "Skor akhirnya berapa? => Dihitung sampai lima, sisanya lupa", "Lapangan mana itu? => {Place}", "Mantap, jaga kekompakan"],
+      "stories": [
+        { "text": "Kalah [0-4|1-5]. Tidak ada yang perlu disalahkan, kecuali yang tadi bilang \"santai, mereka lemah\". Kita tahu siapa kamu, {friend}.", "comments": ["Namanya langsung disebut", "Bangkit lagi minggu depan", "Aku cuma memberi semangat => Semangatnya kebanyakan"], "hours": [16,23] }
+      ]
+    },
+    "sports": {
+      "comments": ["Konsisten terus", "Ikut dong lain kali => Ayo, kumpul jam setengah enam", "Pelan tapi jalan", "Jaraknya jauh juga ya", "Aku niat dari bulan lalu, belum berangkat juga", "Rutenya aman buat pemula? => Aman, datar semua"],
+      "stories": [
+        { "text": "Badminton {time}: raket pinjaman, net agak melorot, lawannya anak SMP. Kami [kalah telak|dibimbing]. Terima kasih, Adik-adik.", "comments": ["Anak SMP sekarang smesnya mengerikan", "Dibimbing, haha", "Raketku pecah minggu lalu, jadi ikut merasakan"], "tone": "funny", "photos": ["village"] }
+      ]
+    },
+    "hiking": {
+      "comments": ["Jalurnya bagaimana, licin? => Agak licin setelah pos dua, bawa tongkat", "Bawa turun sampahnya ya => Pasti, dua kantong penuh", "Dingin sekali kelihatannya", "Kapan aku diajak", "Pemandangannya sepadan sama capeknya", "Naik hari apa biar tidak ramai? => Selasa atau Rabu"],
+      "stories": [
+        { "text": "Daftar bawaan naik gunung versi orang yang pernah lupa: jas hujan, senter, baterai cadangan, kaus kaki kering dua pasang, dan [sendok|korek]. Yang terakhir itu pernah bikin kami makan pakai tutup botol.", "comments": ["Tutup botol, kreatif sekali", "Disimpan buat bulan depan", "Tambah kantong sampah => Betul, wajib"], "tone": "funny", "photos": ["mountain"] }
+      ]
+    },
+    "music": {
+      "comments": ["Rekam dong, mau dengar => Nanti kalau sudah tidak fals", "Kapan manggung lagi?", "Kunci gitarnya apa saja? => Cuma empat, G C D Em", "Suaranya enak didengar", "Latihan terus, sudah kedengaran bedanya"],
+      "stories": [
+        { "text": "Kelompok angklung RW latihan perdana. Yang pegang nada sol [ketinggalan|datang telat], jadi lagunya bolong di tengah. Entah kenapa jadi lucu dan kami ulang terus.", "comments": ["Nada sol, ditunggu warga", "Kapan tampil? => Akhir bulan, di balai warga", "Seru sekali kedengarannya"], "tone": "funny", "photos": ["village"] }
+      ]
+    },
+    "photography": {
+      "comments": ["Warnanya bagus sekali", "Pakai kamera apa? => Ponsel saja, sabar menunggu cahayanya", "Izin jadikan latar layar ya => Silakan, dengan senang hati", "Komposisinya enak dilihat", "Di mana ini? => {Place}", "Teduh sekali lihatnya"],
+      "stories": [
+        { "text": "Senja di {place}. Ada bapak penjual jagung yang bilang, \"Setiap hari beda, Mas, saya sudah lihat ribuan.\" Iri juga sama kantornya.", "comments": ["Kantor terbaik di dunia", "Jagungnya beli tidak? => Dua, yang pedas manis", "Ribuan senja, luar biasa"], "photos": ["beach", "lake"], "hours": [17,21] }
+      ]
+    },
+    "gardening": {
+      "comments": ["Subur sekali", "Pupuknya apa? => Kompos dapur saja, kulit bawang dan ampas kopi", "Minta anakannya dong => Ambil saja ke rumah, sudah berebut tempat", "Punyaku selalu mati, sedih", "Disiram berapa kali sehari? => Sekali pagi, kalau panas sekali tambah sore", "Tangan dingin memang beda"],
+      "stories": [
+        { "text": "Ternyata yang makan daun {plant} tiap malam adalah [ulat sebesar jari|siput sekeluarga]. Kami sudah bicara baik-baik. Mereka kupindahkan ke [kebun kosong|semak belakang].", "comments": ["Bicara baik-baik, haha", "Besok balik lagi bawa teman", "Penyelesaian paling damai"], "tone": "funny" }
+      ]
+    },
+    "farming": {
+      "comments": ["Semoga harganya bagus", "Sehat selalu para petani", "Panen berapa ton? => Belum ditimbang, tapi lebih baik dari musim lalu", "Rindu bau sawah", "Kalau panen kabari, mau beli langsung => Siap, langsung dari sawah lebih murah"],
+      "stories": [
+        { "text": "Musim tanam dimulai. Dari pagi sudah di sawah bareng [Bapak|Paman|warga]. Punggung pegal, kaki penuh lumpur, makan siang di saung rasanya [seperti pesta|tidak ada duanya].", "comments": ["Makan di saung itu mewah yang sebenarnya", "Lauknya apa? => {Dish} dan sambal", "Semangat, semoga hasilnya melimpah"], "hours": [11,20] }
+      ]
+    },
+    "sea": {
+      "comments": ["Lautnya tenang sekali", "Dapat ikan apa? => Kakap dua, sisanya cerita", "Kangen pantai", "Ke sana lewat mana? => Lewat jalur selatan, tiga jam dari {city}", "Hati-hati ombak ya", "Bawa oleh-oleh jangan lupa"],
+      "stories": [
+        { "text": "Bersih-bersih pantai {day} ini terkumpul [empat puluh|enam puluh dua] karung. Paling banyak bungkus plastik, paling aneh [papan skor|kursi plastik utuh]. Terima kasih semua yang datang dan bawa bekal sendiri.", "comments": ["Bulan depan ikut, janji", "Kursi plastiknya masih bisa dipakai tuh", "Hebat, terima kasih sudah merawat"], "tone": "proud", "photos": ["beach"] }
+      ]
+    },
+    "travel": {
+      "comments": ["Habis berapa total? => Di bawah sejuta, menginap di rumah teman", "Minta rute lengkapnya dong => Nanti kutulis ya, panjang ceritanya", "Selamat jalan-jalan, hati-hati", "Foto-fotonya ditunggu", "Makanan yang wajib dicoba apa? => {Snack}, dekat alun-alun", "Aku yang di rumah ikut senang"],
+      "stories": [
+        { "text": "Mudik naik motor [{hometown}|ke rumah nenek], [sembilan|sebelas] jam, tiga kali berhenti, sekali nyasar. Yang nyasar justru dapat pemandangan paling bagus.", "comments": ["Nyasar yang beruntung", "Pinggangnya apa kabar?", "Selamat sampai tujuan, istirahat dulu => Sudah dipijat, sudah makan, sudah tidur"], "photos": ["road", "riceTerraces"], "tone": "warm" }
+      ]
+    },
+    "family": {
+      "comments": ["Sehat selalu sekeluarga", "Salam buat Ibu ya => Nanti kusampaikan, beliau pasti senang", "Hangat sekali bacanya", "Sudah besar ya, cepat sekali", "Peluk dari jauh", "Jadi kangen rumah"],
+      "stories": [
+        { "text": "Bapak hari ini berumur [enam puluh lima|tujuh puluh]. Katanya tidak mau dirayakan, tapi dari pagi sudah pakai [baju batik terbaik|minyak rambut]. Selamat ulang tahun, Pak.", "comments": ["Sehat selalu, Bapak", "Tidak mau dirayakan tapi siap, khas sekali", "Selamat ulang tahun buat Bapak => Terima kasih, beliau titip salam"], "photos": ["cake", "meal"], "feelings": ["loved", "grateful"] },
+        { "text": "Kangen Nenek hari ini. Entah kenapa, mungkin karena [ada yang menjemur kerupuk|bau bedak di angkot]. Resep {dish} beliau masih kusimpan, tulisannya miring-miring, takarannya \"secukupnya\".", "comments": ["Peluk jauh", "\"Secukupnya\" itu ilmu yang hilang bersama mereka", "Masak dan bagikan, beliau pasti senang"], "tone": "sad", "feelings": ["sad", "loved"], "photos": [] }
+      ]
+    },
+    "cats": {
+      "comments": ["Mukanya minta dicubit", "Namanya siapa? => {Cat}, dipanggil tidak pernah menoleh", "Gendut sekali, sehat ya", "Dia pemilik rumahnya, kamu cuma menumpang", "Boleh kuadopsi? => Tidak boleh, dia sudah jadi kepala keluarga", "Titip elus di kepalanya", "Kucingku persis begini kelakuannya"],
+      "stories": [
+        { "text": "Jam tiga pagi. {Cat} berlari dari ujung ke ujung rumah tanpa alasan. Jam tujuh dia tidur nyenyak. Aku yang [ke kantor|kuliah] dengan mata panda.", "comments": ["Jadwal lari malam", "Dia mengejar hantu, percayalah", "Coba ajak main dulu sebelum tidur => Aku yang kelelahan duluan"], "hours": [7,14] }
+      ]
+    },
+    "celebration": {
+      "comments": ["Selamat ya!", "Ikut bahagia", "Semoga makin berkah", "Kuenya beli di mana? => Buatan tetangga, nanti kukirim kontaknya", "Maaf tidak bisa datang, doa dari jauh => Terima kasih, doanya sudah sampai", "Panjang umur, sehat selalu"],
+      "stories": [
+        { "text": "Syukuran rumah baru. Kecil, catnya belum rata, cicilannya masih panjang, tapi pintunya selalu terbuka. Mampir ya.", "comments": ["Selamat rumah barunya!", "Aku bawa sapu sama lampu, tradisi", "Cat bisa menyusul, yang penting hangat => Betul, terima kasih"], "tone": "proud", "photos": ["village", "meal"] }
+      ]
+    },
+    "smallBusiness": {
+      "comments": ["Laris manis ya", "Bisa kirim ke luar kota? => Bisa, kemasannya sudah aman", "Aku pesan dua, kirim ke alamat biasa => Siap, dikirim besok pagi", "Bantu bagikan ke grup kantor", "Kemasannya makin bagus", "Harga grosir ada? => Ada, mulai dua belas pcs"],
+      "stories": [
+        { "text": "Butuh saran nama untuk usaha [keripik singkong|sambal rumahan|jahit]. Kandidat sejauh ini: \"Kriuk Kampung\", \"Dapur Belakang\", dan usul Bapak, \"Usaha\". Pilih yang mana?", "comments": ["Usul Bapak paling jujur", "Dapur Belakang, enak diucapkan => Banyak yang pilih ini", "Kriuk Kampung dong"], "tone": "funny", "photos": [] }
+      ]
+    },
+    "thoughts": {
+      "comments": ["Setuju", "Ini aku banget", "Dalam sekali", "Terima kasih, butuh baca ini hari ini", "Kutipan buat dipajang", "Haha, betul juga", "Wah, kena"],
+      "stories": [
+        { "text": "Rumah itu tempat sandal jepitmu tidak pernah hilang.", "comments": [] },
+        { "text": "Sudah makan? Kalau belum, makan dulu. Masalahnya nanti saja.", "comments": [] },
+        { "text": "Dompet tipis, kawan tebal. Alhamdulillah.", "comments": [] },
+        { "text": "Jangan lupa jemuran.", "comments": [] },
+        { "text": "Tanggal tua mengajarkan banyak hal, terutama matematika.", "comments": [] },
+        { "text": "Kangen, tapi gengsi. Akhirnya kirim gambar kucing.", "comments": [] },
+        { "text": "Musim hujan, musim mi rebus.", "comments": [] },
+        { "text": "Kata Ibu: kalau ragu, tanya. Kalau malu, tanya pelan-pelan.", "comments": [] }
+      ]
+    },
+    "groupTalk": {
+      "comments": ["Selamat bergabung", "Hadir", "Siap, terima kasih infonya", "Menyimak dulu", "Setuju dengan aturannya", "Halo, salam kenal dari {city} => Salam kenal juga"],
+      "stories": [
+        { "text": "Pengingat untuk anggota baru: gunakan kolom pencarian sebelum bertanya, sopan saat berbeda pendapat, dan jangan jualan di luar hari {day}. Terima kasih sudah menjaga grup ini tetap nyaman.", "comments": ["Terima kasih admin", "Hari jualan jadi berapa hari? => Satu hari saja, seharian penuh", "Semoga makin tertib"] },
+        { "text": "Terima kasih untuk semua yang datang kemarin. Dari yang awalnya cuma [enam|delapan] orang, sekarang kursinya kurang. Fotonya menyusul ya.", "comments": ["Seru sekali kemarin", "Ditunggu fotonya => Malam ini diunggah", "Bulan depan bawa kursi sendiri"], "tone": "warm" },
+        { "text": "Tolong bantu admin: dua akun mencurigakan masuk tadi malam dan mengirim tautan aneh. Jangan dibuka, laporkan saja. Sudah kami keluarkan.", "comments": ["Terima kasih gerak cepatnya", "Pantas ada pesan masuk aneh => Abaikan saja, jangan dibalas", "Semoga tidak kejadian lagi"] }
+      ]
+    }
+  },
+  "toneComments": {
+    "warm": ["Hangat bacanya", "Senyum sendiri aku", "Terima kasih sudah berbagi cerita", "Semoga hari-harimu selalu begini", "Ikut senang", "❤️", "Manis sekali", "Bikin adem", "Cerita begini perlu lebih banyak", "🥰🥰", "Jadi ingat rumah", "Semoga berkah selalu", "Hati jadi penuh", "Suka sekali ceritanya", "🤗"],
+    "funny": ["Hahaha", "Ngakak sampai diliatin orang", "😂😂😂", "Ampun, sakit perut", "Ada-ada saja", "Aku ketawa di tempat umum gara-gara ini", "Wkwkwk", "Tolong, ini terlalu nyata", "Hiburan pagi yang kubutuhkan", "🤣", "Bisa-bisanya", "Kirim ke grup keluarga ah", "Kok bisa sih", "Lucu tapi kasihan", "Simpan ceritanya untuk acara tujuh belasan"],
+    "sad": ["Semoga dikuatkan", "Peluk dari jauh", "Ikut prihatin", "Sabar ya", "Semoga segera membaik", "🙏", "Kabari kalau butuh apa-apa", "Turut mendoakan", "Tetap semangat ya", "Jangan sungkan minta tolong", "🤲", "Kami di sini kalau perlu teman ngobrol", "Semoga ada kabar baik secepatnya"],
+    "proud": ["Selamat!", "Keren sekali", "Bangga lihatnya", "👏👏👏", "Kerja kerasnya terbayar", "Mantap, lanjutkan", "Hebat", "Panutan", "Luar biasa", "Inspiratif", "Aku saksinya, dia memang tekun", "Naik terus ya", "🔥", "Tidak mudah itu, salut", "Wah, selamat ya, ikut bangga"],
+    "tasty": ["Lapar", "Jam segini lihat begini, cobaan", "🤤", "Langsung cek isi dapur", "Mantap", "Sikat habis", "Mau dong", "Cocok sama kerupuk", "Tambah nasi satu", "Air liur tidak bisa bohong", "Diet mulai besok saja", "Aromanya sampai sini", "Undang-undang kalau masak"],
+    "beautiful": ["Cantik sekali", "Masyaallah, indahnya", "😍", "Seperti lukisan", "Mau ke sana", "Tenang lihatnya", "Bagus banget", "Indonesia memang tidak ada habisnya", "Simpan dulu, buat rencana liburan", "Wah", "Damai", "Cahayanya pas", "Betah aku kalau di situ"],
+    "plain": ["Menyimak", "Ikut baca komentar", "Semoga cepat ada jawabannya", "Bantu naikkan", "👍", "Infonya berguna", "Aku juga penasaran", "Terima kasih infonya", "Izin bagikan ya", "Nanti kukabari kalau dengar sesuatu", "Coba tanya {friend}, biasanya tahu", "Oke, dicatat"]
+  },
+  "toneClosings": {
+    "warm": ["Semoga harimu baik juga.", "Sudah, itu saja. Cuma ingin cerita.", "Salam hangat dari {city}.", "Kalian punya cerita serupa?", "Semoga kita semua sehat.", "Dicatat di sini biar tidak lupa."],
+    "funny": ["Sekian laporan {time}.", "Mohon tidak ditiru.", "Demikian, terima kasih.", "Ada yang senasib?", "{Friend}, jangan ketawa."],
+    "sad": ["Doanya ya, Teman-teman.", "Jaga diri kalian.", "Kabari yang jauh, siapa tahu mereka juga khawatir.", "Terima kasih sudah membaca."],
+    "proud": ["Pelan-pelan, yang penting jalan.", "Terima kasih buat yang ikut mendukung.", "Lanjut lagi besok.", "Boleh ya bangga sedikit.", "{Friend}, ini berkat kamu juga.", "Semoga bisa jadi penyemangat."],
+    "tasty": ["Kalian {day} ini makan apa?", "Ada yang mau ikut makan?", "Lain kali porsinya ditambah.", "Diet mulai Senin.", "Nasi hangat wajib hukumnya.", "Yang lagi lapar, maaf ya."],
+    "beautiful": ["Sampai ketemu lagi, {hometown}.", "Rasanya ingin berhenti lebih lama.", "Semoga kalian sempat ke sini.", "Tidak ada saringan warna, memang begini.", "Pulang dengan kepala lebih ringan."],
+    "plain": ["Terima kasih sebelumnya.", "Ditunggu masukannya ya.", "Kalau ada yang tahu, tulis di komentar.", "Bantu jawab ya.", "Pesan pribadi juga boleh."]
+  },
+  "anyComments": ["Sehat selalu ya", "Lama tidak kelihatan, apa kabar? => Baik, ayo ketemu kapan-kapan", "Mampir ke {city} dong", "Hadir", "Setuju", "Nah", "Suka", "Aku tag {friend} ya", "Kapan-kapan cerita lagi", "{Friend} harus lihat ini", "Salam dari {city}", "Baru buka, langsung lihat ini", "Betul", "Asyik", "Hehe", "😊", "🙌", "Semangat ya", "Ditunggu kelanjutannya", "Kok aku baru lihat ya", "Wah wah", "Ikut nimbrung", "Akhirnya muncul juga di beranda", "Salam buat keluarga", "Boleh juga nih", "Oalah", "Mantul", "Jos", "Sip lah", "Siap", "Tetap rendah hati", "Kapan ke sini lagi? => Bulan depan, insyaallah", "Jempol buat kamu", "Nice", "Lanjutkan", "Aku dukung", "Kabar baik ya semoga", "Wah, senangnya", "Tak kusangka", "Bisa begitu ya"],
+  "shareTexts": ["Bagus ini, sayang kalau tidak dibagikan.", "Buat yang butuh.", "Baca sampai habis ya.", "Ini persis yang kita bicarakan kemarin, {friend}.", "Bantu sebarkan, siapa tahu ada yang di {city}.", "Setuju dengan semuanya.", "Disimpan di sini biar tidak lupa.", "Ikut senang bacanya.", "Haha, ini kita banget.", "", "", "Cerita kecil yang menghangatkan hari.", "Untuk grup keluarga yang selalu ribut soal ini.", "Akhirnya ada yang menuliskannya.", "Yang di rumah wajib baca."],
+  "replies": ["Betul juga", "Haha iya", "Nah, sepakat", "Terima kasih ya", "Siap", "Wah, baru tahu", "Aku juga begitu", "Amin", "Boleh banget", "Noted, makasih", "Ayo kapan-kapan", "Bisa saja kamu", "Hahaha", "Sama-sama", "Kangen, ayo ketemu", "Nanti aku kabari ya", "Persis", "Tos dulu", "Ditunggu kabarnya", "Kamu juga ya, semangat"],
+  "thanks": ["Terima kasih banyak", "Siap, makasih infonya", "Oke, dicatat", "Wah, makasih ya", "Sip", "Mantap, terima kasih", "Baik, nanti kucoba", "Asyik, makasih"],
+  "words": {
+    "dish": ["rendang", "opor ayam", "soto ayam", "gulai nangka", "rawon", "pepes ikan", "semur daging", "ayam betutu", "coto daging", "ikan kuah kuning", "gudeg", "sate lilit", "asam padeh", "ayam woku", "nasi liwet", "pempek", "gulai pakis", "sup iga"],
+    "vegetable": ["tumis kangkung", "sayur asem", "lodeh", "oseng tempe", "tumis buncis", "plecing kangkung", "urap", "capcai rumahan", "sayur bening bayam", "tumis daun pepaya", "terung balado"],
+    "cake": ["klepon", "bika ambon", "kue lumpur", "lapis legit", "onde-onde", "putu ayu", "nastar", "kue lapis", "serabi", "bolu pandan", "dadar gulung", "pastel", "risol", "donat kentang"],
+    "snack": ["bakso", "mi ayam", "sate", "martabak", "batagor", "ketoprak", "nasi goreng", "soto", "pecel", "bubur ayam", "siomai", "lumpia", "gorengan", "tahu gejrot", "nasi kuning", "es campur"],
+    "plant": ["cabai", "tomat", "sirih gading", "monstera", "lidah mertua", "kemangi", "terung", "daun bawang", "jeruk limau", "bayam", "stroberi", "selada"],
+    "cat": ["Oyen", "Mochi", "Kecap", "Bulan", "Gembul", "Si Belang", "Cimol", "Pak RT", "Mimi", "Bakpao", "Cemong", "Manis", "Ciko"],
+    "child": ["Kirana", "Bimo", "Naya", "Arka", "Sekar", "Dito", "Alya", "Gilang", "Lintang", "Rafi"],
+    "team": ["Garuda Gang Mawar", "Persatuan RW 07", "Bintang Sore FC", "Elang Kampung", "Laskar Becek", "Tunas Muda", "Putra Pesisir"],
+    "book": ["kumpulan cerpen tentang pelabuhan", "novel detektif di kota kecil", "kisah keluarga penjual jamu", "cerita perjalanan naik sepeda", "novel tebal tentang mercusuar", "kumpulan puisi tentang dapur", "buku sejarah jalan-jalan kota"],
+    "major": ["Teknik sipil", "Pendidikan bahasa", "Akuntansi", "Kehutanan", "Ilmu komputer", "Peternakan", "Sastra Indonesia", "Keperawatan", "Arsitektur"],
+    "day": ["Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu"]
+  },
+  "dayNames": ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"],
+  "partsOfDay": {
+    "morning": "pagi ini",
+    "noon": "siang ini",
+    "afternoon": "sore ini",
+    "night": "malam ini"
+  }
+}

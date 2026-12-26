@@ -27,7 +27,7 @@ const use = (fake: Partial<GroupRepository>) => {
 };
 const openGroup = async (found: Group | null, tab = "discussion", fake: Partial<GroupRepository> = {}) => {
   use({ find: async () => found, ...fake });
-  const screen = renderSignedIn(() => GroupPage({ params: { slug: "bikes" }, locale: "id", data: undefined }), `/groups/bikes?tab=${tab}`);
+  const screen = renderSignedIn(() => GroupPage({ params: { slug: "bikes" }, locale: "en", data: undefined }), `/groups/bikes?tab=${tab}`);
   await settle();
   const button = (label: string) => [...screen.container.querySelectorAll<HTMLButtonElement>("button")]
     .find((b) => (b.getAttribute("aria-label") ?? b.textContent) === label);
@@ -57,23 +57,23 @@ describe("membership", () => {
     const reply = pending<GroupMembership>();
     const screen = await openGroup(group(), "discussion", { join: () => reply.promise });
     expect(feed.mock.lastCall![0].composer).toBeUndefined();
-    screen.click("Gabung");
-    expect(screen.text()).toContain("11 anggota");
-    expect(screen.button("Sudah bergabung")).toBeDefined();
+    screen.click("Join");
+    expect(screen.text()).toContain("11 members");
+    expect(screen.button("Joined")).toBeDefined();
     expect(feed.mock.lastCall![0].composer).toEqual({ groupSlug: "bikes" });
     reply.answer("member");
     await settle();
-    expect(screen.text()).toContain("11 anggota");
+    expect(screen.text()).toContain("11 members");
     screen.dispose();
   });
 
   it("takes joining back when the server fails", async () => {
     const screen = await openGroup(group(), "discussion", { join: async () => { throw new Error("cut off"); } });
-    screen.click("Gabung");
+    screen.click("Join");
     await settle();
-    expect(screen.button("Gabung")).toBeDefined();
-    expect(screen.text()).toContain("10 anggota");
-    expect(messages.current.value!.text).toContain("Belum berhasil");
+    expect(screen.button("Join")).toBeDefined();
+    expect(screen.text()).toContain("10 members");
+    expect(messages.current.value!.text).toContain("That did not work");
     screen.dispose();
   });
 
@@ -81,15 +81,15 @@ describe("membership", () => {
     const leave = vi.fn(async () => { throw new OnlyAdminError(); });
     const screen = await openGroup(group({ membership: "admin" }), "discussion", { leave });
     screen.click("Admin");
-    screen.click("Keluar dari grup");
+    screen.click("Leave group");
     expect(leave).not.toHaveBeenCalled();
-    expect(screen.text()).toContain("Keluar dari Evening Rides?");
-    screen.click("Keluar dari grup");
+    expect(screen.text()).toContain("Leave Evening Rides?");
+    screen.click("Leave group");
     await settle();
     await settle();
     expect(leave).toHaveBeenCalledWith("bikes");
     expect(screen.button("Admin")).toBeDefined();
-    expect(messages.current.value!.text).toContain("satu-satunya admin");
+    expect(messages.current.value!.text).toContain("only admin of this group");
     screen.dispose();
   });
 });
@@ -98,18 +98,18 @@ describe("group page", () => {
   it("explains a private group instead of showing its posts and members", async () => {
     const members = vi.fn(async () => page<GroupMember>([]));
     const screen = await openGroup(group({ isPrivate: true, canRead: false }), "discussion", { members, join: async () => "requested" });
-    expect(screen.text()).toContain("Isi grup ini hanya untuk anggota");
+    expect(screen.text()).toContain("This group is for members only");
     expect(feed).not.toHaveBeenCalled();
-    screen.click("Minta bergabung");
+    screen.click("Ask to join");
     await settle();
-    expect(screen.text()).toContain("Permintaan Anda sudah dikirim");
-    expect(screen.text()).toContain("10 anggota");
-    screen.open("Anggota");
+    expect(screen.text()).toContain("Your request has been sent");
+    expect(screen.text()).toContain("10 members");
+    screen.open("Members");
     await settle();
     expect(location.search).toBe("?tab=members");
-    expect(screen.text()).toContain("Isi grup ini hanya untuk anggota");
+    expect(screen.text()).toContain("This group is for members only");
     expect(members).not.toHaveBeenCalled();
-    screen.open("Tentang");
+    screen.open("About");
     await settle();
     expect(screen.text()).toContain("Riding together");
     screen.dispose();
@@ -118,8 +118,8 @@ describe("group page", () => {
   it("lists admins before members", async () => {
     const screen = await openGroup(group(), "members", { members: async () => page([member(3, { isAdmin: true }), member(2)]) });
     await settle();
-    const rows = [...screen.container.querySelectorAll("ul[aria-label=Anggota] > li")].map((li) => li.textContent!.slice(0, 8));
-    expect(rows).toEqual(["Admin", "Person 3", "Anggota", "Person 2"]);
+    const rows = [...screen.container.querySelectorAll("ul[aria-label=Members] > li")].map((li) => li.textContent!.slice(0, 8));
+    expect(rows).toEqual(["Admins", "Person 3", "Members", "Person 2"]);
     screen.dispose();
   });
 
@@ -132,20 +132,20 @@ describe("group page", () => {
     });
     const screen = await openGroup(group(), "members", { members });
     await settle();
-    screen.click("Muat lagi");
+    screen.click("Load more");
     await settle();
-    expect(screen.text()).toContain("Gagal memuat");
-    screen.click("Coba lagi");
+    expect(screen.text()).toContain("This did not load");
+    screen.click("Try again");
     await settle();
     expect(cursors).toEqual([null, "3_3", "3_3"]);
     expect(screen.text()).toContain("Person 4");
-    expect([screen.text().includes("Person 2"), screen.button("Muat lagi")]).toEqual([true, undefined]);
+    expect([screen.text().includes("Person 2"), screen.button("Load more")]).toEqual([true, undefined]);
     screen.dispose();
   });
 
   it("says so when the group does not exist", async () => {
     const screen = await openGroup(null);
-    expect(screen.text()).toContain("Grup tidak ditemukan");
+    expect(screen.text()).toContain("Group not found");
     screen.dispose();
   });
 });
@@ -157,7 +157,7 @@ describe("requests to join", () => {
     const requests = vi.fn(async () => [member(5)]);
     for (const other of [group({ membership: "admin" }), group({ isPrivate: true, membership: "member" })]) {
       const screen = await openGroup(other, "members", { requests });
-      expect(screen.text()).not.toContain("Permintaan bergabung");
+      expect(screen.text()).not.toContain("Requests to join");
       screen.dispose();
     }
     expect(requests).not.toHaveBeenCalled();
@@ -167,17 +167,17 @@ describe("requests to join", () => {
     const approve = vi.fn(async () => {}), decline = vi.fn(async () => {});
     const screen = await openGroup(closed, "members", { requests: async () => [member(5), member(6)], members: async () => page([member(2)]), approve, decline });
     await settle();
-    screen.click("Setujui Person 5");
-    expect(screen.button("Setujui Person 5")).toBeUndefined();
-    expect(screen.text()).toContain("11 anggota");
+    screen.click("Approve Person 5");
+    expect(screen.button("Approve Person 5")).toBeUndefined();
+    expect(screen.text()).toContain("11 members");
     expect([...screen.container.querySelectorAll("ul")].at(-1)!.textContent).toContain("Person 5");
-    screen.click("Tolak Person 6");
+    screen.click("Decline Person 6");
     expect(decline).not.toHaveBeenCalled();
-    expect(screen.text()).toContain("Tolak permintaan Person 6?");
-    screen.click("Tolak");
-    expect(screen.text()).toContain("Tidak ada permintaan yang menunggu");
+    expect(screen.text()).toContain("Decline the request from Person 6?");
+    screen.click("Decline");
+    expect(screen.text()).toContain("No requests are waiting");
     await settle();
-    expect(screen.text()).toContain("11 anggota");
+    expect(screen.text()).toContain("11 members");
     expect([approve.mock.calls, decline.mock.calls]).toEqual([[["bikes", 5]], [["bikes", 6]]]);
     screen.dispose();
   });
@@ -186,7 +186,7 @@ describe("requests to join", () => {
     const screen = await openGroup(closed, "about", { requests: async () => [member(5), member(6)] });
     await settle();
     const tab = () => screen.container.querySelector("nav a[href$='tab=members']")!;
-    expect([tab().getAttribute("aria-label"), tab().textContent]).toEqual(["Anggota, 2 permintaan menunggu", "Anggota2"]);
+    expect([tab().getAttribute("aria-label"), tab().textContent]).toEqual(["Members, 2 requests waiting", "Members2"]);
     screen.dispose();
   });
 
@@ -194,14 +194,14 @@ describe("requests to join", () => {
     const fail = async () => { throw new Error("cut off"); };
     const screen = await openGroup(closed, "members", { requests: async () => [member(5), member(6)], approve: fail, decline: fail });
     await settle();
-    screen.click("Setujui Person 5");
-    screen.click("Tolak Person 6");
-    screen.click("Tolak");
-    expect(screen.text()).toContain("Tidak ada permintaan yang menunggu");
+    screen.click("Approve Person 5");
+    screen.click("Decline Person 6");
+    screen.click("Decline");
+    expect(screen.text()).toContain("No requests are waiting");
     await settle();
-    const names = [...screen.container.querySelectorAll("button")].map((b) => b.getAttribute("aria-label")).filter((l) => l?.startsWith("Setujui"));
-    expect(names).toEqual(["Setujui Person 5", "Setujui Person 6"]);
-    expect(screen.text()).toContain("10 anggota");
+    const names = [...screen.container.querySelectorAll("button")].map((b) => b.getAttribute("aria-label")).filter((l) => l?.startsWith("Approve"));
+    expect(names).toEqual(["Approve Person 5", "Approve Person 6"]);
+    expect(screen.text()).toContain("10 members");
     expect(messages.visible.value).toBe(true);
     screen.dispose();
   });
@@ -219,12 +219,12 @@ describe("groups page", () => {
     const discover = vi.fn(async (category: string | null) => page([group({ id: category ? 2 : 1, name: category ?? "all" })]));
     const screen = await open("/groups?category=food", { discover });
     expect(discover.mock.calls.map(([c]) => c)).toEqual(["food"]);
-    [...screen.container.querySelectorAll<HTMLAnchorElement>("nav a")].find((a) => a.textContent === "Olahraga")!.click();
+    [...screen.container.querySelectorAll<HTMLAnchorElement>("nav a")].find((a) => a.textContent === "Sports")!.click();
     await settle();
     await settle();
     expect(location.search).toBe("?category=sports");
     expect(discover.mock.lastCall![0]).toBe("sports");
-    expect(screen.container.querySelector("li[aria-current]")!.textContent).toBe("Olahraga");
+    expect(screen.container.querySelector("li[aria-current]")!.textContent).toBe("Sports");
     screen.dispose();
   });
 
@@ -240,7 +240,7 @@ describe("groups page", () => {
       field.dispatchEvent(new Event(field.localName === "select" ? "change" : "input", { bubbles: true }));
     };
     const submit = async () => { screen.container.querySelector("form")!.dispatchEvent(new Event("submit", { cancelable: true })); await settle(); };
-    click("Buat grup");
+    click("Create group");
     await settle();
     await submit();
     expect(create).not.toHaveBeenCalled();
@@ -249,7 +249,7 @@ describe("groups page", () => {
     type("select", "food");
     await submit();
     expect(create.mock.lastCall![0]).toEqual({ name: "Morning Coffee", description: "", isPrivate: false, category: "food" });
-    expect(screen.container.textContent).toContain("Sudah dipakai");
+    expect(screen.container.textContent).toContain("Already taken");
     type("[name=name]", "Evening Coffee");
     await submit();
     expect(location.pathname).toBe("/groups/new");
@@ -258,34 +258,34 @@ describe("groups page", () => {
 
   it("asks before a half-filled form is lost", async () => {
     const screen = await open("/groups", {});
-    const dialog = () => screen.container.querySelector<HTMLDialogElement>("dialog[aria-label='Buat grup']")!;
+    const dialog = () => screen.container.querySelector<HTMLDialogElement>("dialog[aria-label='Create group']")!;
     const click = (label: string) => {
       [...screen.container.querySelectorAll("button")].find((b) => (b.getAttribute("aria-label") ?? b.textContent) === label)!.click();
       flushSync();
     };
-    click("Buat grup");
+    click("Create group");
     await settle();
     const name = screen.container.querySelector<HTMLInputElement>("[name=name]")!;
     name.value = "Coffee";
     name.dispatchEvent(new Event("input", { bubbles: true }));
-    click("Tutup");
-    expect(screen.container.textContent).toContain("Buang isian ini?");
-    click("Lanjut mengisi");
+    click("Close");
+    expect(screen.container.textContent).toContain("Discard what you wrote?");
+    click("Keep writing");
     expect([dialog().open, name.value]).toEqual([true, "Coffee"]);
-    click("Tutup");
-    click("Buang");
+    click("Close");
+    click("Discard");
     expect(dialog().open).toBe(false);
-    click("Buat grup");
-    click("Tutup");
+    click("Create group");
+    click("Close");
     expect(dialog().open).toBe(false);
     screen.dispose();
   });
 
   it("moves a joined group into the own list", async () => {
     const screen = await open("/groups", { discover: async () => page([group()]), join: async () => "member" });
-    [...screen.container.querySelectorAll("button")].find((b) => b.textContent === "Gabung")!.click();
+    [...screen.container.querySelectorAll("button")].find((b) => b.textContent === "Join")!.click();
     await settle();
-    expect(screen.container.querySelector("nav[aria-label='Grup Anda']")!.textContent).toContain("Evening Rides");
+    expect(screen.container.querySelector("nav[aria-label='Your groups']")!.textContent).toContain("Evening Rides");
     screen.dispose();
   });
 });

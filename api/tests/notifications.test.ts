@@ -81,7 +81,7 @@ describe("friends", () => {
 describe("posts and comments", () => {
   test("reactions are grouped per post and repeated ones change the same entry", async () => {
     const [ani, budi, citra] = [api.addUser(), api.addUser(), api.addUser()];
-    const post = api.addPost(ani, { text: "Pagi\n\ndi   Bromo" });
+    const post = api.addPost(ani, { text: "Morning\n\nin   Bromo" });
     const react = (actorId: number, reaction: "like" | "love" | "haha") =>
       events.emit({ type: "post.reacted", actorId, postId: post, authorId: ani, reaction });
     react(ani, "like");
@@ -93,7 +93,7 @@ describe("posts and comments", () => {
     expect(pushed("notification.new").length).toBe(2);
     const { items } = await list(ani);
     expect(items).toMatchObject([
-      { kind: "post_reaction", actor: { id: citra }, otherCount: 1, reaction: "haha", excerpt: "Pagi di Bromo", href: `/posts/${post}` },
+      { kind: "post_reaction", actor: { id: citra }, otherCount: 1, reaction: "haha", excerpt: "Morning in Bromo", href: `/posts/${post}` },
     ]);
     expect((await countsOf(ani)).notifications).toBe(1);
   });
@@ -101,7 +101,7 @@ describe("posts and comments", () => {
   test("a comment tells the post author, a reply tells the person answered", async () => {
     const [ani, budi, citra] = [api.addUser(), api.addUser(), api.addUser()];
     const post = api.addPost(ani);
-    const comment = addComment(post, budi, "Bagus!");
+    const comment = addComment(post, budi, "Great!");
     events.emit({ type: "comment.created", actorId: budi, commentId: comment, postId: post, postAuthorId: ani, parentAuthorId: null });
     const reply = addComment(post, citra, "x".repeat(300), comment);
     events.emit({ type: "comment.created", actorId: citra, commentId: reply, postId: post, postAuthorId: ani, parentAuthorId: budi });
@@ -111,19 +111,19 @@ describe("posts and comments", () => {
     expect(forAni[0].excerpt).toBe(`${"x".repeat(100)}…`);
     expect((await list(budi)).items).toMatchObject([{ kind: "comment_reply", actor: { id: citra }, href: `/posts/${post}` }]);
 
-    const own = addComment(post, ani, "Terima kasih");
-    const answer = addComment(post, budi, "Sama-sama", own);
+    const own = addComment(post, ani, "Thank you");
+    const answer = addComment(post, budi, "You're welcome", own);
     sent = [];
     events.emit({ type: "comment.created", actorId: budi, commentId: answer, postId: post, postAuthorId: ani, parentAuthorId: ani });
-    expect(pushed("notification.new")).toMatchObject([{ event: { notification: { kind: "comment_reply", excerpt: "Sama-sama" } } }]);
+    expect(pushed("notification.new")).toMatchObject([{ event: { notification: { kind: "comment_reply", excerpt: "You're welcome" } } }]);
 
     events.emit({ type: "comment.reacted", actorId: ani, commentId: comment, postId: post, authorId: budi, reaction: "love" });
-    expect((await list(budi)).items[0]).toMatchObject({ kind: "comment_reaction", reaction: "love", excerpt: "Bagus!" });
+    expect((await list(budi)).items[0]).toMatchObject({ kind: "comment_reaction", reaction: "love", excerpt: "Great!" });
   });
 
   test("shares are grouped by the original and hidden when the receiver cannot see them", async () => {
     const [ani, budi, citra, dewi] = [api.addUser(), api.addUser(), api.addUser(), api.addUser()];
-    const original = api.addPost(ani, { text: "Asli" });
+    const original = api.addPost(ani, { text: "Original" });
     const share = (actorId: number, audience: string) => {
       const postId = api.addPost(actorId, { shared_post_id: original, is_share: 1, audience, text: "Look at this" });
       events.emit({ type: "post.shared", actorId, postId, originalAuthorId: ani });
@@ -132,7 +132,7 @@ describe("posts and comments", () => {
     share(citra, "public");
     share(dewi, "only_me");
     expect((await list(ani)).items).toMatchObject([
-      { kind: "post_share", actor: { id: citra }, otherCount: 1, excerpt: "Asli", href: `/posts/${original}` },
+      { kind: "post_share", actor: { id: citra }, otherCount: 1, excerpt: "Original", href: `/posts/${original}` },
     ]);
   });
 
@@ -171,11 +171,11 @@ describe("posts and comments", () => {
 
   test("invitations and birthdays, which only exist as dummy data, are readable", async () => {
     const [ani, budi] = [api.addUser(), api.addUser()];
-    const event = api.insert("events", { host_id: budi, title: "Syukuran", cover_url: "/e.svg", place: "Solo", starts_at: 1, ends_at: 2 });
+    const event = api.insert("events", { host_id: budi, title: "Housewarming", cover_url: "/e.svg", place: "Solo", starts_at: 1, ends_at: 2 });
     api.insert("notifications", { user_id: ani, actor_id: budi, kind: "event_invite", event_id: event, created_at: 2 });
     api.insert("notifications", { user_id: ani, actor_id: budi, kind: "birthday", created_at: 1 });
     expect((await list(ani)).items).toMatchObject([
-      { kind: "event_invite", excerpt: "Syukuran", href: `/events/${event}` }, { kind: "birthday", href: `/${usernameOf(budi)}` },
+      { kind: "event_invite", excerpt: "Housewarming", href: `/events/${event}` }, { kind: "birthday", href: `/${usernameOf(budi)}` },
     ]);
   });
 });

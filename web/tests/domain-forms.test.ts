@@ -38,12 +38,12 @@ describe("forms with the rules of the domain", () => {
     }));
     const press = async (label: string) => { [...container.querySelectorAll("button")].find((b) => b.textContent === label)!.click(); await settle(); };
     const current = () => container.querySelector("[aria-current=step]")!.textContent;
-    await press("Lanjut");
+    await press("Continue");
     expect(current()).toContain("name");
     form.set("name", "Ani");
     flushSync();
-    await press("Lanjut");
-    await press("Lanjut");
+    await press("Continue");
+    await press("Continue");
     expect(current()).toContain("rest");
     await form.submit();
     await settle();
@@ -62,15 +62,15 @@ it("counts guests as people who are going", () => {
 
 it("writes events as a calendar file that other apps can read", () => {
   const file = toCalendarFile({
-    id: 4, title: "Kerja bakti; bersama, semua", place: "Balai \\ RW", startsAt: "2026-12-27T01:00:00.000Z", endsAt: null, description: `Satu\nDua ${"é".repeat(60)}`,
+    id: 4, title: "Clean-up; together, all", place: "Hall \\ RW", startsAt: "2026-12-27T01:00:00.000Z", endsAt: null, description: `One\nTwo ${"é".repeat(60)}`,
   }, "https://rukun.example/events/4", new Date("2026-12-26T00:00:00Z"));
   const lines = file.split("\r\n");
   expect(lines).toContain("DTSTART:20261227T010000Z");
-  expect(lines).toContain("SUMMARY:Kerja bakti\\; bersama\\, semua");
-  expect(lines).toContain("LOCATION:Balai \\\\ RW");
+  expect(lines).toContain("SUMMARY:Clean-up\\; together\\, all");
+  expect(lines).toContain("LOCATION:Hall \\\\ RW");
   expect(file.includes("DTEND")).toBe(false);
   expect(Math.max(...lines.map((line) => new TextEncoder().encode(line).length))).toBeLessThanOrEqual(75);
-  expect(file.replaceAll("\r\n ", "")).toContain(`DESCRIPTION:Satu\\nDua ${"é".repeat(60)}`);
+  expect(file.replaceAll("\r\n ", "")).toContain(`DESCRIPTION:One\\nTwo ${"é".repeat(60)}`);
 });
 
 it("puts months into years, the newest first", () => {
@@ -81,7 +81,8 @@ it("puts months into years, the newest first", () => {
 
 describe("settings of this device", () => {
   it("survive whatever was stored", () => {
-    expect([parseDeviceSettings(null), parseDeviceSettings({ textPercent: 900, hasShortcuts: "no" })]).toEqual([DEFAULT_SETTINGS, { textPercent: 160, hasShortcuts: true }]);
+    expect([parseDeviceSettings(null), parseDeviceSettings({ textPercent: 900, hasShortcuts: "no", language: "xx" })]).toEqual([DEFAULT_SETTINGS, { textPercent: 160, hasShortcuts: true, language: null }]);
+    expect(parseDeviceSettings({ language: "id" }).language).toBe("id");
   });
   it("know when it is quiet, also through midnight", () => {
     const night = { from: "22:00", to: "06:00" };

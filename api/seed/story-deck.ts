@@ -1,16 +1,24 @@
 import type { Random } from "../src/contexts/media/generated/random.ts";
 import { hourOf } from "./clock.ts";
 import type { Person } from "./people.ts";
+import { LANGUAGES, TEXTS, type Language } from "./text/languages.ts";
 import { TOPICS, type TopicId } from "./text/topics/index.ts";
 import type { Story, Topic } from "./text/topics/topic.ts";
 
 export interface Card {
   topicId: TopicId;
-  topic: Topic;
+  /** Its mood, pictures, and feelings, which are the same in every language. */
+  topic: Pick<Topic, "tone" | "photos" | "feelings">;
+  language: Language;
   story: Story;
+  /** Remarks that fit any post about this topic. */
+  comments: readonly string[];
 }
 export const cardsOf = (topicIds: readonly TopicId[]): Card[] =>
-  topicIds.flatMap((topicId) => (TOPICS[topicId] as Topic).stories.map((story) => ({ topicId, topic: TOPICS[topicId], story })));
+  topicIds.flatMap((topicId) => LANGUAGES.flatMap((language) => {
+    const { stories, comments } = TEXTS[language].topics[topicId] ?? { stories: [], comments: [] };
+    return stories.map((story) => ({ topicId, topic: TOPICS[topicId], language, story, comments }));
+  }));
 
 const suits = ({ story }: Card, person: Person, time: number): boolean => {
   const hour = hourOf(time);

@@ -55,7 +55,7 @@ describe("deleting what showed a file deletes the file", () => {
     const me = api.addUser();
     const [forSale, forStory] = [await addPicture(me), addFile(me, "video")];
     const listing = await api.call(me, "POST", "/api/listings", {
-      title: "Meja", price: 1, city: "Solo", category: "home", condition: "good", mediaIds: [forSale.id],
+      title: "Table", price: 1, city: "Solo", category: "home", condition: "good", mediaIds: [forSale.id],
     });
     const story = await api.call(me, "POST", "/api/stories", { mediaId: forStory.id });
     await api.call(me, "DELETE", `/api/listings/${listing.body.id}`);
@@ -69,7 +69,7 @@ describe("deleting what showed a file deletes the file", () => {
     const [first, second] = [await addPicture(me), await addPicture(me)];
     const change = (body: object) => api.call(me, "PATCH", "/api/me/profile", body);
     await change({ avatarUrl: first.url });
-    await change({ avatarUrl: first.url, bio: "sama" });
+    await change({ avatarUrl: first.url, bio: "same" });
     await settle();
     expect(isThere(first)).toBe(true);
     await change({ coverUrl: first.url });
@@ -141,7 +141,7 @@ describe("the regular clean-up", () => {
     const [left, foreign] = [1, 2].map(() => `${crypto.randomUUID()}.png`);
     for (const name of [left, foreign]) writeFileSync(join(api.config.uploadsPath, name), bytes("x"));
     api.insert("loose_files", { name: left, since: Date.now() });
-    api.insert("loose_files", { name: "../../penting.png", since: 1 });
+    api.insert("loose_files", { name: "../../important.png", since: 1 });
     await sweep(0.5);
     expect(existsSync(join(api.config.uploadsPath, left))).toBe(true);
     await sweep(2);

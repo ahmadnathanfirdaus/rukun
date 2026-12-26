@@ -159,13 +159,13 @@ describe("in the browser", () => {
     const { alerts } = createAlerts();
     screen = renderSignedIn(() => SystemNotificationCard({ alerts, place: "page" }));
     await settle();
-    expect([screen.container.textContent, permissions.asked]).toEqual([expect.stringContaining("Rukun bisa memberi tahu Anda"), []]);
-    buttons().find((b) => b.textContent === "Aktifkan notifikasi")!.click();
+    expect([screen.container.textContent, permissions.asked]).toEqual([expect.stringContaining("Rukun can tell you"), []]);
+    buttons().find((b) => b.textContent === "Turn on notifications")!.click();
     await settle();
     await settle();
     expect(permissions.asked).toEqual(["notifications"]);
     const toggle = screen.container.querySelector<HTMLInputElement>("[role=switch]")!;
-    expect([toggle.closest("label")!.textContent, toggle.checked]).toEqual(["Notifikasi sistem", true]);
+    expect([toggle.closest("label")!.textContent, toggle.checked]).toEqual(["System notifications", true]);
     toggle.click();
     await settle();
     expect(alerts.settings.value.hasSystemNotifications).toBe(false);
@@ -181,20 +181,20 @@ describe("in the browser", () => {
     });
     await settle();
     expect(screen.container.querySelectorAll("section")).toHaveLength(2);
-    buttons().find((b) => b.textContent === "Nanti saja")!.click();
+    buttons().find((b) => b.textContent === "Not now")!.click();
     await settle();
     expect([screen.container.querySelectorAll("section").length, alerts.settings.value.isIntroDismissed]).toEqual([1, true]);
     permissions.set("notifications", "denied");
     await settle();
-    expect(screen.container.textContent).toContain("Notifikasi sistem diblokir.");
+    expect(screen.container.textContent).toContain("System notifications are blocked.");
   });
 });
 
 it("describes messages without words, and names the sender in a group", () => {
   const voice = message(1, { text: "", media: uploaded(1, { kind: "audio" }) });
   const group = conversation(7, { isGroup: true, title: "Family", others: [summary(2), summary(3)] });
-  expect([alertOf(voice, group, "id").body, alertOf(voice, conversation(7, { others: [summary(2)] }), "en").body])
-    .toEqual(["Person 2: Mengirim pesan suara", "Sent a voice message"]);
+  expect([alertOf(voice, group, "en").body, alertOf(voice, conversation(7, { others: [summary(2)] }), "en").body])
+    .toEqual(["Person 2: Sent a voice message", "Sent a voice message"]);
 });
 
 it("makes a short sound as a complete WAV file", () => {

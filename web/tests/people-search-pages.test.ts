@@ -10,7 +10,7 @@ import { LocalMe } from "../src/presentation/shell/locals.ts";
 import { LOCALES } from "../src/resources/locales.ts";
 import { me, person, renderSignedIn, settle } from "./support.ts";
 
-const props = (params: Record<string, string> = {}): PageProps => ({ params, locale: "id", data: undefined });
+const props = (params: Record<string, string> = {}): PageProps => ({ params, locale: "en", data: undefined });
 const asked: string[] = [];
 const nothing = { items: [], nextCursor: null };
 const answers: Record<string, unknown> = {
@@ -34,25 +34,25 @@ const text = () => screen!.container.textContent!;
 it("connects every page to the backend", async () => {
   screen = renderSignedIn(() => ProfilePage(props({ username: "not.there" })), "/not.there");
   await settle();
-  expect(text()).toContain("Profil ini tidak ditemukan");
+  expect(text()).toContain("We could not find this profile");
   screen!.dispose();
   screen = renderSignedIn(() => FriendsPage(props()), "/friends");
   await settle();
-  expect(text()).toContain("Tidak ada permintaan baru");
+  expect(text()).toContain("No new requests");
   screen!.dispose();
   screen = renderSignedIn(() => SettingsPage(props()), "/settings");
-  expect(text()).toContain("Masuk sebagai me@example.test");
+  expect(text()).toContain("Signed in as me@example.test");
 });
 
 it("searches again when the address changes, and the header follows", async () => {
   screen = renderSignedIn(() => { SearchBox(); SearchPage(props()); }, "/search");
-  expect(text()).toContain("Apa yang ingin Anda cari?");
+  expect(text()).toContain("What are you looking for?");
   const { router } = screen;
   router.navigate("/search?q=coffee");
   await settle();
   await settle();
   expect(text()).toContain("Person 31");
-  const tabs = () => [...screen!.container.querySelectorAll('nav[aria-label="Saring hasil"] a')].map((a) => [a.getAttribute("href"), a.getAttribute("aria-current")]);
+  const tabs = () => [...screen!.container.querySelectorAll('nav[aria-label="Filter results"] a')].map((a) => [a.getAttribute("href"), a.getAttribute("aria-current")]);
   expect(tabs().slice(0, 2)).toEqual([["/search?q=coffee", "page"], ["/search?q=coffee&type=people", "false"]]);
   // The test router has no routes, but its path is still the one of the search page.
   expect(screen.container.querySelector<HTMLInputElement>("[role=combobox]")!.value).toBe("coffee");
@@ -60,7 +60,7 @@ it("searches again when the address changes, and the header follows", async () =
   await settle();
   await settle();
   expect(asked.filter((u) => u.startsWith("/api/search"))).toEqual(["/api/search?q=coffee", "/api/search/groups?q=tea"]);
-  expect(text()).toContain("Tidak ada hasil untuk “tea”");
+  expect(text()).toContain("No results for “tea”");
   expect(typeof meta === "function" && meta({ ...props(), locale: "en" }).title).toBe("Search | Rukun");
 });
 
@@ -84,7 +84,7 @@ it("still has every loaded page of a list after the back button", async () => {
   });
   const shown = () => document.body.textContent!;
   await settle();
-  [...document.querySelectorAll("button")].find((b) => b.textContent === "Muat lagi")!.click();
+  [...document.querySelectorAll("button")].find((b) => b.textContent === "Load more")!.click();
   await settle();
   expect(shown()).toContain("Person 139");
 

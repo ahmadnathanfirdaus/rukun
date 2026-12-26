@@ -16,7 +16,7 @@ const react = (viewer: number | null, target: Target, id: number, kind: unknown)
 describe("reaction visibility", () => {
   const [author, friend, stranger, member] = [api.addUser(), api.addUser(), api.addUser(), api.addUser()];
   api.befriend(author, friend);
-  const group = api.insert("groups", { slug: "tertutup", name: "Tertutup", cover_url: "/g.svg", is_private: 1, category: "hobby", created_at: 1 });
+  const group = api.insert("groups", { slug: "private", name: "Private", cover_url: "/g.svg", is_private: 1, category: "hobby", created_at: 1 });
   api.db.query("INSERT INTO group_members VALUES (?, ?, 'member', 1), (?, ?, 'requested', 1)").run(group, member, group, stranger);
   const cases: [string, number, number[]][] = [
     ["public", api.addPost(author), [author, friend, stranger, member]],

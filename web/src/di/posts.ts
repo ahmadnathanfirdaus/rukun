@@ -8,12 +8,13 @@ import { PostStore } from "../presentation/posts/store/post-store.ts";
 import { StoriesViewModel } from "../presentation/posts/stories/stories-view-model.ts";
 import { messages } from "../presentation/shell/locals.ts";
 import { getString as commonString } from "../resources/common/strings.ts";
+import { pageLanguage } from "../resources/locales.ts";
 import { getString } from "../resources/posts/strings.ts";
 import { http } from "./network.ts";
 
 /** Notices come from work that outlives a screen, so the language is read from the page when they appear. */
 const notify: Notify = (notice) => {
-  const locale = document.documentElement.lang;
+  const locale = pageLanguage();
   messages.show(notice === "action_failed" ? commonString(locale, notice) : getString(locale, notice));
 };
 

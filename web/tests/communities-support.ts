@@ -5,7 +5,7 @@ import { renderSignedIn as render } from "./support.ts";
 
 export { settle, summary } from "./support.ts";
 
-const text = (key: "loading" | "load_failed" | "retry" | "empty") => getString("id", key);
+const text = (key: "loading" | "load_failed" | "retry" | "empty") => getString("en", key);
 const LABELS = { loading: text("loading"), failed: text("load_failed"), retry: text("retry"), empty: text("empty") };
 
 /** Like the app shell, which gives every list its words. */

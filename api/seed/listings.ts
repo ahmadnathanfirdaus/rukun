@@ -17,7 +17,7 @@ const VARIANTS_PER_PRODUCT = 140;
 const ALWAYS_NEW = new Set<ProductKind>(["cookies", "plant"]);
 const PROPERTY = new Set<ProductKind>(["house", "twoStorey", "room", "land"]);
 
-/** Prices people would write by hand: 85.000, 1.350.000, 285.000.000. */
+/** Prices people would write by hand: 85,000, 1,350,000, 285,000,000. */
 const roundPrice = (rupiah: number): number => {
   const step = rupiah < 200_000 ? 5_000 : rupiah < 2_000_000 ? 25_000 : rupiah < 20_000_000 ? 100_000 : 5_000_000;
   return Math.round(rupiah / step) * step;

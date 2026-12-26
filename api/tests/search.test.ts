@@ -32,7 +32,7 @@ describe("people", () => {
     const stranger = api.addUser("Santi Aminah");
     const friend = api.addUser("Zaki Santoso");
     const insideFriend = api.addUser("Pasanta");
-    const requested = api.addUser("Santun Bakti");
+    const requested = api.addUser("Santun Batubara");
     for (const f of [friend, insideFriend]) api.befriend(me, f);
     await api.call(me, "PUT", `/api/friends/${requested}`);
     expect(await people(me, " SANT ")).toEqual([friend, stranger, requested, insideFriend, inside]);
@@ -46,7 +46,7 @@ describe("people", () => {
   });
 
   test("wildcards are ordinary characters", async () => {
-    const [me, percent, underscore, backslash] = [api.addUser(), api.addUser("Diskon 50% Rina"), api.addUser("Rina_Wati"), api.addUser("Garis\\Miring")];
+    const [me, percent, underscore, backslash] = [api.addUser(), api.addUser("Discount 50% Rina"), api.addUser("Rina_Wati"), api.addUser("Back\\Slash")];
     expect(await people(me, "%")).toEqual([percent]);
     expect(await people(me, "_")).toEqual([underscore]);
     expect(await people(me, "\\")).toEqual([backslash]);
@@ -73,10 +73,10 @@ describe("groups", () => {
       }
       return id;
     };
-    const [inside, small, large] = [add("Persepeda", 3), add("Sepeda Tua", 1), add("Klub Sepeda", 2)];
-    add("Masak", 1);
-    expect(idsOf(repository.groups("sepeda", null, 10))).toEqual([large, small, inside]);
-    expect(idsOf(repository.groups("sepeda", null, 1))).toEqual([large]);
+    const [inside, small, large] = [add("Motorbikes", 3), add("Bikes of Old", 1), add("Club for Bikes", 2)];
+    add("Cooking", 1);
+    expect(idsOf(repository.groups("bikes", null, 10))).toEqual([large, small, inside]);
+    expect(idsOf(repository.groups("bikes", null, 1))).toEqual([large]);
     expect(repository.groups("%", null, 10)).toEqual([]);
   });
 
@@ -92,11 +92,11 @@ describe("posts", () => {
   test("only the ones the viewer may see, newest first", () => {
     const [author, friend, stranger] = [api.addUser(), api.addUser(), api.addUser()];
     api.befriend(author, friend);
-    const open = api.addPost(author, { text: "Resep rendang ibu", created_at: 1 });
-    const close = api.addPost(author, { text: "RENDANG 100% sapi", audience: "friends", created_at: 2 });
-    const own = api.addPost(author, { text: "rendang gosong", audience: "only_me", created_at: 3 });
-    const group_id = api.insert("groups", { slug: "dapur", name: "Dapur", cover_url: "/c.svg", category: "masak", is_private: 1, created_at: 1 });
-    const hidden = api.addPost(friend, { text: "rendang rahasia", group_id, created_at: 4 });
+    const open = api.addPost(author, { text: "Mom's rendang recipe", created_at: 1 });
+    const close = api.addPost(author, { text: "RENDANG 100% beef", audience: "friends", created_at: 2 });
+    const own = api.addPost(author, { text: "burnt rendang", audience: "only_me", created_at: 3 });
+    const group_id = api.insert("groups", { slug: "kitchen", name: "Kitchen", cover_url: "/c.svg", category: "food", is_private: 1, created_at: 1 });
+    const hidden = api.addPost(friend, { text: "secret rendang", group_id, created_at: 4 });
     expect(idsOf(repository.posts("rendang", author, null, 10))).toEqual([own, close, open]);
     expect(idsOf(repository.posts("rendang", friend, null, 10))).toEqual([hidden, close, open]);
     expect(idsOf(repository.posts("rendang", stranger, null, 10))).toEqual([open]);

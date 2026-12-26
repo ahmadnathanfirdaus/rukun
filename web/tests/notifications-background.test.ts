@@ -104,7 +104,7 @@ describe("news", () => {
     work.show();
     const navigate = vi.spyOn(screen!.router, "navigate").mockImplementation(() => undefined);
     work.emit({ type: "notification.new", notification: notification(5) });
-    expect(messages.current.value).toMatchObject({ text: "Person 2 mengomentari kiriman Anda.", action: { label: "Buka" } });
+    expect(messages.current.value).toMatchObject({ text: "Person 2 commented on your post.", action: { label: "Open" } });
     messages.current.value!.action!.onClick();
     expect(navigate).toHaveBeenCalledWith("/posts/5");
     messages.dismiss();
@@ -150,17 +150,28 @@ describe("push messages", () => {
     const { alerts, push, show } = createWork();
     show(() => card(alerts));
     await ready();
-    expect(screen!.container.textContent).toContain("juga saat Rukun sedang ditutup");
+    expect(screen!.container.textContent).toContain("also while Rukun is closed");
     expect([browser.permissions.asked, push.publicKey.mock.calls.length]).toEqual([[], 0]);
-    button("Aktifkan notifikasi").click();
+    button("Turn on notifications").click();
     await ready();
     expect(browser.permissions.asked).toEqual(["notifications"]);
-    expect(push.save.mock.lastCall).toEqual([{ endpoint: "https://push.test/1", keys: { p256dh: "p", auth: "a" } }]);
+    expect(push.save.mock.lastCall).toEqual([{ endpoint: "https://push.test/1", keys: { p256dh: "p", auth: "a" }, language: "en" }]);
     expect([toggle().checked, alerts.settings.value.pushUserId]).toEqual([true, me.id]);
-    expect(screen!.container.textContent).toContain("Kabar tetap masuk saat Rukun ditutup.");
+    expect(screen!.container.textContent).toContain("News also arrives while Rukun is closed.");
     toggle().click();
     await ready();
     expect([browser.isSubscribed, push.remove.mock.calls, toggle().checked]).toEqual([false, [["https://push.test/1"]], false]);
+  });
+
+  it("follow the language of the page", async () => {
+    createFakePush();
+    const { alerts, push, show } = createWork();
+    alerts.change({ pushUserId: me.id });
+    show();
+    await ready();
+    screen!.router.navigate("/id/friends");
+    await ready();
+    expect(push.save.mock.calls.map(([subscription]) => subscription.language)).toEqual(["en", "id"]);
   });
 
   it("come back by themselves after signing in again, but not for someone else on the same device", async () => {
@@ -187,7 +198,7 @@ describe("push messages", () => {
     work.push.save.mockRejectedValue(new Error("cut off"));
     work.show(() => card(work.alerts));
     await ready();
-    expect([toggle().checked, screen!.container.textContent]).toEqual([false, expect.stringContaining("belum bisa menerima kabar")]);
+    expect([toggle().checked, screen!.container.textContent]).toEqual([false, expect.stringContaining("cannot receive news")]);
   });
 
   it("take over from the page once it is hidden for a moment, so nothing is announced twice", async () => {
@@ -220,8 +231,8 @@ describe("push messages", () => {
     show(() => { card(alerts); AppCard(); });
     await ready();
     const text = screen!.container.textContent;
-    expect(text).toContain("setelah Rukun ada di layar utama");
-    expect(text).toContain("Ketuk tombol Bagikan, lalu pilih Tambah ke Layar Utama.");
+    expect(text).toContain("once Rukun is on the home screen");
+    expect(text).toContain("Tap the Share button, then choose Add to Home Screen.");
   });
 });
 
@@ -230,8 +241,8 @@ it("starting without a connection says so, and goes on once it is back", async (
   const retry = vi.fn();
   screen = renderSignedIn(() => OfflineScreen(retry));
   await settle();
-  expect(screen.container.textContent).toContain("Anda sedang offline");
+  expect(screen.container.textContent).toContain("You are offline");
   window.dispatchEvent(new Event("online"));
   await settle();
-  expect([retry.mock.calls.length, screen.container.textContent]).toEqual([1, expect.stringContaining("Server belum bisa dihubungi")]);
+  expect([retry.mock.calls.length, screen.container.textContent]).toEqual([1, expect.stringContaining("The server cannot be reached")]);
 });

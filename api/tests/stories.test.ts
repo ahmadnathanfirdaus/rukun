@@ -6,7 +6,7 @@ const api = createTestApi();
 afterAll(() => api.stop());
 
 const HOUR = 3_600_000;
-const addStory = (author_id: number, ageHours = 0, text = "Cerita") => {
+const addStory = (author_id: number, ageHours = 0, text = "Story") => {
   const created_at = Date.now() - ageHours * HOUR;
   return api.insert("stories", { author_id, text, created_at, expires_at: created_at + 24 * HOUR });
 };
@@ -61,7 +61,7 @@ describe("stories", () => {
     for (const kind of ["audio", "file"]) expect((await create({ mediaId: add(kind) })).body.fields).toEqual({ mediaId: "invalid" });
     expect((await create({})).body.fields).toEqual({ text: "required" });
     expect((await create({ text: "a".repeat(501) })).body.fields).toEqual({ text: "too_long" });
-    expect((await create({ text: "a", background: "merah" })).body.fields).toEqual({ background: "invalid" });
+    expect((await create({ text: "a", background: "red" })).body.fields).toEqual({ background: "invalid" });
     expect((await create({ mediaId: media(other) })).body.fields).toEqual({ mediaId: "invalid" });
   });
 

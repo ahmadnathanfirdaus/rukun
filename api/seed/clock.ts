@@ -1,5 +1,5 @@
 import type { Random } from "../src/contexts/media/generated/random.ts";
-import { DAY_NAMES, PARTS_OF_DAY } from "./text/words.ts";
+import { TEXTS, type Language } from "./text/languages.ts";
 
 export const MINUTE = 60_000;
 export const HOUR = 60 * MINUTE;
@@ -9,10 +9,11 @@ const STEADY = 0.07;
 const WIB = 7 * HOUR;
 
 export const hourOf = (time: number): number => new Date(time + WIB).getUTCHours();
-export const dayName = (time: number): string => DAY_NAMES[new Date(time + WIB).getUTCDay()];
-export const partOfDay = (time: number): string => {
+export const dayName = (time: number, language: Language): string => TEXTS[language].dayNames[new Date(time + WIB).getUTCDay()];
+export const partOfDay = (time: number, language: Language): string => {
+  const { morning, noon, afternoon, night } = TEXTS[language].partsOfDay;
   const hour = hourOf(time);
-  return hour >= 4 && hour < 11 ? PARTS_OF_DAY.morning : hour >= 11 && hour < 15 ? PARTS_OF_DAY.noon : hour >= 15 && hour < 18 ? PARTS_OF_DAY.afternoon : PARTS_OF_DAY.night;
+  return hour >= 4 && hour < 11 ? morning : hour >= 11 && hour < 15 ? noon : hour >= 15 && hour < 18 ? afternoon : night;
 };
 /** The start of the local day, moved by a number of days and set to an hour. */
 export const localTime = (time: number, days: number, hour: number): number => Math.floor((time + WIB) / DAY) * DAY - WIB + days * DAY + hour * HOUR;

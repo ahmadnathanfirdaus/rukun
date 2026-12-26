@@ -3,6 +3,7 @@ import {
   rememberLocale, rememberViewModel,
 } from "compose-typescript";
 import { Button, Colors, HorizontalDivider, SecureTextField, Text, TextField } from "compose-typescript/ui";
+import { deviceSettings } from "../../di/device.ts";
 import { stringResource as common } from "../../resources/common/strings.ts";
 import { LOCALES } from "../../resources/locales.ts";
 import { stringResource } from "../../resources/auth/strings.ts";
@@ -96,5 +97,5 @@ const SignInCard = (auth: Authenticator, isOpeningRegister: boolean, onRegister:
 
 const LanguageLink = () => {
   const other = LOCALES.find((l) => l !== rememberLocale())!;
-  Link({ href: "/", locale: other }, () => Text(stringResource("other_language"), { style: Type.small }));
+  Link({ href: "/", locale: other, onClick: () => deviceSettings.change({ language: other }) }, () => Text(stringResource("other_language"), { style: Type.small }));
 };

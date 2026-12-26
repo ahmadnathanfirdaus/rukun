@@ -75,7 +75,7 @@ describe("SearchField", () => {
     const box = createBox(suggest);
     const onOpen = vi.fn();
     screen = renderSignedIn(() => SearchBox({ current, onOpen, loadField: async () => (state, p) => SearchField(box.vm, state, p) }));
-    button("Cari di Rukun").dispatchEvent(new Event("pointerenter"));
+    button("Search Rukun").dispatchEvent(new Event("pointerenter"));
     await pass(0);
     const input = screen.container.querySelector<HTMLInputElement>("[role=combobox]")!;
     const press = (key: string) => {
@@ -99,10 +99,10 @@ describe("SearchField", () => {
     const { input, type, suggest } = await open();
     input.focus();
     type("p"); type("pe"); type("per ");
-    expect(texts()).toEqual(["Cari “per”"]);
+    expect(texts()).toEqual(["Search for “per”"]);
     await pass(PAUSE);
     expect(suggest.mock.calls.map(([q]) => q)).toEqual(["per"]);
-    expect(texts()).toEqual(["Person 2", "Group 3Grup", "Cari “per”"]);
+    expect(texts()).toEqual(["Person 2", "Group 3Group", "Search for “per”"]);
     expect([...options()[0].querySelectorAll("mark")].map((m) => m.textContent)).toEqual(["Per"]);
   });
 
@@ -127,7 +127,7 @@ describe("SearchField", () => {
     expect(onOpen).not.toHaveBeenCalled();
     type(" coffee ");
     await pass(PAUSE);
-    expect(texts()).toEqual(["Cari “coffee”"]);
+    expect(texts()).toEqual(["Search for “coffee”"]);
     press("Enter");
     expect(onOpen).toHaveBeenCalledWith("/search?q=coffee");
     expect([recent.load(), input.value]).toEqual([["coffee"], "coffee"]);
@@ -139,14 +139,14 @@ describe("SearchField", () => {
     input.focus();
     flushSync();
     expect(texts()).toEqual(["coffee", "tea", "rain"]);
-    button("Hapus pencarian “tea”").focus();
-    button("Hapus pencarian “tea”").click();
+    button("Remove the search “tea”").focus();
+    button("Remove the search “tea”").click();
     expect([texts(), recent.load()]).toEqual([["coffee", "rain"], ["coffee", "rain"]]);
-    expect(document.activeElement).toBe(button("Hapus pencarian “rain”"));
-    button("Hapus pencarian “rain”").click();
-    button("Hapus pencarian “coffee”").click();
+    expect(document.activeElement).toBe(button("Remove the search “rain”"));
+    button("Remove the search “rain”").click();
+    button("Remove the search “coffee”").click();
     expect(document.activeElement).toBe(input);
-    expect(screen!.container.textContent).toContain("Belum ada pencarian terakhir");
+    expect(screen!.container.textContent).toContain("No recent searches");
     vm.remember("coffee");
     flushSync();
     options()[0].click();
@@ -171,10 +171,10 @@ describe("SearchField", () => {
 
   it("opens from an icon on narrow screens and gives focus back", async () => {
     const { input } = await open();
-    button("Cari di Rukun").click();
-    expect([document.activeElement, screen!.container.querySelector('button[aria-label="Cari di Rukun"]')]).toEqual([input, null]);
-    button("Tutup pencarian").click();
-    expect(document.activeElement).toBe(button("Cari di Rukun"));
+    button("Search Rukun").click();
+    expect([document.activeElement, screen!.container.querySelector('button[aria-label="Search Rukun"]')]).toEqual([input, null]);
+    button("Close search").click();
+    expect(document.activeElement).toBe(button("Search Rukun"));
   });
 });
 
@@ -276,10 +276,10 @@ describe("the field while the search is still downloading", () => {
 
   it("covers a narrow screen at once, with the focus in the field, and closes again", () => {
     open();
-    const opener = () => screen!.container.querySelector<HTMLElement>('button[aria-label="Cari di Rukun"]');
+    const opener = () => screen!.container.querySelector<HTMLElement>('button[aria-label="Search Rukun"]');
     opener()!.click();
     expect([document.activeElement, opener()]).toEqual([inputs()[0], null]);
-    screen!.container.querySelector<HTMLElement>('button[aria-label="Tutup pencarian"]')!.click();
+    screen!.container.querySelector<HTMLElement>('button[aria-label="Close search"]')!.click();
     flushSync();
     expect(document.activeElement).toBe(opener());
   });
@@ -311,7 +311,7 @@ describe("search page", () => {
     expect(text()).toContain("Person 6");
     expect(screen!.container.querySelector('a[href="/search?q=per&type=people"]')).toBeTruthy();
     expect(screen!.container.querySelector('a[href="/search?q=per&type=groups"]')).toBeNull();
-    expect(screen!.container.querySelector('a[href="/groups/group-3"]')!.textContent).toMatch(/1,2\srb anggota/);
+    expect(screen!.container.querySelector('a[href="/groups/group-3"]')!.textContent).toMatch(/1\.2K members/);
     expect(repository.people).not.toHaveBeenCalled();
     // The posts go on where the overview stopped.
     const { signal } = new AbortController();
@@ -331,12 +331,12 @@ describe("search page", () => {
 
   it("explains empty and failed searches", async () => {
     await open("groups", { groups: async () => page([]) });
-    expect(text()).toContain("Tidak ada hasil untuk “per”");
+    expect(text()).toContain("No results for “per”");
     expect(screen!.container.querySelector("h2")).toBeNull();
     screen!.dispose();
     let online = false;
     const { vm } = await open("all", { overview: async () => { if (!online) throw new Error("cut off"); return results(); } });
-    expect(text()).toContain("Coba lagi");
+    expect(text()).toContain("Try again");
     online = true;
     vm.load();
     await settle();

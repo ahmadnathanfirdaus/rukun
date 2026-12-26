@@ -66,16 +66,16 @@ describe("attachments in the composer", () => {
     createFakePlayback();
     const { upload, repository } = await openChat();
     await paste(file("a.jpg", "image/jpeg"), file("notes.pdf", "application/pdf"), file("page.html", "text/html"));
-    const tray = named("Yang akan dikirim");
+    const tray = named("About to be sent");
     expect([...tray.querySelectorAll("li")].map((li) => li.querySelector("img")?.alt ?? li.textContent)).toEqual(["a.jpg", expect.stringContaining("notes.pdf")]);
-    expect(find("[role=alert]").textContent).toContain("page.html tidak bisa dikirim");
-    expect(byText("Kualitas foto: Tinggi").getAttribute("aria-haspopup")).toBe("dialog");
+    expect(find("[role=alert]").textContent).toContain("page.html cannot be sent");
+    expect(byText("Photo quality: High").getAttribute("aria-haspopup")).toBe("dialog");
 
-    await click(named("Hapus notes.pdf dari pesan"));
-    await click(named("Kirim"));
+    await click(named("Remove notes.pdf from the message"));
+    await click(named("Send"));
     expect(upload.mock.calls.map(([f]) => f.name)).toEqual(["a.jpg"]);
     expect(repository.send).toHaveBeenCalledTimes(1);
-    expect(named("Yang akan dikirim")).toBeNull();
+    expect(named("About to be sent")).toBeNull();
   });
 
   it("shows progress in the bubble, with buttons to pause, go on, and stop", async () => {
@@ -87,13 +87,13 @@ describe("attachments in the composer", () => {
       }),
     });
     await paste(file("report.pdf", "application/pdf"));
-    await click(named("Kirim"));
-    expect(log().textContent).toContain(sizes("3 B dari 7 B"));
-    await click(named("Jeda"));
-    expect(log().textContent).toContain("Dijeda");
-    await click(named("Lanjutkan"));
-    expect(log().textContent).toContain(sizes("3 B dari 7 B"));
-    await click(named("Batalkan"));
+    await click(named("Send"));
+    expect(log().textContent).toContain(sizes("3 B of 7 B"));
+    await click(named("Pause"));
+    expect(log().textContent).toContain("Paused");
+    await click(named("Resume"));
+    expect(log().textContent).toContain(sizes("3 B of 7 B"));
+    await click(named("Cancel"));
     expect([log().textContent!.includes("report.pdf"), store.thread(7).log.value.length]).toEqual([false, 1]);
   });
 
@@ -102,16 +102,16 @@ describe("attachments in the composer", () => {
     const { upload } = await openChat();
     upload.mockRejectedValueOnce(new Error("cut off"));
     await paste(file("report.pdf", "application/pdf"));
-    await click(named("Kirim"));
-    expect(log().textContent).toContain("Tidak terkirim.");
-    await click(byText("Kirim ulang"));
-    expect(log().textContent).toContain("Terkirim");
+    await click(named("Send"));
+    expect(log().textContent).toContain("Not sent.");
+    await click(byText("Send again"));
+    expect(log().textContent).toContain("Sent");
 
     upload.mockRejectedValueOnce(Object.assign(new Error("refused"), { status: 422 }));
     await paste(file("other.pdf", "application/pdf"));
-    await click(named("Kirim"));
-    expect(log().textContent).toContain("Server menolak berkas ini.");
-    expect([byText("Kirim ulang"), Boolean(byText("Hapus"))]).toEqual([undefined, true]);
+    await click(named("Send"));
+    expect(log().textContent).toContain("The server refused this file.");
+    expect([byText("Send again"), Boolean(byText("Delete"))]).toEqual([undefined, true]);
   });
 });
 
@@ -125,18 +125,18 @@ describe("received files", () => {
       message(3, { senderId: 7, text: "", media: uploaded(13, { kind: "video", posterUrl: "/media/uploads/14", durationMs: 65_000 }) }),
       message(4, { senderId: 7, text: "", mediaUrl: "/media/uploads/15", media: uploaded(15) }),
     ]);
-    const link = named("Unduh Budget.xlsx");
+    const link = named("Download Budget.xlsx");
     expect([link.getAttribute("href"), link.getAttribute("download"), link.textContent]).toEqual(["/media/uploads/11", "Budget.xlsx", expect.stringContaining(sizes("2 KB"))]);
 
-    const [first] = all("[aria-label='Foto dari Person 7']");
+    const [first] = all("[aria-label='Photo from Person 7']");
     await click(first);
-    const viewer = named("Foto di obrolan ini");
-    expect(viewer.textContent).toContain("1 dari 2");
-    await click(viewer.querySelector<HTMLElement>("[aria-label='Foto berikutnya']")!);
-    expect(viewer.textContent).toContain("2 dari 2");
-    await click(viewer.querySelector<HTMLElement>("[aria-label='Tutup']")!);
+    const viewer = named("Photos in this chat");
+    expect(viewer.textContent).toContain("1 of 2");
+    await click(viewer.querySelector<HTMLElement>("[aria-label='Next photo']")!);
+    expect(viewer.textContent).toContain("2 of 2");
+    await click(viewer.querySelector<HTMLElement>("[aria-label='Close']")!);
 
-    const video = named("Putar video dari Person 7");
+    const video = named("Play the video from Person 7");
     expect([video.textContent, find("video")]).toEqual(["1:05", null]);
     await click(video);
     await settle();
@@ -148,7 +148,7 @@ describe("received files", () => {
     const voice = (id: number) => message(id, { text: "", media: uploaded(id, { kind: "audio", durationMs: 2000, waveform: [0.2, 1] }) });
     const { dock } = await openChat([voice(1), voice(2), message(3), voice(4)]);
     const [first, second, last] = all<HTMLAudioElement>("audio");
-    const play = (audio: HTMLAudioElement) => click(audio.parentElement!.querySelector<HTMLElement>("[aria-label='Putar']")!);
+    const play = (audio: HTMLAudioElement) => click(audio.parentElement!.querySelector<HTMLElement>("[aria-label='Play']")!);
     await play(first);
     expect(playback.playing).toEqual([first]);
     playback.advance(first, 2000);
@@ -181,16 +181,16 @@ describe("recording a voice message", () => {
     const { permissions, media } = prepare();
     const { upload, repository } = await openChat();
     expect(permissions.asked).toEqual([]);
-    await click(named("Rekam pesan suara"));
+    await click(named("Record a voice message"));
     expect([permissions.asked, media!.running, find("textarea")]).toEqual([["microphone"], ["audio:Microphone"], null]);
-    expect(document.activeElement).toBe(named("Selesai, lalu dengarkan"));
+    expect(document.activeElement).toBe(named("Stop and listen"));
     await settle(250);
     expect(Number(find("[role=timer]").textContent!.split(":")[0])).toBe(0);
-    await click(named("Selesai, lalu dengarkan"));
+    await click(named("Stop and listen"));
     await settle(20);
-    expect([media!.running, Boolean(find("[role=group][aria-label='Rekaman Anda'] audio"))]).toEqual([[], true]);
+    expect([media!.running, Boolean(find("[role=group][aria-label='Your recording'] audio"))]).toEqual([[], true]);
     expect(upload).not.toHaveBeenCalled();
-    await click(named("Kirim pesan suara"));
+    await click(named("Send the voice message"));
     await settle(20);
     const [sent, completion] = upload.mock.calls[0];
     expect([sent.name, sent.type, completion.waveform?.length]).toEqual(["voice-message.m4a", "audio/mp4", 32]);
@@ -203,24 +203,24 @@ describe("recording a voice message", () => {
     const { permissions, media } = prepare();
     permissions.set("microphone", "granted");
     const { upload, repository } = await openChat();
-    const button = named("Rekam pesan suara");
+    const button = named("Record a voice message");
     pointer(button, "pointerdown");
     await settle(350);
-    expect([media!.running, Boolean(find("textarea")), named("Merekam").textContent]).toEqual([["audio:Microphone"], true, expect.stringContaining("Geser untuk batal")]);
+    expect([media!.running, Boolean(find("textarea")), named("Recording").textContent]).toEqual([["audio:Microphone"], true, expect.stringContaining("Slide to cancel")]);
     // A finger stays on the button it pressed, so that one may not go away.
-    expect(named("Rekam pesan suara")).toBe(button);
+    expect(named("Record a voice message")).toBe(button);
     await settle(900);
     pointer(button, "pointerup");
     button.click();
     await settle(50);
-    expect([media!.running, upload.mock.calls.length, repository.send.mock.calls.length, named("Merekam")]).toEqual([[], 1, 1, null]);
+    expect([media!.running, upload.mock.calls.length, repository.send.mock.calls.length, named("Recording")]).toEqual([[], 1, 1, null]);
   });
 
   it("holding and sliding to the left throws the recording away", async () => {
     const { permissions, media } = prepare();
     permissions.set("microphone", "granted");
     const { upload } = await openChat();
-    pointer(named("Rekam pesan suara"), "pointerdown");
+    pointer(named("Record a voice message"), "pointerdown");
     await settle(350);
     await settle(800);
     pointer(window, "pointermove", { clientX: -40 });
@@ -229,40 +229,40 @@ describe("recording a voice message", () => {
     await settle(20);
     pointer(window, "pointerup");
     await settle(60);
-    expect([media!.running, named("Merekam"), upload.mock.calls.length]).toEqual([[], null, 0]);
+    expect([media!.running, named("Recording"), upload.mock.calls.length]).toEqual([[], null, 0]);
   });
 
   it("goes on with buttons when the browser took the finger away", async () => {
     const { permissions, media } = prepare();
     permissions.set("microphone", "granted");
     const { upload } = await openChat();
-    pointer(named("Rekam pesan suara"), "pointerdown");
+    pointer(named("Record a voice message"), "pointerdown");
     await settle(1200);
     pointer(window, "pointercancel");
     await settle(20);
-    expect([media!.running.length, Boolean(named("Buang rekaman")), upload.mock.calls.length]).toEqual([1, true, 0]);
+    expect([media!.running.length, Boolean(named("Discard the recording")), upload.mock.calls.length]).toEqual([1, true, 0]);
   });
 
   it("holding sends nothing by itself while the browser still had to ask", async () => {
     const { media } = prepare();
     const { upload } = await openChat();
-    pointer(named("Rekam pesan suara"), "pointerdown");
+    pointer(named("Record a voice message"), "pointerdown");
     await settle(350);
     expect(media!.running).toEqual(["audio:Microphone"]);
     await settle(800);
     pointer(window, "pointerup");
     await settle(20);
-    expect([media!.running, Boolean(named("Kirim pesan suara")), upload.mock.calls.length]).toEqual([[], true, 0]);
+    expect([media!.running, Boolean(named("Send the voice message")), upload.mock.calls.length]).toEqual([[], true, 0]);
   });
 
   it("throws the recording away on Escape without closing the window, and lets go of the microphone with it", async () => {
     const { media } = prepare();
     const { dock } = await openChat();
-    await click(named("Rekam pesan suara"));
+    await click(named("Record a voice message"));
     document.activeElement!.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
     await settle();
     expect([media!.running, dock.chats.value.length, Boolean(find("textarea"))]).toEqual([[], 1, true]);
-    await click(named("Rekam pesan suara"));
+    await click(named("Record a voice message"));
     expect(media!.running).toHaveLength(1);
     dock.close(7);
     await settle();
@@ -270,20 +270,20 @@ describe("recording a voice message", () => {
   });
 
   it.each([
-    ["denied", undefined, "Rukun belum boleh memakai mikrofon."],
-    ["prompt", [], "Mikrofon tidak ditemukan"],
-    ["unsupported", undefined, "tidak bisa direkam di browser ini"],
+    ["denied", undefined, "Rukun may not use the microphone."],
+    ["prompt", [], "No microphone was found"],
+    ["unsupported", undefined, "cannot be recorded in this browser"],
   ] as const)("explains when it is not possible (%s), and everything else goes on", async (microphone, microphones, text) => {
     prepare(microphone, microphones && [...microphones]);
     const { repository } = await openChat();
-    await click(named("Rekam pesan suara"));
+    await click(named("Record a voice message"));
     expect(find("[role=alert]").textContent).toContain(text);
     const field = find<HTMLTextAreaElement>("textarea");
     field.value = "Then in writing";
     field.dispatchEvent(new Event("input", { bubbles: true }));
-    await click(named("Kirim"));
+    await click(named("Send"));
     expect(repository.send.mock.calls[0][1].text).toBe("Then in writing");
-    await click(named("Tutup"));
+    await click(named("Close"));
     expect(find("[role=alert]")).toBeNull();
   });
 });

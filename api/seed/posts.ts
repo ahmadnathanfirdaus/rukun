@@ -11,10 +11,9 @@ import type { MediaLibrary } from "./media.ts";
 import { DEMO_ID, type Person } from "./people.ts";
 import { popularity, weightedIndex } from "./spread.ts";
 import { cardsOf, createDeck, type Card } from "./story-deck.ts";
+import { TEXTS, type Language } from "./text/languages.ts";
 import { fill, type Slots } from "./text/spin.ts";
 import { TOPIC_IDS } from "./text/topics/index.ts";
-import { SHARE_TEXTS } from "./text/topics/short.ts";
-import { TONE_CLOSINGS } from "./text/topics/tones.ts";
 import type { Story } from "./text/topics/topic.ts";
 
 const POSTS = 6_000;
@@ -45,11 +44,11 @@ const MEMORY = 70;
 const PHOTO_COUNTS = [[1, 56], [2, 15], [3, 11], [4, 9], [5, 5], [6, 4]] as const;
 
 /** What a text by this person at this time may mention. */
-export const slotsOf = (random: Random, person: Person, time: number, people: Person[], friends: Friendships): Slots => {
+export const slotsOf = (random: Random, person: Person, time: number, people: Person[], friends: Friendships, language: Language = "en"): Slots => {
   const friend = friends.of.get(person.id)!;
   return {
     city: person.city.name, place: random.pick(person.city.places), hometown: person.hometown, job: person.role.toLowerCase(), me: person.firstName,
-    friend: friend.length ? people[random.pick(friend) - 1].firstName : "Rini", time: partOfDay(time), day: dayName(time),
+    friend: friend.length ? people[random.pick(friend) - 1].firstName : "Rini", time: partOfDay(time, language), day: dayName(time, language),
     ...(person.city.station && { station: person.city.station }),
   };
 };
@@ -84,8 +83,6 @@ export const seedPosts = (db: Database, random: Random, now: number, people: Per
 
     const group = kind === "group" ? groups[nextGroup()] : null;
     const author = kind === "demo" ? people[DEMO_ID - 1] : group ? random.pick(group.members.filter((m) => group.joinedAt.get(m.id)! < at)) : people[nextAuthor()];
-    const slots = slotsOf(random, author, at, people, friends);
-    const location = `${slots.place}, ${slots.city}`;
     const audience: Audience = group ? "public" : kind === "demo" ? random.weighted([["public", 50], ["friends", 46], ["only_me", 4]]) : random.weighted([["public", 52], ["friends", 45], ["only_me", 3]]);
 
     if (kind === "share") {
@@ -94,7 +91,9 @@ export const seedPosts = (db: Database, random: Random, now: number, people: Per
       const sharedPost = ofDemo.length && random.chance(0.06) ? random.pick(ofDemo) : random.pick([...originals].sort((a, b) => b.appeal - a.appeal).slice(0, 160));
       const byFriend = sharedPost.author.id === DEMO_ID ? people[random.pick(friends.of.get(DEMO_ID)!) - 1] : author;
       const shareAudience = random.chance(0.6) ? "public" : "friends";
-      insertPost(id, byFriend.id, null, sharedPost.id, 1, shareAudience, fill(random.pick(SHARE_TEXTS), random, { ...slots }), null, null, null, at, null);
+      const { shareTexts, words } = TEXTS[sharedPost.card.language];
+      const remark = fill(random.pick(shareTexts), random, slotsOf(random, author, at, people, friends, sharedPost.card.language), words);
+      insertPost(id, byFriend.id, null, sharedPost.id, 1, shareAudience, remark, null, null, null, at, null);
       posts.push({ id, author: byFriend, group: null, audience: shareAudience, sharedPost, card: sharedPost.card, slots: { ...sharedPost.slots }, hasPhotos: false, at, appeal: popularity(random, 0.8) * 0.45 });
       return;
     }
@@ -102,17 +101,19 @@ export const seedPosts = (db: Database, random: Random, now: number, people: Per
     const isNear = author.id === DEMO_ID || friends.are(author.id, DEMO_ID) || group?.members[0].id === DEMO_ID;
     const deck = group ? groupDecks.get(group)! : isNear ? nearDeck : farDeck;
     const card = deck.draw(author, at, (s) => told.get(author.id)!.has(s) || (isNear && recentlyNear.includes(s)));
-    const { story, topic, topicId } = card;
+    const { story, topic, topicId, language } = card;
+    const slots = slotsOf(random, author, at, people, friends, language);
+    const { toneClosings, words } = TEXTS[language];
     told.get(author.id)!.add(story);
     if (isNear && recentlyNear.push(story) > MEMORY) recentlyNear.shift();
-    const hasClosing = story.text.length > 60 && topicId !== "english" && topicId !== "groupTalk" && random.chance(0.32);
-    const closing = hasClosing ? `[ |\n\n]${random.pick(TONE_CLOSINGS[story.tone ?? topic.tone])}` : "";
+    const hasClosing = story.text.length > 60 && topicId !== "groupTalk" && random.chance(0.32);
+    const closing = hasClosing ? `[ |\n\n]${random.pick(toneClosings[story.tone ?? topic.tone])}` : "";
     // Try a few wordings before accepting one that was used before.
     const before = { ...slots };
-    let text = fill(story.text + closing, random, slots);
+    let text = fill(story.text + closing, random, slots, words);
     for (let attempt = 0; attempt < 6 && texts.has(text); attempt++) {
       for (const key of Object.keys(slots)) if (!(key in before)) delete slots[key];
-      text = fill(story.text + closing, random, slots);
+      text = fill(story.text + closing, random, slots, words);
     }
     texts.add(text);
 
@@ -122,7 +123,7 @@ export const seedPosts = (db: Database, random: Random, now: number, people: Per
     const feelings = story.feelings ?? topic.feelings;
     const feeling = !background && feelings.length && random.chance(0.24) ? random.pick(feelings) : null;
     const editedAt = random.chance(0.04) && now - at > HOUR ? at + random.int(2, 50) * MINUTE : null;
-    insertPost(id, author.id, group?.id ?? null, null, 0, audience, text, background, feeling, !background && random.chance(photoCount ? 0.34 : 0.07) ? location : null, at, editedAt);
+    insertPost(id, author.id, group?.id ?? null, null, 0, audience, text, background, feeling, !background && random.chance(photoCount ? 0.34 : 0.07) ? `${slots.place}, ${slots.city}` : null, at, editedAt);
 
     const portrait = random.chance(0.3);
     for (let position = 0; position < photoCount; position++) {

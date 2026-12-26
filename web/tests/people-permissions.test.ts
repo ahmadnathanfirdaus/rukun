@@ -26,34 +26,34 @@ const ask = async (title: string) => {
 describe("permissions page", () => {
   it("lists what Rukun uses and why, and asks for one thing at a time", async () => {
     const permissions = await open({ camera: "granted" });
-    expect(["Kamera", "Mikrofon", "Lokasi", "Notifikasi"].map(status)).toEqual(["Diizinkan", "Belum diizinkan", "Belum diizinkan", "Belum diizinkan"]);
-    expect(item("Mikrofon").textContent).toContain("pesan suara");
-    expect([item("Kamera").querySelector("button"), permissions.asked]).toEqual([null, []]);
-    await ask("Mikrofon");
-    expect([permissions.asked, status("Mikrofon")]).toEqual([["microphone"], "Diizinkan"]);
+    expect(["Camera", "Microphone", "Location", "Notifications"].map(status)).toEqual(["Allowed", "Not allowed yet", "Not allowed yet", "Not allowed yet"]);
+    expect(item("Microphone").textContent).toContain("voice messages");
+    expect([item("Camera").querySelector("button"), permissions.asked]).toEqual([null, []]);
+    await ask("Microphone");
+    expect([permissions.asked, status("Microphone")]).toEqual([["microphone"], "Allowed"]);
   });
 
   it("explains what to do after a refusal, and follows the settings of the browser", async () => {
     const permissions = await open();
     permissions.answer("geolocation", "dismissed");
-    await ask("Lokasi");
-    expect([status("Lokasi"), item("Lokasi").textContent!.includes("Anda bisa mencobanya lagi")]).toEqual(["Belum diizinkan", true]);
+    await ask("Location");
+    expect([status("Location"), item("Location").textContent!.includes("You can try again")]).toEqual(["Not allowed yet", true]);
     permissions.answer("geolocation", "denied");
-    await ask("Lokasi");
-    expect([status("Lokasi"), item("Lokasi").querySelector("button")]).toEqual(["Diblokir", null]);
-    expect(item("Lokasi").textContent).toContain("ikon di sebelah alamat situs");
+    await ask("Location");
+    expect([status("Location"), item("Location").querySelector("button")]).toEqual(["Blocked", null]);
+    expect(item("Location").textContent).toContain("icon next to the address of the site");
     permissions.set("geolocation", "granted");
     await settle(10);
-    expect(status("Lokasi")).toBe("Diizinkan");
+    expect(status("Location")).toBe("Allowed");
   });
 
   it("says why something is not supported", async () => {
     await open({ notifications: "unsupported" });
-    expect([status("Notifikasi"), item("Notifikasi").querySelector("button")]).toEqual(["Belum tersedia", null]);
-    expect(item("Notifikasi").textContent).toContain("tambahkan Rukun ke layar utama");
+    expect([status("Notifications"), item("Notifications").querySelector("button")]).toEqual(["Not available yet", null]);
+    expect(item("Notifications").textContent).toContain("add Rukun to the home screen");
     screen!.dispose();
     restoreBrowser();
     await open({}, { insecure: true });
-    expect([status("Kamera"), item("Kamera").textContent!.includes("https")]).toEqual(["Tidak didukung", true]);
+    expect([status("Camera"), item("Camera").textContent!.includes("https")]).toEqual(["Not supported", true]);
   });
 });

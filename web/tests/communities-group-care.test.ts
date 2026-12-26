@@ -50,7 +50,7 @@ const button = (label: string) => [...screen!.container.querySelectorAll("button
 describe("looking after a group", () => {
   it("is only for its admins", async () => {
     await open("members", setup(fakeCare(), group({ membership: "member" })));
-    expect(text()).toContain("Halaman ini untuk admin grup");
+    expect(text()).toContain("This page is for admins of the group");
     expect(parseCareTab("everything")).toBe("members");
   });
 
@@ -59,13 +59,13 @@ describe("looking after a group", () => {
     expect(care.members.mock.lastCall!.slice(0, 2)).toEqual(["bikes", { search: "", role: "all", sort: "joined", descending: true, page: 1, pageSize: 20 }]);
     expect(text()).toContain("Person 2");
     // Nobody removes themselves by accident.
-    expect([button("Pilihan untuk Person 1"), button("Pilihan untuk Person 2") !== undefined]).toEqual([undefined, true]);
-    button("Pilihan untuk Person 2").click();
+    expect([button("Options for Person 1"), button("Options for Person 2") !== undefined]).toEqual([undefined, true]);
+    button("Options for Person 2").click();
     flushSync();
-    [...screen!.container.querySelectorAll<HTMLElement>("[role=menuitem]")].find((i) => i.textContent === "Keluarkan dari grup")!.click();
+    [...screen!.container.querySelectorAll<HTMLElement>("[role=menuitem]")].find((i) => i.textContent === "Take out of the group")!.click();
     flushSync();
-    expect([text().includes("Keluarkan Person 2?"), care.removeMembers.mock.calls.length]).toEqual([true, 0]);
-    [...screen!.container.querySelectorAll<HTMLElement>("dialog[open] button")].find((b) => b.textContent === "Keluarkan dari grup")!.click();
+    expect([text().includes("Take Person 2 out?"), care.removeMembers.mock.calls.length]).toEqual([true, 0]);
+    [...screen!.container.querySelectorAll<HTMLElement>("dialog[open] button")].find((b) => b.textContent === "Take out of the group")!.click();
     await settle();
     expect([care.removeMembers.mock.lastCall, notify.mock.lastCall]).toEqual([["bikes", [2]], ["members_removed"]]);
   });
@@ -86,7 +86,7 @@ describe("looking after a group", () => {
   it("closes all reports about a post with one decision, and says when another admin was faster", async () => {
     const { vm, care, notify } = await open("reports");
     expect(text()).toContain("Words of 1");
-    button("Hapus kiriman").click();
+    button("Remove post").click();
     await settle();
     expect([care.decide.mock.lastCall, vm.openReports.items.map((r) => r.id), notify.mock.lastCall]).toEqual([["bikes", 1, "removed"], [3], ["report_removed"]]);
     care.decide.mockRejectedValueOnce(new ReportClosedError());
@@ -97,7 +97,7 @@ describe("looking after a group", () => {
 
   it("tells what happened", async () => {
     await open("history");
-    expect(text()).toContain("Person 1 mengeluarkan Person 9");
+    expect(text()).toContain("Person 1 took Person 9 out");
   });
 
   it("only sends what was changed, and shows what the server did not accept at its field", async () => {
@@ -108,11 +108,11 @@ describe("looking after a group", () => {
     name.value = "Morning Rides";
     name.dispatchEvent(new Event("input", { bubbles: true }));
     flushSync();
-    button("Simpan perubahan").click();
+    button("Save changes").click();
     screen!.container.querySelector("form")!.dispatchEvent(new Event("submit", { cancelable: true }));
     await settle();
     expect(care.update.mock.lastCall).toEqual(["bikes", { name: "Morning Rides" }]);
-    expect([name.getAttribute("aria-invalid"), text().includes("Sudah dipakai. Coba yang lain.")]).toEqual(["true", true]);
+    expect([name.getAttribute("aria-invalid"), text().includes("Already taken. Try another one.")]).toEqual(["true", true]);
   });
 });
 

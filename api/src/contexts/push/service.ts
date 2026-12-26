@@ -5,7 +5,7 @@ import type { AppEvent } from "../../shared/app-events.ts";
 import { ValidationFailed } from "../../shared/http/errors.ts";
 import type { RealtimeHub } from "../../shared/realtime/hub.ts";
 import type { Counts } from "../notifications/counts.ts";
-import { messagePayload, notificationPayload, type PushContent } from "./content.ts";
+import { isLanguage, messagePayload, notificationPayload, type PushContent } from "./content.ts";
 import { encryptPayload } from "./encryption.ts";
 import { parseEndpoint } from "./endpoints.ts";
 import type { Queue } from "./queue.ts";
@@ -87,7 +87,8 @@ export const createPushService = ({ repository, realtime, counts, config, send, 
       const keys = (input.keys ?? {}) as Record<string, unknown>;
       const [p256dh, auth] = [decode(keys.p256dh, 65), decode(keys.auth, 16)];
       if (p256dh?.[0] !== 4 || !auth || !isUsable(p256dh, auth)) throw new ValidationFailed({ keys: input.keys == null ? "required" : "invalid" });
-      const isSaved = repository.save({ userId, sessionHash, endpoint, p256dh: p256dh.toString("base64url"), auth: auth.toString("base64url") }, MAX_DEVICES);
+      if (input.language !== undefined && !isLanguage(input.language)) throw new ValidationFailed({ language: "invalid" });
+      const isSaved = repository.save({ userId, sessionHash, language: input.language ?? null, endpoint, p256dh: p256dh.toString("base64url"), auth: auth.toString("base64url") }, MAX_DEVICES);
       if (!isSaved) throw new ValidationFailed({ endpoint: "taken" });
     },
     unsubscribe: (userId: number, input: Record<string, unknown>): void => {
@@ -102,16 +103,14 @@ export const createPushService = ({ repository, realtime, counts, config, send, 
         const message = devices.length ? repository.message(messageId) : null;
         if (!message) return;
         const unread = repository.unreadReceivers(messageId);
-        const payload = messagePayload(message);
-        for (const device of devices) if (unread.has(device.userId)) enqueue(() => deliver(device, payload, "high"));
+        for (const device of devices) if (unread.has(device.userId)) enqueue(() => deliver(device, messagePayload(message, device.language), "high"));
       }),
     announceNotification: ({ userId, read }: Extract<AppEvent, { type: "notification.created" }>): void =>
       enqueue(async () => {
         const devices = devicesOf([userId]);
         const notification = devices.length ? read() : null;
         if (!notification) return;
-        const payload = notificationPayload(notification);
-        for (const device of devices) enqueue(() => deliver(device, payload, "normal"));
+        for (const device of devices) enqueue(() => deliver(device, notificationPayload(notification, device.language), "normal"));
       }),
   };
 };

@@ -19,7 +19,7 @@ const addGroup = (isPrivate: boolean) => {
 const join = (group: { id: number }, userId: number, role = "member") =>
   void api.db.query("INSERT INTO group_members VALUES (?, ?, ?, 1)").run(group.id, userId, role);
 const addMedia = (ownerId: number, kind = "image") =>
-  api.insert("media", { owner_id: ownerId, kind, url: `/m/${++count}.jpg`, width: 4, height: 3, alt: "Foto", created_at: 1 });
+  api.insert("media", { owner_id: ownerId, kind, url: `/m/${++count}.jpg`, width: 4, height: 3, alt: "Photo", created_at: 1 });
 const usernameOf = (id: number) => api.db.query<{ username: string }, [number]>("SELECT username FROM users WHERE id = ?").get(id)!.username;
 const idsOf = (response: { body: { items: Post[] } }) => response.body.items.map((p) => p.id);
 
@@ -149,7 +149,7 @@ describe("post visibility", () => {
 describe("hydrating posts", () => {
   test("builds the full post and keeps the order", async () => {
     const [author, viewer, other] = [api.addUser("Sari Dewi"), api.addUser(), api.addUser()];
-    const post = api.addPost(author, { text: "Pagi", background: null, feeling: "happy", location: "Bandung", created_at: 1000, edited_at: 2000 });
+    const post = api.addPost(author, { text: "Morning", background: null, feeling: "happy", location: "Bandung", created_at: 1000, edited_at: 2000 });
     const second = api.addPost(author);
     const [m1, m2] = [addMedia(author), addMedia(author)];
     api.db.query("INSERT INTO post_media VALUES (?, 1, ?), (?, 0, ?)").run(post, m1, post, m2);
@@ -165,8 +165,8 @@ describe("hydrating posts", () => {
     expect(hydrate([post], viewer)[0]).toEqual({
       id: post,
       author: { id: author, username: usernameOf(author), name: "Sari Dewi", avatarUrl: "/a.svg", isOnline: false },
-      audience: "public", text: "Pagi", background: null, feeling: "happy", location: "Bandung",
-      media: [m2, m1].map((id) => expect.objectContaining({ id, kind: "image", width: 4, height: 3, alt: "Foto" })),
+      audience: "public", text: "Morning", background: null, feeling: "happy", location: "Bandung",
+      media: [m2, m1].map((id) => expect.objectContaining({ id, kind: "image", width: 4, height: 3, alt: "Photo" })),
       group: null, shared: null,
       createdAt: "1970-01-01T00:00:01.000Z", editedAt: "1970-01-01T00:00:02.000Z",
       reactions: { total: 3, top: ["love", "like"], mine: "love" },
@@ -240,10 +240,10 @@ describe("creating posts", () => {
     const author = api.addUser();
     const media = [addMedia(author), addMedia(author, "video")].reverse();
     const { status, body } = await api.call(author, "POST", "/api/posts", {
-      text: "  Liburan  ", audience: "friends", feeling: "excited", location: "Bali", mediaIds: media,
+      text: "  Holiday  ", audience: "friends", feeling: "excited", location: "Bali", mediaIds: media,
     });
     expect(status).toBe(201);
-    expect(body).toMatchObject({ text: "Liburan", audience: "friends", feeling: "excited", location: "Bali", isMine: true, editedAt: null });
+    expect(body).toMatchObject({ text: "Holiday", audience: "friends", feeling: "excited", location: "Bali", isMine: true, editedAt: null });
     expect(body.media.map((m: { id: number }) => m.id)).toEqual(media);
     expect((await api.call(author, "POST", "/api/posts", { text: "Hello", audience: "public", background: "ocean" })).body.background).toBe("ocean");
   });
@@ -253,7 +253,7 @@ describe("creating posts", () => {
     const used = addMedia(author);
     expect((await api.call(author, "POST", "/api/posts", { text: "", audience: "public", mediaIds: [used] })).status).toBe(201);
     const forSale = addMedia(author);
-    const listing = api.insert("listings", { seller_id: author, title: "Meja", price: 1, city: "Solo", category: "home", condition: "good", created_at: 1 });
+    const listing = api.insert("listings", { seller_id: author, title: "Table", price: 1, city: "Solo", category: "home", condition: "good", created_at: 1 });
     api.db.query("INSERT INTO listing_media VALUES (?, 0, ?)").run(listing, forSale);
     const free = addMedia(author);
     const cases: [Record<string, unknown>, Record<string, string>][] = [
@@ -261,10 +261,10 @@ describe("creating posts", () => {
       [{ text: "a".repeat(5001) }, { text: "too_long" }],
       [{ audience: "everyone" }, { audience: "invalid" }],
       [{ audience: undefined }, { audience: "required" }],
-      [{ background: "merah" }, { background: "invalid" }],
+      [{ background: "red" }, { background: "invalid" }],
       [{ background: "ocean", text: "a".repeat(131) }, { text: "too_long" }],
       [{ background: "ocean", mediaIds: [free] }, { background: "invalid" }],
-      [{ feeling: "lapar" }, { feeling: "invalid" }],
+      [{ feeling: "thirsty" }, { feeling: "invalid" }],
       [{ mediaIds: [used] }, { mediaIds: "invalid" }],
       [{ mediaIds: [forSale] }, { mediaIds: "invalid" }],
       [{ mediaIds: [addMedia(other)] }, { mediaIds: "invalid" }],
@@ -299,13 +299,13 @@ describe("creating posts", () => {
     api.befriend(author, friend);
     const closed = addGroup(true);
     join(closed, friend);
-    const original = api.addPost(author, { text: "Asli" });
+    const original = api.addPost(author, { text: "Original" });
     const limited = api.addPost(author, { audience: "friends" });
     const inGroup = api.addPost(author, { group_id: closed.id });
     const share = (viewer: number, sharedPostId: number) => api.call(viewer, "POST", "/api/posts", { text: "", audience: "public", sharedPostId });
 
     const first = await share(friend, original);
-    expect(first.body.shared).toMatchObject({ id: original, text: "Asli", shared: null });
+    expect(first.body.shared).toMatchObject({ id: original, text: "Original", shared: null });
     const second = await share(stranger, first.body.id);
     expect(second.body.shared.id).toBe(original);
     expect((await api.call(author, "GET", `/api/posts/${original}`)).body.shareCount).toBe(2);
@@ -353,7 +353,7 @@ describe("changing posts", () => {
     expect((await patch(plain, { text: null })).body.fields).toEqual({ text: "invalid" });
     expect((await patch(plain, { audience: "x" })).body.fields).toEqual({ audience: "invalid" });
     expect((await patch(colored, { text: "a".repeat(131) })).body.fields).toEqual({ text: "too_long" });
-    const withMedia = await api.call(author, "POST", "/api/posts", { text: "Foto", audience: "public", mediaIds: [addMedia(author)] });
+    const withMedia = await api.call(author, "POST", "/api/posts", { text: "Photo", audience: "public", mediaIds: [addMedia(author)] });
     expect((await patch(withMedia.body.id, { text: "" })).body.text).toBe("");
   });
 

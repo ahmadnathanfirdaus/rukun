@@ -1,0 +1,19 @@
+{
+  "text_size": "Ukuran teks",
+  "text_sample": "Begini teks akan terlihat di Rukun.",
+  "shortcuts": "Pintasan papan tombol",
+  "shortcuts_hint": "Satu tombol seperti / untuk mencari. Tekan ? untuk melihat semuanya.",
+  "alerts_intro": "Berlaku selama Rukun terbuka di perangkat ini. Kabar yang tidak dipilih tetap ada di daftar notifikasi.",
+  "alerts_topics": "Beri tahu saya tentang",
+  "topic_all": "Semua kabar",
+  "topic_messages": "Pesan",
+  "topic_friends": "Permintaan pertemanan dan ulang tahun",
+  "topic_posts": "Tanggapan, komentar, dan kiriman yang dibagikan",
+  "topic_communities": "Grup dan acara",
+  "topic_sales": "Penawaran jual beli",
+  "alerts_sound": "Bunyi untuk pesan baru",
+  "quiet": "Jam tenang",
+  "quiet_hint": "Tanpa bunyi dan pemberitahuan di jam ini.",
+  "quiet_from": "Mulai",
+  "quiet_to": "Sampai"
+}

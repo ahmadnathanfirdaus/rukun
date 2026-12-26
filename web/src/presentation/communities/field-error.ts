@@ -1,5 +1,6 @@
+import { pageLanguage } from "../../resources/locales.ts";
 import { getString } from "../../resources/communities/strings.ts";
-import { pageLanguage, type SayProblem } from "../shared/domain-rules.ts";
+import type { SayProblem } from "../shared/domain-rules.ts";
 
 /** Fields whose problem needs a better explanation than the general one for that code. */
 const SPECIFIC = {

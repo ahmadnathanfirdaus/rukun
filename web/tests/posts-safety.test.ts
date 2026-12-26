@@ -21,9 +21,9 @@ it("a post that cannot be shown leaves the others alone, and can be tried again"
   const log = vi.spyOn(console, "error").mockImplementation(() => {});
   const { screen } = await showFeed([post(1), post(2, { media }), post(3)]);
   expect([screen.container.textContent!.includes("Post 1"), screen.container.textContent!.includes("Post 3")]).toEqual([true, true]);
-  expect(screen.container.textContent).toContain("Kiriman ini tidak bisa ditampilkan.");
+  expect(screen.container.textContent).toContain("This post cannot be shown.");
   media[0] = photo(9);
-  [...screen.container.querySelectorAll("button")].find((b) => b.textContent === "Coba lagi")!.click();
+  [...screen.container.querySelectorAll("button")].find((b) => b.textContent === "Try again")!.click();
   await settle();
   expect(screen.container.textContent).toContain("Post 2");
   screen.dispose();
@@ -36,17 +36,17 @@ it("a post in a group can be reported by members, and not by those who decide ab
   const services = fakeServices({ posts: { report } });
   const { screen } = await showFeed([post(1, { group }), post(2, { group, canDelete: true })], services);
   const items = () => [...screen.container.querySelectorAll<HTMLElement>("[role=menuitem]")];
-  const open = (index: number) => { [...screen.container.querySelectorAll<HTMLElement>("button[aria-label^='Menu kiriman']")][index]!.click(); flushSync(); };
+  const open = (index: number) => { [...screen.container.querySelectorAll<HTMLElement>("button[aria-label^='Menu for the post']")][index]!.click(); flushSync(); };
   open(1);
-  expect(items().map((i) => i.textContent)).not.toContain("Laporkan ke admin grup");
+  expect(items().map((i) => i.textContent)).not.toContain("Report to the group admins");
   open(1);
   open(0);
-  items().find((i) => i.textContent === "Laporkan ke admin grup")!.click();
+  items().find((i) => i.textContent === "Report to the group admins")!.click();
   await settle();
-  const form = screen.container.querySelector("form[aria-label='Laporkan kiriman']")!;
+  const form = screen.container.querySelector("form[aria-label='Report this post']")!;
   form.dispatchEvent(new Event("submit", { cancelable: true }));
   await settle();
-  expect([report.mock.calls.length, form.textContent!.includes("Pilih satu alasan.")]).toEqual([0, true]);
+  expect([report.mock.calls.length, form.textContent!.includes("Choose a reason.")]).toEqual([0, true]);
   form.querySelector<HTMLInputElement>("input[value=unkind]")!.click();
   flushSync();
   form.dispatchEvent(new Event("submit", { cancelable: true }));
@@ -58,8 +58,8 @@ it("a post in a group can be reported by members, and not by those who decide ab
 it("a post is saved from its card", async () => {
   const setSaved = vi.fn(async () => true);
   const { screen } = await showFeed([post(1)], fakeServices({ posts: { setSaved } }));
-  click(screen.container, "Simpan kiriman Person 2");
+  click(screen.container, "Save the post by Person 2");
   await settle();
-  expect([setSaved.mock.lastCall, byName(screen.container, "Simpan kiriman Person 2").getAttribute("aria-pressed")]).toEqual([[1, true], "true"]);
+  expect([setSaved.mock.lastCall, byName(screen.container, "Save the post by Person 2").getAttribute("aria-pressed")]).toEqual([[1, true], "true"]);
   screen.dispose();
 });

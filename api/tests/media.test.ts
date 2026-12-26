@@ -25,7 +25,7 @@ const turnedJpeg = (orientation: number) => bytes(
   [0xff, 0xd8, 0xff, 0xe1, 0, 34], "Exif\0\0", "MM", [0, 42, 0, 0, 0, 8, 0, 1, 0x01, 0x12, 0, 3, 0, 0, 0, 1, 0, orientation, 0, 0, 0, 0, 0, 0], frame,
 );
 
-const upload = (content: Uint8Array<ArrayBuffer> | string, { name = "foto.png", type = "image/png", alt }: { name?: string; type?: string; alt?: string } = {}) => {
+const upload = (content: Uint8Array<ArrayBuffer> | string, { name = "photo.png", type = "image/png", alt }: { name?: string; type?: string; alt?: string } = {}) => {
   const form = new FormData();
   form.set("file", new File([content], name, { type }));
   if (alt !== undefined) form.set("alt", alt);
@@ -65,11 +65,11 @@ describe("removing metadata", () => {
     const scan = bytes([0xff, 0xda, 0, 3, 0, 0x11, 0xff, 0, 0x22, 0xff, 0xd0, 0x33]);
     const turned = turnedJpeg(6);
     const photo = Buffer.concat([
-      turned.slice(0, 38), segment(0xe1, "http://ns.adobe.com/xap GPSrahasia"), segment(0xed, "IPTCrahasia"), segment(0xfe, "rahasia"),
+      turned.slice(0, 38), segment(0xe1, "http://ns.adobe.com/xap GPSprivate"), segment(0xed, "IPTCprivate"), segment(0xfe, "private"),
       segment(0xe2, "ICC_PROFILE color"), segment(0xe2, "MPF secrets"), turned.slice(38), scan, bytes([0xff, 0xd9]), turned, bytes("secrets"),
     ]);
     const clean = stripMetadata(photo, "jpeg");
-    expect(has(clean, "rahasia")).toBe(false);
+    expect(has(clean, "private")).toBe(false);
     expect(has(clean, "ICC_PROFILE color")).toBe(true);
     expect(Buffer.from(clean).includes(scan)).toBe(true);
     expect(readImageInfo(clean)).toEqual({ type: "jpeg", width: 300, height: 400 });
@@ -78,22 +78,22 @@ describe("removing metadata", () => {
   });
 
   test("drops PNG and WebP metadata", () => {
-    const picture = Buffer.concat([png, bytes([9, 9, 9, 9]), chunk("tEXt", "rahasia"), chunk("eXIf", "rahasia"), chunk("IDAT", "piksel"), chunk("IEND", ""), bytes("secrets")]);
+    const picture = Buffer.concat([png, bytes([9, 9, 9, 9]), chunk("tEXt", "private"), chunk("eXIf", "private"), chunk("IDAT", "pixels"), chunk("IEND", ""), bytes("secrets")]);
     const cleanPng = stripMetadata(picture, "png");
-    expect([has(cleanPng, "rahasia"), has(cleanPng, "piksel")]).toEqual([false, true]);
+    expect([has(cleanPng, "private"), has(cleanPng, "pixels")]).toEqual([false, true]);
 
-    const extended = Buffer.concat([webp("VP8X", [0x0c, 0, 0, 0, 0x1f, 0x03, 0, 0x57, 0x02, 0]), bytes("VP8 ", [4, 0, 0, 0], "gbr!", "EXIF", [7, 0, 0, 0], "rahasia", [0])]);
+    const extended = Buffer.concat([webp("VP8X", [0x0c, 0, 0, 0, 0x1f, 0x03, 0, 0x57, 0x02, 0]), bytes("VP8 ", [4, 0, 0, 0], "img!", "EXIF", [7, 0, 0, 0], "private", [0])]);
     const cleanWebp = Buffer.from(stripMetadata(extended, "webp"));
-    expect([has(cleanWebp, "rahasia"), has(cleanWebp, "gbr!"), cleanWebp[20]]).toEqual([false, true, 0]);
+    expect([has(cleanWebp, "private"), has(cleanWebp, "img!"), cleanWebp[20]]).toEqual([false, true, 0]);
     expect(cleanWebp.readUInt32LE(4)).toBe(cleanWebp.length - 8);
   });
 });
 
 describe("uploads", () => {
   test("stores the file under a random name and serves it safely", async () => {
-    const { status, body } = await upload(png, { name: "../../jahat.html", type: "text/html", alt: " Pantai " });
+    const { status, body } = await upload(png, { name: "../../evil.html", type: "text/html", alt: " Beach " });
     expect(status).toBe(201);
-    expect(body).toEqual({ id: expect.any(Number), kind: "image", url: expect.stringMatching(/^\/media\/uploads\/[0-9a-f-]{36}\.png$/), width: 1920, height: 1080, alt: "Pantai", mimeType: "image/png", sizeBytes: png.length });
+    expect(body).toEqual({ id: expect.any(Number), kind: "image", url: expect.stringMatching(/^\/media\/uploads\/[0-9a-f-]{36}\.png$/), width: 1920, height: 1080, alt: "Beach", mimeType: "image/png", sizeBytes: png.length });
     expect(readdirSync(api.config.uploadsPath)).toEqual([body.url.split("/").at(-1)]);
 
     const served = await api.call(user, "GET", body.url);
@@ -111,7 +111,7 @@ describe("uploads", () => {
   });
 
   test("decides the type by content", async () => {
-    expect((await upload(gif, { name: "foto.png" })).body.url).toEndWith(".gif");
+    expect((await upload(gif, { name: "photo.png" })).body.url).toEndWith(".gif");
     const svg = "<svg xmlns='http://www.w3.org/2000/svg'><script>alert(1)</script></svg>";
     for (const type of ["image/svg+xml", "image/png"]) expect((await upload(svg, { type })).body.fields).toEqual({ file: "invalid" });
   });
@@ -124,7 +124,8 @@ describe("uploads", () => {
     const large = new Uint8Array(10 * 1024 * 1024 + 1);
     large.set(png);
     expect((await upload(large)).body.fields).toEqual({ file: "too_long" });
-    expect((await upload(large.slice(0, -1))).status).toBe(201);
+    // With the body, so that a refusal says what was wrong.
+    expect(await upload(large.slice(0, -1))).toMatchObject({ status: 201, body: { kind: "image" } });
     expect((await api.call(null, "POST", "/api/media", new FormData())).status).toBe(401);
   });
 
@@ -135,8 +136,8 @@ describe("uploads", () => {
   });
 
   test("never leaves the uploads folder", async () => {
-    writeFileSync(join(api.config.uploadsPath, "rahasia.txt"), "rahasia");
-    for (const name of ["rahasia.txt", "..%2F..%2Fetc%2Fpasswd", "%2e%2e%2fpackage.json", "..%5Cpackage.json", `${crypto.randomUUID()}.png`, `${crypto.randomUUID()}.png%00.svg`]) {
+    writeFileSync(join(api.config.uploadsPath, "private.txt"), "private");
+    for (const name of ["private.txt", "..%2F..%2Fetc%2Fpasswd", "%2e%2e%2fpackage.json", "..%5Cpackage.json", `${crypto.randomUUID()}.png`, `${crypto.randomUUID()}.png%00.svg`]) {
       expect((await api.call(user, "GET", `/media/uploads/${name}`)).status).toBe(404);
     }
   });

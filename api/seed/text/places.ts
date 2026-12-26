@@ -36,27 +36,28 @@ export const HOMETOWNS = [
 ] as const;
 
 /** Invented schools and employers; "{city}" becomes the city they are in. */
-export const UNIVERSITIES = ["Universitas Nusa Cendekia", "Institut Seni Kencana", "Politeknik Karya Mandala", "Universitas Tirta Bangsa", "Sekolah Tinggi Bahasa Pelita", "Universitas Bumi Lestari", "Politeknik Bahari Utama", "Universitas Samudra Raya"] as const;
-export const HIGH_SCHOOLS = ["SMA Harapan {city}", "SMK Karya Bakti {city}", "SMA Tunas Bangsa {city}"] as const;
+export const UNIVERSITIES = ["Nusa Cendekia University", "Kencana Institute of the Arts", "Karya Mandala Polytechnic", "Tirta Bangsa University", "Pelita College of Languages", "Bumi Lestari University", "Bahari Utama Polytechnic", "Samudra Raya University"] as const;
+export const HIGH_SCHOOLS = ["Harapan High School {city}", "Karya Bakti Vocational School {city}", "Tunas Bangsa High School {city}"] as const;
 export const EMPLOYERS: readonly { name: string; roles: readonly string[] }[] = [
-  { name: "SD Pelita {city}", roles: ["Guru kelas", "Guru olahraga", "Guru musik", "Staf tata usaha"] },
-  { name: "Klinik Sehat Bersama {city}", roles: ["Perawat", "Bidan", "Apoteker", "Petugas pendaftaran"] },
-  { name: "Gudang Lintas Pulau {city}", roles: ["Pengemudi", "Staf gudang", "Kepala regu"] },
-  { name: "Studio Garis Lurus", roles: ["Desainer grafis", "Ilustrator", "Fotografer"] },
-  { name: "Kedai Teras {city}", roles: ["Barista", "Juru masak", "Pengelola kedai"] },
-  { name: "Bengkel Maju Terus", roles: ["Mekanik", "Kasir", "Kepala bengkel"] },
-  { name: "Perpustakaan Kota {city}", roles: ["Pustakawan", "Staf kegiatan anak"] },
-  { name: "Koperasi Tani Makmur {city}", roles: ["Penyuluh pertanian", "Staf keuangan", "Petugas lapangan"] },
-  { name: "Pabrik Tekstil Benang Emas", roles: ["Operator mesin", "Pengawas mutu", "Penjahit"] },
-  { name: "Kreasi Kode Nusantara", roles: ["Pengembang web", "Penguji aplikasi", "Analis data"] },
-  { name: "Penginapan Melati {city}", roles: ["Resepsionis", "Juru masak", "Pemandu wisata"] },
-  { name: "Radio Suara {city}", roles: ["Penyiar", "Teknisi siaran", "Reporter"] },
+  { name: "Pelita Primary School {city}", roles: ["Class teacher", "Sports teacher", "Music teacher", "School secretary"] },
+  { name: "Sehat Bersama Clinic {city}", roles: ["Nurse", "Midwife", "Pharmacist", "Receptionist"] },
+  { name: "Lintas Pulau Logistics {city}", roles: ["Driver", "Warehouse worker", "Team leader"] },
+  { name: "Garis Lurus Studio", roles: ["Graphic designer", "Illustrator", "Photographer"] },
+  { name: "Teras Coffee {city}", roles: ["Barista", "Cook", "Café manager"] },
+  { name: "Maju Terus Garage", roles: ["Mechanic", "Cashier", "Workshop manager"] },
+  { name: "{city} City Library", roles: ["Librarian", "Children's program assistant"] },
+  { name: "Tani Makmur Cooperative {city}", roles: ["Farming adviser", "Bookkeeper", "Field officer"] },
+  { name: "Benang Emas Textiles", roles: ["Machine operator", "Quality inspector", "Tailor"] },
+  { name: "Kreasi Kode Nusantara", roles: ["Web developer", "App tester", "Data analyst"] },
+  { name: "Melati Guesthouse {city}", roles: ["Receptionist", "Cook", "Tour guide"] },
+  { name: "Radio Suara {city}", roles: ["Radio host", "Sound technician", "Reporter"] },
 ];
-export const OWN_BUSINESSES = ["Usaha katering rumahan", "Penjahit rumahan", "Toko kelontong keluarga", "Petani sayur", "Nelayan", "Tukang kayu", "Penulis lepas", "Budi daya ikan hias", "Warung makan", "Jasa foto acara"] as const;
+export const OWN_BUSINESSES = ["Home caterer", "Tailor working from home", "Family grocery shop", "Vegetable farmer", "Fisherman", "Carpenter", "Freelance writer", "Ornamental fish breeder", "Runs a small eatery", "Event photographer"] as const;
+export const STUDENT = "Student";
 
-export const DEMO_BIO = "Bikin situs di siang hari, menyelamatkan tanaman di sore hari. Suka kereta, buku bekas, dan {snack}.";
+export const DEMO_BIO = "Builds websites by day, rescues houseplants by night. Likes trains, second-hand books, and {snack}.";
 export const BIOS = [
-  "Pecinta kopi tubruk dan obrolan panjang.", "Pelan-pelan, yang penting jalan.", "Ibu dua anak, tukang masak satu gang.", "Penikmat kereta malam.", "Belajar terus, salah tidak apa-apa.", "Rumahnya di {city}, hatinya di {hometown}.", "Suka kucing, pasrah pada kucing.", "Menanam cabai, memanen sabar.",
-  "Pemain cadangan yang selalu siap.", "Percaya bahwa sambal menyelesaikan banyak hal.", "Jalan kaki, foto langit, pulang.", "Sedang membaca terlalu banyak buku sekaligus.", "Tertawa dulu, serius kemudian.", "Anak {hometown} yang merantau ke {city}.", "Warga biasa dengan jemuran yang sering kehujanan.", "Cari saya di lapangan tiap Sabtu sore.",
-  "Bukan siapa-siapa, tapi hafal semua tukang bakso.", "Teman bicara yang baik, penyimpan rahasia yang lumayan.", "Learning something new every week.", "Hidup sederhana, makan enak.", "", "", "",
+  "Black coffee and long conversations.", "Slowly, but I'm getting there.", "Mom of two, cook for the whole street.", "Night train enthusiast.", "Always learning, often wrong.", "House in {city}, heart in {hometown}.", "Likes cats. The cats decide the rest.", "I plant chilies and harvest patience.",
+  "The substitute who's always ready.", "Believes sambal solves most things.", "Walks, takes pictures of the sky, goes home.", "Reading too many books at the same time.", "Laugh first, be serious later.", "From {hometown}, lost in {city}.", "Ordinary person whose laundry always gets rained on.", "Find me on the field every Saturday afternoon.",
+  "Nobody special, but I know every bakso cart in town.", "Good listener, decent keeper of secrets.", "Learning something new every week.", "Simple life, good food.", "", "", "",
 ] as const;

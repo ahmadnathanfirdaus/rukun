@@ -11,7 +11,7 @@ const addEvent = (host_id: number, startsIn: number, hours = 2): number => {
   const starts_at = Date.now() + startsIn * HOUR;
   return api.insert("events", { host_id, title: `Event ${startsIn}`, cover_url: "/e.svg", place: "Bandung", starts_at, ends_at: starts_at + hours * HOUR });
 };
-const input = () => ({ title: "Kerja bakti", description: "Bawa sapu", startsAt: at(24), endsAt: at(26), place: "Balai RW" });
+const input = () => ({ title: "Clean-up day", description: "Bring a broom", startsAt: at(24), endsAt: at(26), place: "Community hall" });
 
 describe("lists", () => {
   test("upcoming goes by start and includes what is going on, past is newest first", async () => {
@@ -36,7 +36,7 @@ describe("lists", () => {
   test("events starting at the same time are not lost between pages", async () => {
     const me = api.addUser();
     const starts_at = Date.now() + HOUR;
-    const ids = [1, 2, 3].map(() => api.insert("events", { host_id: me, title: "Sama", cover_url: "", place: "x", starts_at, ends_at: starts_at + 1 }));
+    const ids = [1, 2, 3].map(() => api.insert("events", { host_id: me, title: "Same", cover_url: "", place: "x", starts_at, ends_at: starts_at + 1 }));
     const first = (await api.call(me, "GET", "/api/events?limit=2")).body;
     const second = (await api.call(me, "GET", `/api/events?limit=2&cursor=${first.nextCursor}`)).body;
     expect([...first.items, ...second.items].map((e) => e.id)).toEqual(ids);
@@ -57,7 +57,7 @@ describe("one event", () => {
     const me = api.addUser("Ani");
     const { status, body } = await api.call(me, "POST", "/api/events", input());
     expect(status).toBe(201);
-    expect(body).toMatchObject({ title: "Kerja bakti", place: "Balai RW", host: { id: me }, goingCount: 1, interestedCount: 0, myResponse: "going", friendsGoing: [] });
+    expect(body).toMatchObject({ title: "Clean-up day", place: "Community hall", host: { id: me }, goingCount: 1, interestedCount: 0, myResponse: "going", friendsGoing: [] });
     expect(body.coverUrl).toMatch(/^\/media\/generated\/event\/\d+\.svg$/);
     expect((await api.call(me, "GET", `/api/events/${body.id}`)).body).toEqual(body);
   });
@@ -89,7 +89,7 @@ describe("one event", () => {
     expect((await respond("going")).body).toMatchObject({ id, goingCount: 1, interestedCount: 0, myResponse: "going" });
     expect((await respond("interested")).body).toMatchObject({ goingCount: 0, interestedCount: 1, myResponse: "interested" });
     expect((await respond(null)).body).toMatchObject({ goingCount: 0, interestedCount: 0, myResponse: null });
-    expect((await respond("mungkin")).body.fields).toEqual({ response: "invalid" });
+    expect((await respond("maybe")).body.fields).toEqual({ response: "invalid" });
     expect((await api.call(me, "PUT", `/api/events/${id}/response`, {})).status).toBe(422);
     expect((await api.call(me, "PUT", "/api/events/99999/response", { response: "going" })).status).toBe(404);
   });
@@ -163,7 +163,7 @@ describe("calendar", () => {
 describe("guests", () => {
   test("count as going, and only come along with somebody who goes", async () => {
     const [host, guest] = [api.addUser(), api.addUser()];
-    const event = (await api.call(host, "POST", "/api/events", { title: "Arisan", place: "Rumah", startsAt: new Date(Date.now() + 86_400_000).toISOString(), endsAt: null })).body;
+    const event = (await api.call(host, "POST", "/api/events", { title: "Lunch", place: "Home", startsAt: new Date(Date.now() + 86_400_000).toISOString(), endsAt: null })).body;
     const respond = async (body: unknown) => (await api.call(guest, "PUT", `/api/events/${event.id}/response`, body));
     expect((await respond({ response: "going", guests: 3 })).body).toMatchObject({ goingCount: 5, myGuests: 3 });
     expect((await respond({ response: "going" })).body).toMatchObject({ goingCount: 2, myGuests: 0 });

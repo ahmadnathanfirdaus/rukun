@@ -99,7 +99,7 @@ describe("registration", () => {
     expect(usernameBase("a".repeat(39) + " b")).toBe("a".repeat(39));
     expect(pickUsername("budi", new Set())).toBe("budi");
     expect(pickUsername("budi", new Set(["budi", "budi.2", "budi.4"]))).toBe("budi.3");
-    for (const path of ["en", "id", "friends", "search", "settings", "messages", "notifications", "groups", "events", "marketplace", "posts", "saved", "api", "media", "ws"]) {
+    for (const path of ["id", "friends", "search", "settings", "messages", "notifications", "groups", "events", "marketplace", "posts", "saved", "api", "media", "ws"]) {
       expect(pickUsername(path, new Set())).toBe(`${path}.2`);
     }
   });
@@ -260,7 +260,7 @@ describe("password", () => {
     const id = await addAccount("keep@example.test");
     const change = async (body: unknown) => (await api.call(id, "PUT", "/api/me/password", body)).body.fields;
     expect(await change({ current: "wrong", next: "the new password" })).toEqual({ current: "wrong" });
-    expect(await change({ current: PASSWORD, next: "pendek" })).toEqual({ next: "too_short" });
+    expect(await change({ current: PASSWORD, next: "short" })).toEqual({ next: "too_short" });
     expect(await change({})).toEqual({ current: "required", next: "required" });
     expect((await api.call(null, "PUT", "/api/me/password", {})).status).toBe(401);
   });
@@ -288,9 +288,9 @@ describe("profile", () => {
   });
 
   test("a pending request does not reveal the birthday", async () => {
-    const [a, b] = [api.addUser(), api.addUser("Tertutup", { username: "tertutup", birthday: "1990-01-02" })];
+    const [a, b] = [api.addUser(), api.addUser("Hidden", { username: "hidden", birthday: "1990-01-02" })];
     await api.call(a, "PUT", `/api/friends/${b}`);
-    expect((await api.call(a, "GET", "/api/users/tertutup")).body).toMatchObject({ relationship: "request_sent", birthday: null });
+    expect((await api.call(a, "GET", "/api/users/hidden")).body).toMatchObject({ relationship: "request_sent", birthday: null });
   });
 
   test("updates only what was sent", async () => {
@@ -320,26 +320,26 @@ describe("photos", () => {
   const addPhotos = (author: number, count: number, row: Record<string, unknown> = {}, kind = "image") => {
     const post_id = api.addPost(author, row);
     return Array.from({ length: count }, (_, position) => {
-      const media_id = api.insert("media", { owner_id: author, kind, url: `/media/uploads/${post_id}-${position}.webp`, width: 1, height: 1, alt: `Foto ${position}`, created_at: 1 });
+      const media_id = api.insert("media", { owner_id: author, kind, url: `/media/uploads/${post_id}-${position}.webp`, width: 1, height: 1, alt: `Photo ${position}`, created_at: 1 });
       api.db.query("INSERT INTO post_media (post_id, position, media_id) VALUES (?, ?, ?)").run(post_id, position, media_id);
       return media_id;
     });
   };
 
   test("only those the viewer may see, newest first", async () => {
-    const [author, friend, stranger] = [api.addUser("Foto", { username: "foto" }), api.addUser(), api.addUser()];
+    const [author, friend, stranger] = [api.addUser("Photo", { username: "photo" }), api.addUser(), api.addUser()];
     api.befriend(author, friend);
     const open = addPhotos(author, 2, { created_at: 100 });
     const close = addPhotos(author, 1, { created_at: 300, audience: "friends" });
     const own = addPhotos(author, 1, { created_at: 200, audience: "only_me" });
     addPhotos(author, 1, { created_at: 400 }, "video");
     addPhotos(friend, 1);
-    const seenBy = async (id: number) => (await api.call(id, "GET", "/api/users/foto/photos")).body.items.map((p: any) => p.id);
+    const seenBy = async (id: number) => (await api.call(id, "GET", "/api/users/photo/photos")).body.items.map((p: any) => p.id);
     expect(await seenBy(author)).toEqual([...close, ...own, ...open]);
     expect(await seenBy(friend)).toEqual([...close, ...open]);
     expect(await seenBy(stranger)).toEqual(open);
-    const [first] = (await api.call(stranger, "GET", "/api/users/foto/photos")).body.items;
-    expect(first).toEqual({ id: open[0], postId: expect.any(Number), url: expect.stringContaining("/media/uploads/"), alt: "Foto 0", createdAt: expect.any(String) });
+    const [first] = (await api.call(stranger, "GET", "/api/users/photo/photos")).body.items;
+    expect(first).toEqual({ id: open[0], postId: expect.any(Number), url: expect.stringContaining("/media/uploads/"), alt: "Photo 0", createdAt: expect.any(String) });
     expect((await api.call(author, "GET", "/api/users/not.there/photos")).status).toBe(404);
   });
 
@@ -360,10 +360,10 @@ describe("photos", () => {
 
 describe("interests", () => {
   test("are a known few, in a fixed order", async () => {
-    const me = api.addUser("Suka", { username: "suka.semua" });
+    const me = api.addUser("Lia", { username: "lia.hobbies" });
     const update = (interests: unknown) => api.call(me, "PATCH", "/api/me/profile", { interests });
     expect((await update(["travel", "books", "travel"])).body.interests).toEqual(["books", "travel"]);
-    expect((await api.call(me, "PATCH", "/api/me/profile", { bio: "Halo" })).body).toMatchObject({ bio: "Halo", interests: ["books", "travel"] });
+    expect((await api.call(me, "PATCH", "/api/me/profile", { bio: "Hello" })).body).toMatchObject({ bio: "Hello", interests: ["books", "travel"] });
     expect((await update(["books", "crime"])).body.fields).toEqual({ interests: "invalid" });
     expect((await update("books")).body.fields).toEqual({ interests: "invalid" });
     expect((await update([])).body.interests).toEqual([]);
@@ -372,7 +372,7 @@ describe("interests", () => {
 
 describe("photos by month", () => {
   test("count what the viewer may see", async () => {
-    const [author, stranger] = [api.addUser("Album", { username: "album.foto" }), api.addUser()];
+    const [author, stranger] = [api.addUser("Album", { username: "album.photo" }), api.addUser()];
     const post = (created_at: number, audience: string) => {
       const post_id = api.addPost(author, { created_at, audience });
       const media_id = api.insert("media", { owner_id: author, kind: "image", url: `/media/uploads/${created_at}.webp`, width: 1, height: 1, created_at });
@@ -382,11 +382,11 @@ describe("photos by month", () => {
     post(Date.UTC(2026, 2, 31, 20), "public");
     post(Date.UTC(2026, 2, 10), "public");
     post(Date.UTC(2026, 2, 11), "only_me");
-    const months = async (viewer: number) => (await api.call(viewer, "GET", "/api/users/album.foto/photos/months")).body;
+    const months = async (viewer: number) => (await api.call(viewer, "GET", "/api/users/album.photo/photos/months")).body;
     expect(await months(author)).toEqual([{ month: "2026-04", count: 1 }, { month: "2026-03", count: 2 }]);
     expect(await months(stranger)).toEqual([{ month: "2026-04", count: 1 }, { month: "2026-03", count: 1 }]);
-    const march = await api.call(stranger, "GET", "/api/users/album.foto/photos?month=2026-03");
+    const march = await api.call(stranger, "GET", "/api/users/album.photo/photos?month=2026-03");
     expect(march.body.items).toMatchObject([{ createdAt: "2026-03-10T00:00:00.000Z" }]);
-    expect((await api.call(stranger, "GET", "/api/users/album.foto/photos?month=2026-13")).status).toBe(422);
+    expect((await api.call(stranger, "GET", "/api/users/album.photo/photos?month=2026-13")).status).toBe(422);
   });
 });

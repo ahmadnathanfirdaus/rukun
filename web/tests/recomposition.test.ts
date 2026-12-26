@@ -20,7 +20,7 @@ it("a reaction only reruns a small part of the feed", async () => {
   const screen = renderPosts(() => FeedList(vm, remember(() => new PostOverlays(services)), "Nothing"));
   await settle(); // The pictures of the people cannot be loaded here, and give way to initials.
   const runs = await countRuns(async () => {
-    click(screen.container, "Suka");
+    click(screen.container, "Like");
     await settle();
   });
   expect(runs.total).toBeGreaterThan(0);
@@ -35,7 +35,7 @@ it("opening a photo leaves all other posts alone", async () => {
   const vm = new FeedViewModel(services.store, async () => page(Array.from({ length: 10 }, (_, i) => post(i + 1, { media: [photo(100 + i)] }))));
   await settle();
   const screen = renderPosts(() => FeedList(vm, remember(() => new PostOverlays(services)), "Nothing"));
-  const tile = byName(screen.container, "Buka foto 1 dari 1");
+  const tile = byName(screen.container, "Open photo 1 of 1");
   tile.dispatchEvent(new Event("pointerenter"));
   await settle();
   const { byName: counts } = await countRuns(() => {
