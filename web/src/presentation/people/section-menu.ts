@@ -23,7 +23,7 @@ export const SectionMenu = (p: { label: string; sections: Section[]; selected: s
       modifier: Modifier.css({ display: "flex", gap: "4px", "overflow-x": "auto", padding: "2px" }).lg((m) => m.css({ "flex-direction": "column" })),
     }, () => {
       for (const { id, href, label, icon, count, onIntent: prepare } of p.sections) {
-        key(id, () => Element("li", { modifier: prepare && onIntent(prepare) }, () => NavigationDrawerItem({
+        key(id, () => Element("li", { modifier: Modifier.css({ "flex-shrink": "0" }).then(prepare && onIntent(prepare)) }, () => NavigationDrawerItem({
           href, label, selected: id === p.selected, color: Colors.onSurface, modifier: item, icon: () => Icon(icon, { size: 22 }),
           badge: count ? () => Badge({ count, color: Tones.badge, contentColor: "#ffffff" }) : undefined,
         })));

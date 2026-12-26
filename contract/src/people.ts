@@ -24,6 +24,11 @@ export interface PersonCard extends UserSummary {
   mutualAvatars: string[];
 }
 
+/** What people like to talk about. The website has the words for them. */
+export type Interest =
+  | "books" | "coffee" | "cooking" | "farming" | "football" | "gadgets" | "gardening" | "hiking"
+  | "music" | "pets" | "photography" | "sea" | "sports" | "street_food" | "trains" | "travel";
+
 export interface Profile extends PersonCard {
   coverUrl: string;
   bio: string;
@@ -34,6 +39,7 @@ export interface Profile extends PersonCard {
   birthday: string | null;
   joinedAt: string;
   friendCount: number;
+  interests: Interest[];
 }
 export interface ProfileUpdate {
   name?: string;
@@ -44,12 +50,29 @@ export interface ProfileUpdate {
   hometown?: string | null;
   avatarUrl?: string;
   coverUrl?: string;
+  /** At most 8. */
+  interests?: Interest[];
 }
 export interface Photo {
   id: number;
   postId: number;
   url: string;
   alt: string;
+  createdAt: string;
+}
+/** How many photos somebody posted in one month, for finding older ones. */
+export interface PhotoMonth {
+  /** "2026-12" */
+  month: string;
+  count: number;
+}
+
+/**
+ * Lets others find this person without knowing the username: eight letters and digits, none of which look alike.
+ * Whoever has it can only send a request. A new code ends the old one.
+ */
+export interface FriendCode {
+  code: string;
 }
 
 /** The signed-in user. */
@@ -66,6 +89,8 @@ export interface Registration extends Credentials {
   lastName: string;
   /** ISO date. */
   birthday: string;
+  city?: string | null;
+  interests?: Interest[];
 }
 
 export interface FriendRequest {

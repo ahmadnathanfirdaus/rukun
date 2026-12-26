@@ -13,7 +13,6 @@
   "discard_body": "What you filled in will be lost.",
   "discard_confirm": "Discard",
   "discard_keep": "Keep writing",
-  "notice_form_fix": "Some fields need another look.",
   "error_required": "This is required.",
   "error_invalid": "This does not look right.",
   "error_too_long": "This is too long.",
@@ -30,5 +29,17 @@
   "listings_deleted": "The selected listings were deleted.",
   "listings_now_sold": "The selected listings were marked as sold.",
   "listings_now_available": "The selected listings were marked as available.",
-  "event_was_cancelled": "The event was cancelled."
+  "event_was_cancelled": "The event was cancelled.",
+  "members_now_admins": "They are admins now.",
+  "members_no_admins": "They are no longer admins.",
+  "members_removed": "Taken out of the group.",
+  "members_unchanged": "Nothing changed.",
+  "report_kept": "The post stays. All reports about it are closed.",
+  "report_removed": "The post was removed from the group.",
+  "report_was_closed": "Another admin has already decided about this report.",
+  "group_saved": "Changes saved.",
+  "notice_not_saved": "Not saved yet. Check your connection, then try again.",
+  "offer_sent": "Offer sent.",
+  "offer_changed": "Things have changed. This is how they are now.",
+  "review_sent": "Thank you for the review."
 }

@@ -1,15 +1,16 @@
 import { Arrangement, Column, Element, Form, Modifier, rememberLocale, rememberNavigationBlocker } from "compose-typescript";
-import { AlertDialog, Colors, Select, Text, TextArea, TextField } from "compose-typescript/ui";
+import { Colors, Select, Text, TextArea, TextField, ToggleButton } from "compose-typescript/ui";
 import { LISTING_CATEGORIES, LISTING_CONDITIONS, LISTING_LIMITS, parsePrice, type ListingDraft } from "../../../domain/communities/marketplace/listing.ts";
 import { stringResource as marketString } from "../../../resources/communities/marketplace/strings.ts";
 import { stringResource } from "../../../resources/communities/sell/strings.ts";
 import { stringResource as sharedString } from "../../../resources/communities/strings.ts";
 import { Card } from "../../shared/card.ts";
 import { SidebarPage } from "../../shared/columns.ts";
+import { FieldTexts } from "../../shared/field-texts.ts";
+import { FormSteps } from "../../shared/form-steps.ts";
 import { rememberMe } from "../../shell/locals.ts";
 import { Type } from "../../theme/theme.ts";
-import { SubmitButton } from "../form-dialog.ts";
-import { fieldError } from "../field-error.ts";
+import { DiscardQuestion, FormProblem } from "../form-dialog.ts";
 import { SideColumn } from "../side-menu.ts";
 import { CityField } from "./city-field.ts";
 import { ListingDetails, SellerRow } from "./listing-details.ts";
@@ -27,64 +28,65 @@ export const NewListingScreen = (vm: NewListingViewModel) => {
 /** Links and the back button wait for an answer. Closing the tab brings up the question of the browser itself. */
 const LeaveQuestion = (isStarted: boolean) => {
   const blocker = rememberNavigationBlocker(isStarted);
-  AlertDialog({
-    open: blocker.pending !== null, destructive: true,
-    title: sharedString("discard_title"), text: sharedString("discard_body"),
-    confirmLabel: sharedString("discard_confirm"), dismissLabel: sharedString("discard_keep"),
-    onConfirm: blocker.proceed, onDismissRequest: blocker.stay,
-  });
+  DiscardQuestion(blocker.pending !== null, blocker.stay, blocker.proceed);
 };
 
 const ListingForm = (vm: NewListingViewModel) => {
   const { form } = vm;
-  const values = form.values.value;
-  const errors = form.errors.value;
-  Form({ onSubmit: () => vm.submit(), label: stringResource("sell_title"), modifier: Modifier.fillMaxWidth() }, () => {
+  FieldTexts(() => Form({ state: form, label: stringResource("sell_title"), modifier: Modifier.fillMaxWidth() }, () => {
     Column({ modifier: Modifier.fillMaxWidth(), verticalArrangement: Arrangement.spacedBy(16) }, () => {
-      PhotoPicker(vm);
-      TextField({
-        label: stringResource("sell_name"), name: "listing-title", required: true, maxLength: LISTING_LIMITS.title, autocomplete: "off",
-        value: values.title, onValueChange: (title) => form.edit({ title }), error: fieldError(errors, "title"),
+      FormSteps({
+        label: stringResource("sell_steps"), form, submitLabel: stringResource("sell_submit"), submittingLabel: sharedString("saving"), canSubmit: !vm.photos.isBusy,
+        steps: [
+          { id: "photos", label: stringResource("sell_step_photos"), fields: ["mediaIds", "title"], content: () => PhotoStep(vm) },
+          { id: "details", label: stringResource("sell_step_details"), fields: ["category", "condition", "description"], content: () => DetailStep(vm) },
+          { id: "price", label: stringResource("sell_step_price"), fields: ["price", "city"], content: () => PriceStep(vm) },
+        ],
       });
-      PriceField(vm);
-      Select({
-        label: marketString("listing_category"), required: true, placeholder: stringResource("sell_category_none"),
-        options: LISTING_CATEGORIES.map((value) => ({ value, label: marketString(`listing_category_${value}`) })),
-        value: values.category, onValueChange: (v) => form.edit({ category: v as ListingDraft["category"] }), error: fieldError(errors, "category"),
-      });
-      Select({
-        label: marketString("listing_condition"), required: true, placeholder: stringResource("sell_condition_none"),
-        options: LISTING_CONDITIONS.map((value) => ({ value, label: marketString(`listing_condition_${value}`) })),
-        value: values.condition, onValueChange: (v) => form.edit({ condition: v as ListingDraft["condition"] }), error: fieldError(errors, "condition"),
-      });
-      CityField({ value: values.city, onValueChange: (city) => form.edit({ city }), error: fieldError(errors, "city") });
-      TextArea({
-        label: marketString("listing_description"), rows: 5, maxLength: LISTING_LIMITS.description,
-        value: values.description, onValueChange: (description) => form.edit({ description }), error: fieldError(errors, "description"),
-      });
-      SubmitButton({ label: stringResource("sell_submit"), saving: form.saving.value, enabled: !vm.photos.isBusy });
+      FormProblem(form);
     });
+  }));
+};
+
+const PhotoStep = (vm: NewListingViewModel) => {
+  PhotoPicker(vm);
+  TextField({ label: stringResource("sell_name"), required: true, maxLength: LISTING_LIMITS.title, autocomplete: "off", ...vm.form.field("title") });
+};
+
+const DetailStep = ({ form }: NewListingViewModel) => {
+  const { value: category, onValueChange: setCategory, ...aboutCategory } = form.field("category");
+  const { value: condition, onValueChange: setCondition, ...aboutCondition } = form.field("condition");
+  Select({
+    ...aboutCategory, label: marketString("listing_category"), required: true, placeholder: stringResource("sell_category_none"),
+    options: LISTING_CATEGORIES.map((value) => ({ value, label: marketString(`listing_category_${value}`) })),
+    value: category, onValueChange: (v) => setCategory(v as ListingDraft["category"]),
   });
+  Select({
+    ...aboutCondition, label: marketString("listing_condition"), required: true, placeholder: stringResource("sell_condition_none"),
+    options: LISTING_CONDITIONS.map((value) => ({ value, label: marketString(`listing_condition_${value}`) })),
+    value: condition, onValueChange: (v) => setCondition(v as ListingDraft["condition"]),
+  });
+  TextArea({ label: marketString("listing_description"), rows: 5, maxLength: LISTING_LIMITS.description, ...form.field("description") });
 };
 
 /** The hint repeats the amount the way buyers will see it. */
-const PriceField = (vm: NewListingViewModel) => {
+const PriceStep = ({ form }: NewListingViewModel) => {
   const locale = rememberLocale();
-  const { form } = vm;
-  const { price } = form.values.value;
-  const amount = parsePrice(price);
+  const amount = parsePrice(form.values.price);
+  const isFree = amount === 0;
   TextField({
-    ...priceField(locale), label: stringResource("sell_price"), name: "listing-price", required: true,
-    supportingText: amount === null ? stringResource("sell_price_hint") : priceLabel(amount, locale),
-    value: price, onValueChange: (v) => form.edit({ price: v }), error: fieldError(form.errors.value, "price"),
+    ...priceField(locale), label: stringResource("sell_price"), required: true,
+    supportingText: amount === null ? stringResource("sell_price_hint") : priceLabel(amount, locale), ...form.field("price"),
   });
+  ToggleButton({ checked: isFree, size: "small", variant: "outlined", onCheckedChange: (free) => form.set("price", free ? "0" : ""), modifier: Modifier.css({ "align-self": "flex-start" }) }, () => Text(stringResource("sell_free")));
+  CityField(form.field("city"));
 };
 
 /** What buyers will see, updated with every key press. */
 const ListingPreview = (vm: NewListingViewModel) => {
   const locale = rememberLocale();
   const me = rememberMe();
-  const { title, price, city, category, condition, description } = vm.form.values.value;
+  const { title, price, city, category, condition, description } = vm.form.values;
   const amount = parsePrice(price);
   const name = title.trim() || stringResource("sell_preview_name");
   Element("section", { modifier: Modifier.fillMaxWidth().widthIn({ max: 760 }).css({ "margin-inline": "auto" }), attrs: { "aria-label": stringResource("sell_preview") } }, () => {

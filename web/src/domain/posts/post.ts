@@ -1,4 +1,4 @@
-import type { NewPost, Page, Post, PostUpdate, ReactionKind, ReactionSummary, Reactor } from "rukun-contract";
+import type { NewReport, NewPost, Page, Post, PostUpdate, ReactionKind, ReactionSummary, Reactor } from "rukun-contract";
 
 export interface PostRepository {
   feed(cursor: string | null, signal?: AbortSignal): Promise<Page<Post>>;
@@ -11,5 +11,7 @@ export interface PostRepository {
   setSaved(id: number, isSaved: boolean): Promise<boolean>;
   /** null takes the reaction back. */
   react(id: number, kind: ReactionKind | null): Promise<ReactionSummary>;
+  /** Only for posts in groups: their admins decide. */
+  report(id: number, report: NewReport): Promise<void>;
   reactors(id: number, signal?: AbortSignal): Promise<Reactor[]>;
 }

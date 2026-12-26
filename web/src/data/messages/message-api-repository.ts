@@ -13,6 +13,7 @@ export const createMessageApiRepository = (http: HttpClient): MessageRepository 
     }
   },
   startWith: (userId) => http.post<Conversation>("/api/conversations", { userId }),
+  startGroup: (userIds, name) => http.post<Conversation>("/api/conversations", { userIds, ...(name && { name }) }),
   messages: (id, cursor, signal) => http.get<Page<Message>>(`/api/conversations/${id}/messages`, { query: { cursor }, signal }),
   send: (id, message) => http.post<Message>(`/api/conversations/${id}/messages`, message),
   markRead: (id) => http.put(`/api/conversations/${id}/read`, {}),

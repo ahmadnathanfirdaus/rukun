@@ -1,5 +1,5 @@
 import { Pager, UiState, ViewModel, mutableStateOf, type MutableState, type PagingSource, type State } from "compose-typescript";
-import type { Me, Page, Photo, Post, Profile, Relationship } from "rukun-contract";
+import type { Me, Page, Photo, Post, Profile, Relationship, PhotoMonth } from "rukun-contract";
 import type { PeopleRepository } from "../../domain/people/people.ts";
 import type { EditProfileViewModel } from "./edit-profile-view-model.ts";
 import { PeopleList } from "./people-list.ts";
@@ -14,6 +14,13 @@ export interface OpenProfile {
   profile: Profile;
   friends: PeopleList;
   photos: Pager<Photo>;
+}
+
+/** Where the albums of one person come from. */
+export interface PhotoSource {
+  months: (signal: AbortSignal) => Promise<PhotoMonth[]>;
+  /** null for all of them. */
+  photos: (month: string | null, cursor: string | null, signal: AbortSignal) => Promise<Page<Photo>>;
 }
 
 export type CreateProfileEditor = (profile: Profile, onSaved: (profile: Profile) => void) => EditProfileViewModel;
@@ -55,6 +62,12 @@ export class ProfileViewModel extends ViewModel {
     const newest = cursor === null ? this.newestPosts : null;
     this.newestPosts = null;
     return newest ?? this.deps.people.postsOf(this.username, { cursor, signal });
+  };
+
+  /** Its own object for as long as this page lives, so the albums stay as they were. */
+  readonly photoSource: PhotoSource = {
+    months: (signal) => this.deps.people.photoMonthsOf(this.username, signal),
+    photos: (month, cursor, signal) => this.deps.people.photosOf(this.username, { month, cursor, signal }),
   };
 
   readonly load = (): void => {

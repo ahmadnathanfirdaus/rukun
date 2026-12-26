@@ -9,7 +9,6 @@ import { Icons } from "../../shared/icons.ts";
 import { PhotoQualityPicker } from "../../shared/photo-quality.ts";
 import { ErrorNotice } from "../../shared/states.ts";
 import { Type } from "../../theme/theme.ts";
-import { fieldError } from "../field-error.ts";
 import { rememberNotify } from "../notices.ts";
 import type { NewListingViewModel } from "./new-listing-view-model.ts";
 import { PhotoTile } from "./photo-tile.ts";
@@ -29,7 +28,7 @@ export const PhotoPicker = (vm: NewListingViewModel) => {
   const notify = rememberNotify();
   const { photos } = vm;
   const { all, room } = photos;
-  const error = fieldError(vm.form.errors.value, "mediaIds");
+  const { error } = vm.form.field("mediaIds");
   const onPick = ({ files, rejected }: PickedFiles) => {
     vm.addPhotos(files);
     if (rejected.length) notify("sell_photos_refused");

@@ -1,7 +1,8 @@
-import { Arrangement, Box, Alignment, Column, Image, Link, Modifier, rememberLocale } from "compose-typescript";
+import { Arrangement, Box, Alignment, Column, Image, Link, rememberLocale } from "compose-typescript";
 import { Colors, Skeleton, Text } from "compose-typescript/ui";
 import type { ListingSummary } from "rukun-contract";
 import { stringResource } from "../../../resources/communities/marketplace/strings.ts";
+import { Modifier } from "../../theme/modifier.ts";
 import { Type } from "../../theme/theme.ts";
 import { priceLabel } from "./price.ts";
 
@@ -12,7 +13,7 @@ export const ListingCard = (listing: ListingSummary) => {
   const locale = rememberLocale();
   Link({
     href: `/marketplace/${listing.id}`,
-    modifier: Modifier.color("inherit").css({ display: "block", "text-decoration": "none" }).borderRadius(8).hover((m) => m.css({ filter: "brightness(0.96)" })),
+    modifier: Modifier.plainLink().css({ display: "block" }).borderRadius(8).hover((m) => m.css({ filter: "brightness(0.96)" })),
   }, () => {
     Column({ verticalArrangement: Arrangement.spacedBy(2) }, () => {
       Box({ modifier: Modifier.fillMaxWidth().margin({ bottom: 6 }), contentAlignment: Alignment.TopStart }, () => {

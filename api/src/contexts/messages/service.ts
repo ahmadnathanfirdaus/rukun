@@ -13,6 +13,8 @@ import type { ConversationRow, MemberRow, MessageRepository, MessageRow } from "
 const MAX_LENGTH = 4000;
 const TYPING_INTERVAL_MS = 1000;
 const MAX_CLIENT_KEY = 100;
+/** People besides the one who starts a group chat. */
+const GROUP_CHAT = { min: 2, max: 20, name: 80 };
 const MEDIA_KINDS: readonly MediaKind[] = ["image", "video", "audio", "file"];
 
 /** Read once every member except the sender got that far. */
@@ -90,6 +92,17 @@ export const createMessageService = ({ db, repository, counts, events, realtime,
         (r) => ({ at: r.lastMessageAt, id: r.lastMessageId! }),
         (rows) => toConversations(viewerId, rows),
       ),
+    /** Only with friends, so that nobody is pulled into a chat by strangers. */
+    openGroup: (viewerId: number, body: Record<string, unknown>): Conversation => {
+      const input = createReader(body);
+      const name = input.text("name", { max: GROUP_CHAT.name, optional: true });
+      const others = input.ids("userIds", GROUP_CHAT.max).filter((id) => id !== viewerId);
+      if (others.length < GROUP_CHAT.min) input.fail("userIds", others.length ? "too_short" : "required");
+      else if (repository.friendsAmong(viewerId, others).length !== others.length) input.fail("userIds", "invalid");
+      input.done();
+      // Without a name, everybody sees the names of the others.
+      return find(viewerId, repository.openGroup([viewerId, ...others], name || null, now()));
+    },
     openWith: (viewerId: number, body: Record<string, unknown>): Conversation => {
       const input = createReader(body);
       const userId = input.id("userId");

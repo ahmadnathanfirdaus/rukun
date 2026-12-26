@@ -55,5 +55,10 @@
   "mark_read": "Tandai sudah dibaca",
   "dismiss": "Hapus notifikasi",
   "dismissed": "Notifikasi dihapus.",
-  "undo": "Urungkan"
+  "undo": "Urungkan",
+  "offer_received": "%1$s mengajukan penawaran untuk %2$s.",
+  "offer_accepted": "%1$s menerima penawaran Anda untuk %2$s.",
+  "offer_declined": "%1$s menolak penawaran Anda untuk %2$s.",
+  "offer_done": "%1$s menandai %2$s sudah diterima. Beri penilaian, yuk!",
+  "offer_item": "sebuah barang"
 }

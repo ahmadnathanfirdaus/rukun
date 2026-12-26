@@ -77,7 +77,8 @@ export class MediaAttachments {
   private readonly chosenQuality = mutableStateOf<ImagePresetName>(savedPhotoQuality());
   private readonly scope: ViewModelScope;
   private readonly openUploads: () => ReturnType<CreateUploads>;
-  private uploads: MediaUploads | null = null;
+  private readonly connected = mutableStateOf<MediaUploads | null>(null);
+  private get uploads(): MediaUploads | null { return this.connected.value; }
   private isDisposed = false;
   private readonly prepare: PrepareMedia;
   private nextKey = 1;
@@ -94,6 +95,9 @@ export class MediaAttachments {
   /** Files that could not be added last time, to tell the person about. */
   get rejected(): State<readonly RejectedMedia[]> { return this.refused; }
   get quality(): State<ImagePresetName> { return this.chosenQuality; }
+
+  /** Everything on its way, for one line about all of it. null before the first file. */
+  get manager(): MediaUploads["manager"] | null { return this.connected.value?.manager ?? null; }
 
   add({ files, rejected }: PickedFiles): void {
     const room = Math.max(0, this.limit - this.items.length);
@@ -148,7 +152,7 @@ export class MediaAttachments {
     const opened = this.uploads ?? await this.openUploads();
     // Two files can ask at the same moment, or the dialog can be gone by now.
     if ((this.uploads && this.uploads !== opened) || this.isDisposed) opened.manager.dispose();
-    return this.uploads ??= opened;
+    return this.connected.value ??= opened;
   }
 
   private start(attachment: Attachment): void {

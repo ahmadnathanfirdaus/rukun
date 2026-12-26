@@ -8,6 +8,7 @@ import { createReader } from "../../shared/validation.ts";
 import type { EventRepository, EventRow } from "./repository.ts";
 
 const MAX_FRIENDS = 6;
+const MAX_GUESTS = 9;
 const COVERS = 1000;
 /** Time to fill in the form for something that starts right now. */
 const START_GRACE_MS = 5 * 60 * 1000;
@@ -31,7 +32,7 @@ interface Dependencies {
 const toSummary = (row: EventRow): EventSummary => ({
   id: row.id, title: row.title, coverUrl: row.coverUrl, place: row.place,
   startsAt: new Date(row.startsAt).toISOString(),
-  goingCount: row.goingCount, interestedCount: row.interestedCount, myResponse: row.myResponse,
+  goingCount: row.goingCount, interestedCount: row.interestedCount, myResponse: row.myResponse, myGuests: row.myGuests,
   isCancelled: row.cancelledAt !== null,
 });
 
@@ -103,8 +104,11 @@ export const createEventService = ({ db, repository, events, now }: Dependencies
       const input = createReader(body);
       const response: EventResponse = input.optionalOneOf("response", ["going", "interested"]);
       if (!input.has("response")) input.fail("response", "required");
+      const guests = body.guests ?? 0;
+      if (!Number.isInteger(guests) || (guests as number) < 0 || (guests as number) > MAX_GUESTS) input.fail("guests", "invalid");
       input.done();
-      repository.respond(viewerId, id, response);
+      // Only people who come can bring somebody.
+      repository.respond(viewerId, id, response, response === "going" ? (guests as number) : 0);
       return toSummary(require(viewerId, id));
     },
     /** Only for the host, and for good. Doing it again changes nothing, so nobody hears about it twice. */

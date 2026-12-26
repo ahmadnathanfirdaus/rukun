@@ -5,6 +5,7 @@ import { DAY, HOUR, localTime, MINUTE } from "./clock.ts";
 import type { HostedEvent } from "./events.ts";
 import type { Friendships } from "./friendships.ts";
 import { inserter } from "./insert.ts";
+import type { SeededOffer } from "./offers.ts";
 import { DEMO_ID, type Person } from "./people.ts";
 import type { Post } from "./posts.ts";
 import type { Responses } from "./responses.ts";
@@ -26,11 +27,12 @@ interface Notice {
   commentId?: number;
   groupId?: number;
   eventId?: number;
+  listingId?: number;
 }
 
 /** Builds notifications from what really happened in the data, just as the app does while running. */
 export const seedNotifications = (
-  db: Database, random: Random, now: number, people: Person[], friends: Friendships, posts: Post[], { comments, recentReactions }: Responses, events: HostedEvent[],
+  db: Database, random: Random, now: number, people: Person[], friends: Friendships, posts: Post[], { comments, recentReactions }: Responses, events: HostedEvent[], offers: SeededOffer[],
 ): void => {
   const since = now - 30 * DAY;
   const notices = new Map<number, Notice[]>(people.map((p) => [p.id, []]));
@@ -69,6 +71,13 @@ export const seedNotifications = (
       notify({ userId: guest, actorId: host.id, kind: "event_invite", eventId: id, at: Math.floor(now - random.between(0.2, 6) * DAY), target: id });
     }
   }
+  for (const { listingId, sellerId, buyerId, status, createdAt, answeredAt, doneAt } of offers) {
+    const about = { listingId, target: listingId };
+    notify({ ...about, userId: sellerId, actorId: buyerId, kind: "offer_received", at: createdAt });
+    if (status === "accepted" || status === "done") notify({ ...about, userId: buyerId, actorId: sellerId, kind: "offer_accepted", at: answeredAt! });
+    if (status === "declined") notify({ ...about, userId: buyerId, actorId: sellerId, kind: "offer_declined", at: answeredAt! });
+    if (status === "done") notify({ ...about, userId: buyerId, actorId: sellerId, kind: "offer_done", at: doneAt! });
+  }
   const morning = Math.min(localTime(now, 0, 7), now - 5 * MINUTE);
   const today = db.query<{ id: number }, [string]>("SELECT id FROM users WHERE substr(birthday, 6) = ?").all(new Date(localTime(now, 0, 12)).toISOString().slice(5, 10));
   for (const { id } of today) for (const friend of friends.of.get(id)!) notify({ userId: friend, actorId: id, kind: "birthday", at: morning, target: id });
@@ -91,9 +100,9 @@ export const seedNotifications = (
     chosen.push(...[...unread].map((n) => ({ ...n, isRead: false })), ...read.map((n) => ({ ...n, isRead: true })));
   }
 
-  const insert = inserter(db, "notifications", ["user_id", "actor_id", "kind", "reaction", "post_id", "comment_id", "group_id", "event_id", "created_at", "read_at"]);
+  const insert = inserter(db, "notifications", ["user_id", "actor_id", "kind", "reaction", "post_id", "comment_id", "group_id", "event_id", "listing_id", "created_at", "read_at"]);
   for (const n of chosen.sort((a, b) => a.at - b.at)) {
-    insert(n.userId, n.actorId, n.kind, n.reaction ?? null, n.postId ?? null, n.commentId ?? null, n.groupId ?? null, n.eventId ?? null, n.at, n.isRead ? Math.min(now, n.at + HOUR) : null);
+    insert(n.userId, n.actorId, n.kind, n.reaction ?? null, n.postId ?? null, n.commentId ?? null, n.groupId ?? null, n.eventId ?? null, n.listingId ?? null, n.at, n.isRead ? Math.min(now, n.at + HOUR) : null);
   }
 };
 

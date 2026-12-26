@@ -159,3 +159,15 @@ describe("calendar", () => {
     expect(await fields({ from: at(0), to: at(24 * 90) })).toEqual({ to: "invalid" });
   });
 });
+
+describe("guests", () => {
+  test("count as going, and only come along with somebody who goes", async () => {
+    const [host, guest] = [api.addUser(), api.addUser()];
+    const event = (await api.call(host, "POST", "/api/events", { title: "Arisan", place: "Rumah", startsAt: new Date(Date.now() + 86_400_000).toISOString(), endsAt: null })).body;
+    const respond = async (body: unknown) => (await api.call(guest, "PUT", `/api/events/${event.id}/response`, body));
+    expect((await respond({ response: "going", guests: 3 })).body).toMatchObject({ goingCount: 5, myGuests: 3 });
+    expect((await respond({ response: "going" })).body).toMatchObject({ goingCount: 2, myGuests: 0 });
+    expect((await respond({ response: "interested", guests: 3 })).body).toMatchObject({ goingCount: 1, interestedCount: 1, myGuests: 0 });
+    for (const guests of [-1, 10, 1.5, "2"]) expect((await respond({ response: "going", guests })).body.fields).toEqual({ guests: "invalid" });
+  });
+});

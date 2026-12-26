@@ -57,5 +57,22 @@
   "listing_missing": "Barang tidak ditemukan",
   "listing_missing_body": "Mungkin sudah dihapus penjualnya.",
   "listing_back": "Lihat barang lain",
-  "listing_photos_empty": "Foto barang akan muncul di sini"
+  "listing_photos_empty": "Foto barang akan muncul di sini",
+  "listing_path": "Letak barang ini",
+  "listing_path_more": "Langkah lainnya",
+  "listing_questions": "Pertanyaan siap kirim",
+  "ask_available": "Halo, apakah \"%s\" masih ada?",
+  "ask_pickup": "Halo, di mana \"%s\" bisa diambil?",
+  "ask_price": "Halo, apakah harga \"%s\" masih bisa kurang?",
+  "ask_available_short": "Masih ada?",
+  "ask_pickup_short": "Ambil di mana?",
+  "ask_price_short": "Bisa kurang?",
+  "seller_rating": "Penilaian penjual",
+  "seller_rating_body": "Rata-rata dari pembeli yang barangnya sudah diterima. Orang lain tidak bisa menilai.",
+  "seller_no_reviews": "Belum pernah dinilai",
+  "seller_stars": "%s dari %s bintang",
+  "seller_reviews": "%1$s (%2$s penilaian)",
+  "market_filters": "Saring",
+  "market_filters_count": "Saring (%s)",
+  "market_filters_show": "Tampilkan barang"
 }

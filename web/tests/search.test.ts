@@ -13,7 +13,7 @@ import { SearchViewModel } from "../src/presentation/search/search-view-model.ts
 import { person, post, renderSignedIn, settle } from "./support.ts";
 
 const group = (id: number): GroupSummary => ({
-  id, slug: `group-${id}`, name: `Group ${id}`, coverUrl: `/g/${id}.svg`, isPrivate: false, category: "hobby", memberCount: 1200, membership: "none",
+  id, slug: `group-${id}`, name: `Group ${id}`, coverUrl: `/g/${id}.svg`, isPrivate: false, category: "hobby", memberCount: 1200, membership: "none", accent: null,
 });
 const PAUSE = 200;
 

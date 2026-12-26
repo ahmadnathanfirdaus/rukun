@@ -1,5 +1,5 @@
-import { Arrangement, Column, LaunchedEffect, Modifier, key, lazyComposable } from "compose-typescript";
-import { Text } from "compose-typescript/ui";
+import { Arrangement, Column, Icon, LaunchedEffect, Modifier, key, lazyComposable, visibleIn } from "compose-typescript";
+import { FloatingActionButton, Text } from "compose-typescript/ui";
 import { EVENT_FILTERS, type EventFilter, type EventRepository } from "../../../domain/communities/events/event.ts";
 import { stringResource } from "../../../resources/communities/events/strings.ts";
 import { ActionButton } from "../../shared/buttons.ts";
@@ -7,6 +7,7 @@ import { SidebarPage } from "../../shared/columns.ts";
 import { Icons } from "../../shared/icons.ts";
 import { PagedItems } from "../../shared/paged-items.ts";
 import { EmptyState, ErrorNotice, RowSkeletons } from "../../shared/states.ts";
+import { PageAction } from "../../shell/page-action.ts";
 import { Type } from "../../theme/theme.ts";
 import { CardPlaceholders } from "../card-placeholders.ts";
 import { DialogMissing, OnceOpened, preloadOnIntent } from "../../shared/on-demand.ts";
@@ -22,25 +23,34 @@ const EventCalendar = lazyComposable(() => import("./calendar/event-calendar.ts"
   placeholder: () => RowSkeletons(), error: (_, retry) => ErrorNotice(retry),
 });
 
-/** One of the lists, or a month of events in a calendar. */
-export type EventView = EventFilter | "calendar";
+const EventsBetween = lazyComposable(() => import("./calendar/events-between.ts").then((m) => m.EventsBetween), {
+  placeholder: () => RowSkeletons(), error: (_, retry) => ErrorNotice(retry),
+});
+
+/** One of the lists, a month of events in a calendar, or those between two dates. */
+export type EventView = EventFilter | "calendar" | "dates";
 
 export const EventsScreen = (vm: EventsViewModel, view: EventView, events: EventRepository) => {
+  const createLabel = stringResource("events_create");
+  PageAction(() => FloatingActionButton({ contentDescription: createLabel, onClick: () => vm.startCreating(), modifier: preloadOnIntent(CreateEventDialog) }, () => Icon(Icons.plus, { size: 26 })));
   SidebarPage(() => {
     SideColumn(stringResource("events_title"), () => {
       ActionButton({
         label: stringResource("events_create"), icon: Icons.plus, tone: "soft", onClick: () => vm.startCreating(),
-        modifier: Modifier.fillMaxWidth().then(preloadOnIntent(CreateEventDialog)),
+        // Smaller screens have it in the corner.
+        modifier: visibleIn({ from: "lg", display: "inline-flex" }).fillMaxWidth().then(preloadOnIntent(CreateEventDialog)),
       });
       SideList(stringResource("events_menu"), () => {
         for (const f of EVENT_FILTERS) {
           key(f, () => SideLink({ href: `/events?filter=${f}`, label: stringResource(`events_${f}`), icon: FILTER_ICONS[f], selected: f === view }));
         }
         SideLink({ href: "/events?view=calendar", label: stringResource("events_calendar"), icon: CALENDAR_ICON, selected: view === "calendar" });
+        SideLink({ href: "/events?view=dates", label: stringResource("events_dates"), icon: Icons.search, selected: view === "dates" });
       });
     });
   }, () => {
     if (view === "calendar") EventCalendar(events);
+    else if (view === "dates") EventsBetween(events);
     else EventList(vm);
   });
   OnceOpened(vm.creating.value, () => CreateEventDialog(vm));

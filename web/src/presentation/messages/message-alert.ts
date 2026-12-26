@@ -9,7 +9,7 @@ export const alertOf = (message: Message, conversation: Conversation, locale: st
   const sender = conversation.others.find((p) => p.id === message.senderId);
   const text = messageText(locale, message).replace(/\s+/g, " ").slice(0, LONGEST_BODY);
   return {
-    id: `message-${message.id}`, tag: `conversation-${conversation.id}`, title: conversation.title,
+    id: `message-${message.id}`, tag: `conversation-${conversation.id}`, topic: "messages", title: conversation.title,
     body: conversation.isGroup && sender ? `${sender.name}: ${text}` : text,
     iconUrl: sender?.avatarUrl ?? "", href: `/messages/${conversation.id}`, hasSound: true,
   };

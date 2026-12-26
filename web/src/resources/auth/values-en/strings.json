@@ -24,5 +24,12 @@
   "error_age": "You must be at least 13 years old.",
   "too_many": "Too many attempts. Wait a few minutes, then try again.",
   "unavailable": "Could not sign in because the server is not answering. Try again.",
-  "other_language": "Bahasa Indonesia"
+  "other_language": "Bahasa Indonesia",
+  "register_steps": "Steps of making an account",
+  "register_step_person": "Who you are",
+  "register_step_account": "Account",
+  "register_step_about": "About you",
+  "register_about": "Helps neighbours and old friends to recognize you. You can also fill this in later, on your profile.",
+  "city": "City",
+  "city_none": "Choose a city"
 }

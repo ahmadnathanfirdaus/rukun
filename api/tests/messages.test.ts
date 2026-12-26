@@ -289,3 +289,25 @@ describe("realtime", () => {
     c.socket.close();
   });
 });
+
+describe("group chats", () => {
+  test("start with friends only", async () => {
+    const [me, ani, budi, stranger] = [api.addUser(), api.addUser("Ani"), api.addUser("Budi"), api.addUser()];
+    api.befriend(me, ani);
+    api.befriend(me, budi);
+    const start = (body: unknown) => api.call(me, "POST", "/api/conversations", body);
+    const { status, body } = await start({ name: "Rencana piknik", userIds: [ani, budi, me] });
+    expect(status).toBe(201);
+    expect(body).toMatchObject({ isGroup: true, title: "Rencana piknik", lastMessage: null });
+    expect(body.others.map((p: any) => p.id).sort()).toEqual([ani, budi].sort());
+    expect((await api.call(ani, "POST", `/api/conversations/${body.id}/messages`, { text: "Ikut!" })).status).toBe(201);
+    expect((await api.call(stranger, "GET", `/api/conversations/${body.id}`)).status).toBe(404);
+
+    expect((await start({ name: "x", userIds: [ani, stranger] })).body.fields).toEqual({ userIds: "invalid" });
+    expect((await start({ name: "", userIds: [ani] })).body.fields).toEqual({ userIds: "too_short" });
+    // Without a name, everybody sees the others.
+    const unnamed = (await start({ userIds: [ani, budi] })).body;
+    expect(unnamed.title.split(", ").sort()).toEqual(["Ani", "Budi"].map((name) => unnamed.others.find((p: any) => p.name.startsWith(name)).name));
+    expect((await start({ name: "x", userIds: [me] })).body.fields).toEqual({ userIds: "required" });
+  });
+});

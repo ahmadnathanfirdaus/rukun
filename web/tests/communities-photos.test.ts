@@ -40,12 +40,14 @@ const createFakeUploads = () => {
 const create = (prepare: PreparePhoto = async (photo) => photo) => {
   const fake = createFakeUploads();
   const saved = vi.fn(async () => ({ outcome: "ok" as const, value: {} }));
-  const notify = vi.fn(), onSaved = vi.fn();
-  const vm = new NewListingViewModel({ listings: { create: saved } as never, uploads: fake.uploads, prepare, quality: "high", notify, onSaved });
-  vm.form.edit(draft);
-  return { ...fake, vm, saved, notify, onSaved };
+  const onSaved = vi.fn();
+  const vm = new NewListingViewModel({ listings: { create: saved } as never, uploads: fake.uploads, prepare, quality: "high", onSaved });
+  for (const field of Object.keys(draft) as (keyof typeof draft)[]) vm.form.set(field, draft[field]);
+  return { ...fake, vm, saved, onSaved };
 };
 const names = (vm: NewListingViewModel) => vm.photos.all.map((photo) => photo.file.name);
+
+const UNFINISHED = "Ada foto yang belum terunggah. Lanjutkan, ulangi, atau hapus dulu.";
 
 describe("photos of a new listing", () => {
   it("wait for each other, and are saved in the order buyers will see", async () => {
@@ -53,13 +55,14 @@ describe("photos of a new listing", () => {
     vm.addPhotos([file("a.png"), file("b.png"), file("c.png")]);
     await settle();
     sent[1].finish();
-    vm.submit();
-    expect([vm.photos.isBusy, saved.mock.calls.length]).toEqual([true, 0]);
+    void vm.form.submit();
+    await settle();
+    expect([vm.photos.isBusy, vm.form.error, saved.mock.calls.length]).toEqual([true, UNFINISHED, 0]);
     sent[0].finish();
     sent[2].finish();
     vm.photos.move(2, 0);
     expect(names(vm)).toEqual(["c.png", "a.png", "b.png"]);
-    vm.submit();
+    void vm.form.submit();
     await settle();
     expect(saved).toHaveBeenCalledWith(expect.objectContaining({ price: 250_000, mediaIds: [3, 1, 2] }));
     expect(onSaved).toHaveBeenCalledOnce();
@@ -82,24 +85,24 @@ describe("photos of a new listing", () => {
   });
 
   it("hold the listing back while one failed, is paused, or cannot be opened", async () => {
-    const { vm, sent, notify, saved } = create(async (photo) => {
+    const { vm, sent, saved } = create(async (photo) => {
       if (photo.name === "broken.png") throw new Error("not a picture");
       return photo;
     });
     vm.addPhotos([file("a.png"), file("broken.png")]);
     await settle();
     sent[0].fail();
-    vm.submit();
-    expect([vm.form.errors.value, notify.mock.lastCall]).toEqual([{ mediaIds: "invalid" }, ["notice_form_fix"]]);
+    void vm.form.submit();
+    expect(vm.form.errors).toEqual({ mediaIds: UNFINISHED });
     vm.removePhoto(vm.photos.all[1]);
     vm.retryPhoto(vm.photos.all[0]);
-    expect([vm.form.errors.value, vm.photos.isBusy, vm.form.values.value]).toEqual([{}, true, draft]);
+    expect([vm.photos.isBusy, vm.form.values]).toEqual([true, { ...draft, mediaIds: null }]);
     vm.photos.all[0].upload!.pause();
-    vm.submit();
-    expect(vm.form.errors.value).toEqual({ mediaIds: "invalid" });
+    void vm.form.submit();
+    expect(vm.form.errors).toEqual({ mediaIds: UNFINISHED });
     vm.resumePhoto(vm.photos.all[0]);
     sent[0].finish();
-    vm.submit();
+    void vm.form.submit();
     await settle();
     expect(saved).toHaveBeenCalledOnce();
   });

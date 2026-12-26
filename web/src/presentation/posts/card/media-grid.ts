@@ -1,14 +1,12 @@
-import { Box, Element, Grid, Image, Modifier, derivedStateOf, key, remember, rememberId, type ModifierChain, type State } from "compose-typescript";
-import { Colors, Text } from "compose-typescript/ui";
+import { Element, Grid, Modifier, derivedStateOf, key, mutableStateOf, remember, rememberId, type ModifierChain } from "compose-typescript";
 import type { MediaItem } from "rukun-contract";
-import { stringResource } from "../../../resources/posts/strings.ts";
+import { rememberIsAtLeast } from "../../shared/screen-width.ts";
 import { VideoPost } from "../media/video-post.ts";
-import { VideoBadge, VideoTile } from "../media/video-tile.ts";
-import { MediaViewer } from "../parts.ts";
-import { bareButton } from "../shared/look.ts";
-import { onIntent } from "../../shared/on-demand.ts";
+import { MediaViewer, PhotoPager } from "../parts.ts";
+import { onSeen } from "../shared/on-seen.ts";
 import type { PostEntry } from "../store/post-entry.ts";
-import { photoKey, type PostOverlays } from "../store/post-overlays.ts";
+import type { PostOverlays } from "../store/post-overlays.ts";
+import { MediaTile, mediaName, type PostMedia } from "./media-tile.ts";
 
 const MAX_TILES = 5;
 const TALLEST = 0.8;
@@ -21,16 +19,13 @@ const tileShape = (count: number, index: number, item: MediaItem): ModifierChain
   return Modifier.gridSpan(3).aspectRatio(1);
 };
 
-export const mediaName = (item: MediaItem, authorName: string): string =>
-  item.alt || stringResource(item.kind === "video" ? "video_unnamed" : "photo_unnamed", authorName);
-
 /** The photos and videos of a post. A single video plays in place; everything else opens the viewer. */
 export const MediaGrid = (entry: PostEntry, overlays: PostOverlays) => {
   const { media, author: { name: authorName } } = entry.content.value;
-  if (media.length) MediaTiles(media, authorName, entry, overlays);
+  if (media.length) Media(media, authorName, entry, overlays);
 };
 
-const MediaTiles = (media: MediaItem[], authorName: string, entry: PostEntry, overlays: PostOverlays) => {
+const Media = (media: MediaItem[], authorName: string, entry: PostEntry, overlays: PostOverlays) => {
   const [first] = media;
   if (media.length === 1 && first.kind === "video") {
     key(first.id, () => VideoPost(first, mediaName(first, authorName)));
@@ -42,50 +37,41 @@ const MediaTiles = (media: MediaItem[], authorName: string, entry: PostEntry, ov
     const overlay = overlays.current.value;
     return overlay?.kind === "media" && overlay.origin === origin;
   }));
-  const expect = () => {
-    void MediaViewer.preload();
-    overlays.expectViewer();
-  };
-  const firstVideo = media.findIndex((item) => item.kind === "video");
+  const shown = remember(entry, overlays, media, () => ({
+    media, entry, overlays, origin, isAway, firstVideo: media.findIndex((item) => item.kind === "video"),
+    expectViewer: () => {
+      void MediaViewer.preload();
+      overlays.expectViewer();
+    },
+  }));
+  if (media.length > 1) Several(shown);
+  else Tiles(shown);
+};
+
+/** Tiles on a phone are too small to see much, so there it is one photo after the other. */
+const Several = (shown: PostMedia) => {
+  const isSeen = remember(() => mutableStateOf(false));
+  if (rememberIsAtLeast("md")) Tiles(shown);
+  else if (isSeen.value) PhotoPager(shown);
+  // Most posts are further down, and may never be reached.
+  else Element("div", { modifier: Modifier.fillMaxWidth().then(onSeen(() => { isSeen.value = true; })) }, () => FirstPhoto(shown));
+};
+
+const Tiles = (shown: PostMedia) => {
+  const { media } = shown;
   Grid({ columns: 6, gap: 3 }, () => {
     media.slice(0, MAX_TILES).forEach((item, i) => key(item.id, () => {
-      const isVideo = item.kind === "video";
-      Element("button", {
-        modifier: bareButton.width("100%").background(Colors.surfaceVariant).focus((m) => m.css({ "outline-offset": "-3px" }))
-          .then(tileShape(media.length, i, item)).then(onIntent(expect)),
-        attrs: {
-          type: "button",
-          "aria-label": item.alt ? stringResource(isVideo ? "video_open_named" : "photo_open_named", item.alt)
-            : stringResource(isVideo ? "video_open" : "photo_open", i + 1, media.length),
-        },
-        on: { click: () => overlays.open({ kind: "media", entry, index: i, origin }) },
-      }, () => {
-        if (item.kind === "image") Photo(item, photoKey(origin, item.id), isAway, overlays);
-        Tile(item, i === MAX_TILES - 1 ? media.length - MAX_TILES : 0, i === firstVideo);
-      });
+      MediaTile(shown, i, { modifier: tileShape(media.length, i, item), hidden: i === MAX_TILES - 1 ? media.length - MAX_TILES : 0 });
     }));
   });
 };
 
-const fill = Modifier.position("absolute", { top: 0, left: 0 }).fillMaxSize();
-
-const Photo = (item: MediaItem, sharedKey: string, isAway: State<boolean>, overlays: PostOverlays) => {
-  const transition = overlays.photoTransition.value;
-  Image({
-    src: item.url, contentDescription: "", width: item.width, height: item.height,
-    modifier: fill.css({ "object-fit": "cover" }).then(transition?.modifier({ key: sharedKey, visible: !isAway.value })),
-  });
+/** Until the code for swiping is there: the first photo, in the same place. */
+export const FirstPhoto = (shown: PostMedia) => {
+  Element("div", { modifier: Modifier.fillMaxWidth() }, () => MediaTile(shown, 0, { modifier: Modifier.fillMaxWidth().aspectRatio(pagerRatio(shown.media)) }));
+  Element("div", { modifier: Modifier.height(DOTS_HEIGHT) });
 };
 
-/** What a video shows, and how many more there are after the last tile. */
-const Tile = (item: MediaItem, hidden: number, plays: boolean) => {
-  // One moving picture per post is enough, also for the battery.
-  if (item.kind === "video") {
-    VideoTile(item, plays && hidden <= 0);
-    VideoBadge(item.durationMs);
-  }
-  if (hidden <= 0) return;
-  Box({
-    modifier: fill.background("rgb(0 0 0 / 0.5)").color("#ffffff").css({ "place-content": "center" }),
-  }, () => Text(`+${hidden}`, { fontSize: "2rem", fontWeight: 600 }));
-};
+/** One height for all of them, or the text below would move with every photo. */
+export const pagerRatio = ([first]: readonly MediaItem[]): number => Math.min(1.5, Math.max(TALLEST, first.width / first.height || 1));
+export const DOTS_HEIGHT = 44;

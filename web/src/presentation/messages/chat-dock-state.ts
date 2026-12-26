@@ -24,8 +24,8 @@ export class ChatDockState implements ChatOpener {
   private readonly starting = new Set<number>();
   private nextFocus = 1;
 
-  /** `startWith` finds or starts the chat with one person, and gives its id. */
-  constructor(private readonly startWith: (userId: number) => Promise<number>, private readonly download: () => Promise<unknown> = async () => {}) {}
+  /** `startWith` finds or starts the chat with one person, and gives its id. `text` is a draft to begin with. */
+  constructor(private readonly startWith: (userId: number, text?: string) => Promise<number>, private readonly download: () => Promise<unknown> = async () => {}) {}
 
   readonly prepare = (): void => void this.download().catch(() => {}); // Opening tries again, and tells when it fails.
 
@@ -33,12 +33,12 @@ export class ChatDockState implements ChatOpener {
   get chats(): State<OpenChat[]> { return this.windows; }
   get request(): State<ChatRequest | null> { return this.waiting; }
 
-  async openWith(userId: number): Promise<void> {
+  async openWith(userId: number, text?: string): Promise<void> {
     if (this.starting.has(userId)) return;
     this.starting.add(userId);
     this.prepare();
     try {
-      this.open(await this.startWith(userId));
+      this.open(await this.startWith(userId, text));
     } catch {
       this.waiting.value = { type: "failed" };
     } finally {

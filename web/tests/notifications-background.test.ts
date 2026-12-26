@@ -194,7 +194,7 @@ describe("push messages", () => {
     vi.useFakeTimers();
     const { alerts, output, turn, attention } = createWork();
     alerts.connectPush({ isReady: true, isSupported: true, isSubscribed: true, isBusy: false, unsupportedReason: null, error: null, subscribe: async () => true, unsubscribe: async () => true });
-    const alert = { id: "1", tag: "conversation-7", title: "Ani", body: "Hello", iconUrl: "", href: "/messages/7", hasSound: true };
+    const alert = { id: "1", tag: "conversation-7", title: "Ani", body: "Hello", iconUrl: "", href: "/messages/7", hasSound: true, topic: "messages" as const };
     Object.assign(attention, { isVisible: false, hasFocus: false });
     alerts.visibilityChanged(false);
     // The server may not know yet that nobody is looking.

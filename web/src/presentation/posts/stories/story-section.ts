@@ -1,4 +1,4 @@
-import { DisposableEffect, Modifier, Row, key, mutableStateOf, remember, Element } from "compose-typescript";
+import { Arrangement, DisposableEffect, LazyRow, Modifier, mutableStateOf, remember } from "compose-typescript";
 import { Skeleton } from "compose-typescript/ui";
 import type { StoryTray } from "rukun-contract";
 import { stringResource } from "../../../resources/posts/strings.ts";
@@ -21,21 +21,13 @@ export const StorySection = (vm: StoriesViewModel, createUploads: CreateUploads)
 
   if (state.status === "error") Card(() => ErrorNotice(() => vm.load()));
   else {
-    Row({
-      as: "ul",
-      modifier: Modifier.fillMaxWidth().horizontalScroll().css({ gap: "8px", "scroll-snap-type": "x proximity" }).padding(2)
-        .attr("data-story-tray", "").semantics(stringResource("story_label")),
-    }, () => {
-      Element("li", {}, () => CreateStoryCard(me, () => { isCreating.value = true; }));
-      if (state.status === "loading") {
-        for (let i = 0; i < 4; i++) key(i, () => Element("li", {}, () => Skeleton({ width: TILE_WIDTH, height: TILE_HEIGHT })));
-        return;
-      }
-      for (const tray of state.data) {
-        key(tray.author.id, () => Element("li", {}, () => {
-          StoryCard(tray, () => { viewing.value = { trays: state.data, authorId: tray.author.id }; });
-        }));
-      }
+    LazyRow({
+      horizontalArrangement: Arrangement.spacedBy(8), contentPadding: 2, estimatedItemSize: TILE_WIDTH, initialItemCount: 8,
+      modifier: Modifier.fillMaxWidth().css({ "scroll-snap-type": "x proximity" }).attr("data-story-tray", "").semantics(stringResource("story_label")),
+    }, ({ item, items }) => {
+      item({ key: "new" }, () => CreateStoryCard(me, () => { isCreating.value = true; }));
+      if (state.status === "loading") return items(4, () => Skeleton({ width: TILE_WIDTH, height: TILE_HEIGHT }));
+      items(state.data, { key: (tray) => tray.author.id }, (tray) => StoryCard(tray, () => { viewing.value = { trays: state.data, authorId: tray.author.id }; }));
     });
   }
   StoryViewer({ open: viewing.value !== null, viewing: viewing.value, stories: vm, onClose: () => { viewing.value = null; } });

@@ -1,15 +1,15 @@
-import { Arrangement, Column, Element, Image, Link, Modifier, rememberLocale } from "compose-typescript";
+import { Arrangement, Column, Element, Image, Link, rememberLocale } from "compose-typescript";
 import { Colors, Skeleton, Text } from "compose-typescript/ui";
 import type { EventResponse, EventSummary } from "rukun-contract";
 import { stringResource } from "../../../resources/communities/events/strings.ts";
 import { Card } from "../../shared/card.ts";
 import { formatCount } from "../../shared/time.ts";
+import { Modifier } from "../../theme/modifier.ts";
 import { Type } from "../../theme/theme.ts";
 import { formatMoment } from "../dates.ts";
 import { DateBadge } from "./date-badge.ts";
 import { ResponseButtons } from "./response-buttons.ts";
 
-const plainLink = Modifier.color("inherit").css({ "text-decoration": "none" });
 const cover = Modifier.fillMaxWidth().css({ "aspect-ratio": "2 / 1", "object-fit": "cover", "border-radius": "8px 8px 0 0" }).background(Colors.surfaceVariant);
 
 /** Without `onRespond` the buttons are left out, for events that have started or were called off. */
@@ -22,7 +22,7 @@ export const EventCard = (event: EventSummary, onRespond?: (response: EventRespo
     });
     Column({ modifier: Modifier.fillMaxWidth().padding({ horizontal: 16, top: 8, bottom: 16 }).css({ flex: "1" }), verticalArrangement: Arrangement.spacedBy(4) }, () => {
       Text(formatMoment(event.startsAt, locale), { as: "time", style: Type.small, color: Colors.error, modifier: Modifier.attr("datetime", event.startsAt) });
-      Link({ href: `/events/${event.id}`, modifier: plainLink.hover((m) => m.css({ "text-decoration": "underline" })) }, () =>
+      Link({ href: `/events/${event.id}`, modifier: Modifier.titleLink() }, () =>
         Text(event.title, { as: "h3", style: Type.title, maxLines: 2 }));
       Text(event.place, { style: Type.small, color: Colors.muted, maxLines: 1 });
       if (event.isCancelled) CancelledLabel();

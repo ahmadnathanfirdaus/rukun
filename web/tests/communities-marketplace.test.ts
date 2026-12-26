@@ -3,7 +3,7 @@ import { createFakeClipboard, createFakeLocation, createFakeShare, restoreBrowse
 import type { Listing, ListingSummary, MediaItem } from "rukun-contract";
 import { createFakePermissions } from "compose-typescript/permissions/testing";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { CITIES, nearestCity } from "../src/domain/communities/marketplace/cities.ts";
+import { CITIES, nearestCity } from "../src/domain/places/cities.ts";
 import { NO_FILTER, listingAddress, parseListingFilter, withCondition, type ListingFilter } from "../src/domain/communities/marketplace/listing-filter.ts";
 import { parsePrice, validateListingDraft, type ListingDraft, type ListingRepository } from "../src/domain/communities/marketplace/listing.ts";
 import { NO_LIMIT, toStops, withStops } from "../src/domain/communities/marketplace/price-scale.ts";
@@ -18,11 +18,16 @@ import { buttonIn, loadParts, renderSignedIn, settle, summary, type } from "./co
 const { repository, openChatWith } = vi.hoisted(() => ({ repository: {} as Record<string, unknown>, openChatWith: vi.fn() }));
 vi.mock("../src/di/communities.ts", () => ({ groups: {}, events: {}, listings: repository }));
 vi.mock("../src/presentation/messages/seams.ts", () => ({ openChatWith }));
+// Making a photo smaller needs a canvas, which the test browser does not have.
+vi.mock("../src/presentation/shared/photo-quality.ts", async (original) => ({ ...(await original<object>()), preparePhoto: async (file: File) => file }));
+vi.mock("../src/di/uploads.ts", () => ({
+  createMediaUploads: () => ({ add: () => ({ status: "done", progress: 1, result: photo(1), pause() {}, resume() {}, retry() {}, cancel() {} }), manager: { remove() {}, dispose() {} } }),
+}));
 
 const photo = (id: number): MediaItem => ({ id, kind: "image", url: `/p/${id}.svg`, width: 900, height: 900, alt: "" });
 const listing = (id: number, more: Partial<Listing> = {}): Listing => ({
   id, title: `Item ${id}`, price: 1_500_000, city: "Bandung", category: "home", coverUrl: "/l.svg", isSold: false, createdAt: new Date().toISOString(),
-  description: "Still strong", condition: "good", media: [photo(1), photo(2)], seller: summary(8), isMine: false, ...more,
+  description: "Still strong", condition: "good", media: [photo(1), photo(2)], seller: summary(8), sellerRating: { average: null, count: 0 }, isMine: false, ...more,
 });
 const page = (items: ListingSummary[]) => ({ items, nextCursor: null });
 const use = (fake: Partial<ListingRepository>) => {
@@ -301,22 +306,42 @@ describe("new listing", () => {
     expect(validateListingDraft({ ...draft, price: "" }, 9)).toEqual({ price: "required", mediaIds: "too_long" });
   });
 
-  it("previews what is typed and marks invalid fields", async () => {
-    use({});
-    const screen = renderSignedIn(() => NewListingPage(), "/marketplace/new");
-    const preview = () => screen.container.querySelector("section")!.textContent!.replace(/\s/g, " ");
-    type(screen.container.querySelector("[name=listing-title]")!, "Rattan chair");
-    type(screen.container.querySelector("[name=listing-price]")!, "75000");
-    expect(preview()).toContain("Rattan chair");
-    expect(preview()).toContain("Rp 75.000");
-    expect(screen.container.querySelector<HTMLInputElement>("[name=listing-price]")!.value).toBe("75.000");
-    type(screen.container.querySelector("[name=listing-price]")!, "0");
-    expect(preview()).toContain("Gratis");
-    screen.container.querySelector("form")!.dispatchEvent(new Event("submit", { cancelable: true }));
+  /** Fills the first two steps, so the third one is open. */
+  const openLastStep = async (container: HTMLElement) => {
+    const next = async () => { buttonIn(container, "Lanjut").click(); await settle(); };
+    type(container.querySelector("[name=title]")!, "Rattan chair");
+    addPhoto(container);
     await settle();
-    expect(screen.container.textContent).toContain("Tambahkan paling sedikit satu foto");
-    expect(screen.container.querySelectorAll("[aria-invalid=true]").length).toBe(3);
-    screen.dispose();
+    await next();
+    type(container.querySelector("[name=category]")!, "home");
+    type(container.querySelector("[name=condition]")!, "good");
+    await next();
+  };
+  const addPhoto = (container: HTMLElement) => {
+    container.querySelector<HTMLElement>("[role=group][aria-label=Foto] button")!.click();
+    const input = document.querySelector<HTMLInputElement>("body > input[type=file]")!;
+    Object.defineProperty(input, "files", { value: [new File(["x"], "chair.png", { type: "image/png" })], configurable: true });
+    input.dispatchEvent(new Event("change"));
+  };
+
+  it("goes on once a step is complete, and previews what is typed", async () => {
+    use({});
+    const { container, dispose } = renderSignedIn(() => NewListingPage(), "/marketplace/new");
+    const preview = () => container.querySelector("section")!.textContent!.replace(/\s/g, " ");
+    buttonIn(container, "Lanjut").click();
+    await settle();
+    expect(container.textContent).toContain("Tambahkan paling sedikit satu foto");
+    expect([container.querySelectorAll("[aria-invalid=true]").length, (document.activeElement as HTMLInputElement).name]).toEqual([1, "title"]);
+    await openLastStep(container);
+    expect(container.querySelector("[aria-current=step]")!.textContent).toContain("Harga dan kota");
+    expect(preview()).toContain("Rattan chair");
+    type(container.querySelector("[name=price]")!, "75000");
+    expect(preview()).toContain("Rp 75.000");
+    expect(container.querySelector<HTMLInputElement>("[name=price]")!.value).toBe("75.000");
+    buttonIn(container, "Gratis").click();
+    flushSync();
+    expect(preview()).toContain("Gratis");
+    dispose();
   });
 
   it("asks before the page is left, until it is saved", async () => {
@@ -327,7 +352,7 @@ describe("new listing", () => {
     const isHeldByBrowser = () => !dispatchEvent(new Event("beforeunload", { cancelable: true }));
     const leave = async () => { screen.router.navigate("/marketplace"); await settle(); };
     expect(isHeldByBrowser()).toBe(false);
-    type(screen.container.querySelector("[name=listing-title]")!, "Rattan chair");
+    type(screen.container.querySelector("[name=title]")!, "Rattan chair");
     await settle();
     expect(isHeldByBrowser()).toBe(true);
     await leave();
@@ -347,7 +372,7 @@ describe("new listing", () => {
     const location = createFakeLocation({ permissions, place: { latitude: -6.95, longitude: 107.55 } });
     use({});
     const screen = renderSignedIn(() => NewListingPage(), "/marketplace/new");
-    await settle();
+    await openLastStep(screen.container);
     const city = () => screen.container.querySelector<HTMLInputElement>("[name=city]")!.value;
     const locate = async () => {
       buttonIn(screen.container, "Pakai lokasi saya").click();

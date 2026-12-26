@@ -9,7 +9,7 @@ export const contentBand = Modifier.fillMaxWidth().css(inset(8)).css({ "padding-
 export const headerBand = Modifier.fillMaxWidth().background(Colors.surface).css(inset(16));
 /** Touches the screen edges on phones. */
 export const coverBand = Modifier.fillMaxWidth().background(Colors.surface).css(inset(0));
-export const tabBand = Modifier.background(Colors.surface).css(inset(4));
+export const tabBand = Modifier.fillMaxWidth().background(Colors.surface).css(inset(4));
 
 /** For a Card that would be hard to read across the whole band. */
 export const narrowCard = Modifier.css({ "max-width": "680px", "margin-inline": "auto" });

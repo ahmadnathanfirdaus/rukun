@@ -59,6 +59,13 @@ export const Composer = ({ thread, focusRequest }: ComposerProps) => {
   DisposableEffect(focusRequest, () => {
     if (thread.takeFocus(focusRequest)) field.requestFocus({ preventScroll: true });
   });
+  const quotes = thread.quoteCount.value;
+  const seenQuotes = remember(thread, () => ({ count: quotes }));
+  DisposableEffect(quotes, () => {
+    if (quotes === seenQuotes.count) return;
+    seenQuotes.count = quotes;
+    field.requestFocus({ preventScroll: true });
+  });
   // The panel takes the focus with it when it goes.
   DisposableEffect(isPanel, () => {
     if (!isPanel) return;

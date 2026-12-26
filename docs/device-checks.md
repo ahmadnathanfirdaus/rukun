@@ -10,6 +10,11 @@ Tests and a desktop browser cannot show these. Tick a line once it was seen work
 - [ ] The next voice message starts by itself, or waits for a tap
 - [ ] The text field of a chat stays above the keyboard, on the page and in the dock
 - [ ] Profile picture with the camera: allow, refuse, switch cameras, and the light goes off
+- [ ] Friend codes: one phone reads the code from the screen of the other; the light goes off after closing, and a code of another site is refused
+- [ ] Photos of a post: swiping between them does not start the back gesture or get in the way of scrolling
+- [ ] The menu of a post from below: pull it down to close
+- [ ] The calendar file of an event opens in the calendar of iPhone and Android
+- [ ] Press and hold on a message or a photo opens its menu, and selecting text still works
 - [ ] "Use my location" when selling: allow, refuse, refuse for good
 - [ ] The share sheet for events and listings
 - [ ] The back button in the profile form asks before changes are lost
@@ -24,4 +29,5 @@ Tests and a desktop browser cannot show these. Tick a line once it was seen work
 These ran in the engines that Playwright brings, with a fake microphone. A real phone can still differ.
 
 - Two people at once, one of them in WebKit: a voice message recorded in one plays in the other
+- One person makes an offer, reports a post, and sends a request with a code; the other one answers, in Chromium and in WebKit
 - Every page at 360px in dark mode in WebKit, without anything wider than the screen

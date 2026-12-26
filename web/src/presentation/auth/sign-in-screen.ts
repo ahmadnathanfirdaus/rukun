@@ -2,7 +2,7 @@ import {
   Alignment, Arrangement, Column, Element, Form, Grid, Link, Modifier, lazyComposable, mutableStateOf, remember, rememberDelayedVisible,
   rememberLocale, rememberViewModel,
 } from "compose-typescript";
-import { Button, Colors, Divider, SecureTextField, Text, TextField } from "compose-typescript/ui";
+import { Button, Colors, HorizontalDivider, SecureTextField, Text, TextField } from "compose-typescript/ui";
 import { stringResource as common } from "../../resources/common/strings.ts";
 import { LOCALES } from "../../resources/locales.ts";
 import { stringResource } from "../../resources/auth/strings.ts";
@@ -10,7 +10,7 @@ import { ActionButton } from "../shared/buttons.ts";
 import { Card } from "../shared/card.ts";
 import { LogoMark } from "../shell/logo.ts";
 import { Type } from "../theme/theme.ts";
-import { AuthNoticeText, errorText } from "./auth-texts.ts";
+import { ProblemText } from "./auth-texts.ts";
 import { SignInViewModel, type Authenticator } from "./auth-view-models.ts";
 
 /** Brings the calendar along, so it is a download of its own that starts just before the click. */
@@ -65,33 +65,30 @@ const preloadRegister = Modifier.on("pointerenter", RegisterDialog.preload).on("
 
 const SignInCard = (auth: Authenticator, isOpeningRegister: boolean, onRegister: () => void) => {
   const vm = rememberViewModel(() => new SignInViewModel(auth));
-  const form = vm.form.value;
-  const busy = vm.busy.value;
-  const enteringDemo = busy && vm.enteringDemo.value;
+  const { form, isBusy } = vm;
+  const enteringDemo = vm.isEnteringDemo.value;
   const isSlow = rememberDelayedVisible(isOpeningRegister).value;
-  const error = (field: string) => errorText(field, vm.errors.value[field]);
 
   Card(() => {
-    Form({ onSubmit: () => vm.submit(), label: stringResource("sign_in"), modifier: Modifier.fillMaxWidth() }, () => {
+    Form({ state: form, label: stringResource("sign_in"), modifier: Modifier.fillMaxWidth() }, () => {
       Column({ modifier: Modifier.fillMaxWidth(), verticalArrangement: Arrangement.spacedBy(14) }, () => {
         TextField({
-          label: stringResource("email"), type: "email", name: "email", autocomplete: "username", maxLength: 254, required: true,
-          value: form.email, onValueChange: (email) => vm.edit({ email }), error: error("email"),
+          label: stringResource("email"), type: "email", autocomplete: "username", maxLength: 254, required: true, ...form.field("email"),
         });
         SecureTextField({
-          label: stringResource("password"), showLabel: stringResource("password_show"), name: "password", autocomplete: "current-password", maxLength: 200, required: true,
-          value: form.password, onValueChange: (password) => vm.edit({ password }), error: error("password"),
+          label: stringResource("password"), showLabel: stringResource("password_show"), autocomplete: "current-password", maxLength: 200, required: true,
+          ...form.field("password"),
         });
-        AuthNoticeText(vm.notice.value);
+        ProblemText(vm.problem);
         Button({
-          type: "submit", enabled: !enteringDemo, loading: busy && !enteringDemo, loadingLabel: stringResource("sign_in_busy"),
+          type: "submit", enabled: !enteringDemo, loading: form.isSubmitting, loadingLabel: stringResource("sign_in_busy"),
           modifier: Modifier.fillMaxWidth().css({ "font-size": "1.0625rem" }),
         }, () => Text(stringResource("sign_in")));
       });
     });
-    Divider({ modifier: Modifier.margin({ vertical: 4 }) });
+    HorizontalDivider({ modifier: Modifier.margin({ vertical: 4 }) });
     Element("div", { modifier: Modifier.fillMaxWidth().css({ display: "grid", gap: "10px" }) }, () => {
-      ActionButton({ label: stringResource("demo"), tone: "soft", enabled: !busy || enteringDemo, loading: enteringDemo, onClick: () => vm.enterDemo() });
+      ActionButton({ label: stringResource("demo"), tone: "soft", enabled: !isBusy || enteringDemo, loading: enteringDemo, onClick: () => vm.enterDemo() });
       ActionButton({ label: stringResource("create_account"), loading: isSlow, onClick: onRegister, modifier: preloadRegister });
     });
   }, Modifier.widthIn({ max: 420 }).padding(20));

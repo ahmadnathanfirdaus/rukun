@@ -1,0 +1,19 @@
+{
+  "text_size": "Text size",
+  "text_sample": "This is how text will look on Rukun.",
+  "shortcuts": "Keyboard shortcuts",
+  "shortcuts_hint": "Single keys, such as / to search. Press ? to see all of them.",
+  "alerts_intro": "For as long as Rukun is open on this device. News that is not chosen still shows up in the list of notifications.",
+  "alerts_topics": "Tell me about",
+  "topic_all": "All news",
+  "topic_messages": "Messages",
+  "topic_friends": "Friend requests and birthdays",
+  "topic_posts": "Reactions, comments, and shares",
+  "topic_communities": "Groups and events",
+  "topic_sales": "Offers in the marketplace",
+  "alerts_sound": "A sound for new messages",
+  "quiet": "Quiet hours",
+  "quiet_hint": "No sounds and no notifications during these hours.",
+  "quiet_from": "From",
+  "quiet_to": "Until"
+}

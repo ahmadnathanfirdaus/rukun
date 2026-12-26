@@ -122,6 +122,14 @@ export class MessageStore extends LiveStore {
     return conversation;
   }
 
+  /** Shows up in the lists of the others with its first message. */
+  async startGroup(userIds: readonly number[], name: string): Promise<Conversation> {
+    const conversation = await this.repository.startGroup(userIds, name);
+    this.learn([conversation]);
+    if (this.isListOpen) this.list.prepend(conversation.id);
+    return conversation;
+  }
+
   markRead(id: number): void {
     const conversation = this.conversation(id);
     if (!conversation?.unreadCount) return;

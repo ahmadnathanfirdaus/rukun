@@ -1,6 +1,6 @@
 import { mutableStateOf, type State } from "compose-typescript";
 import type { PushSubscriptionState } from "compose-typescript/pwa";
-import type { AlertSettings, AlertSettingsStorage } from "../../../domain/notifications/alert-settings.ts";
+import { isQuietAt, type AlertSettings, type AlertSettingsStorage, type AlertTopic } from "../../../domain/notifications/alert-settings.ts";
 import type { TabTurn } from "./tab-turn.ts";
 
 export interface Alert {
@@ -8,6 +8,7 @@ export interface Alert {
   id: string;
   /** A newer alert with the same tag replaces the older one. The same tags as in the push messages of the server. */
   tag: string;
+  topic: AlertTopic;
   title: string;
   body: string;
   iconUrl: string;
@@ -34,6 +35,11 @@ interface PageAttention {
 /** The server hears a moment later that a page was hidden, and until then it sends no push messages. */
 const PUSH_STARTS_MS = 3000;
 
+/** "23:15", on the clock of this device. */
+const clockTime = (): string => {
+  const now = new Date();
+  return [now.getHours(), now.getMinutes()].map((n) => String(n).padStart(2, "0")).join(":");
+};
 const readAttention = (): PageAttention => ({ isVisible: document.visibilityState === "visible", hasFocus: document.hasFocus() });
 
 /** Decides how news reaches the person: on the page, as a notification of the system, or with a sound. */
@@ -45,7 +51,7 @@ export class AlertCenter {
 
   constructor(
     private readonly storage: AlertSettingsStorage, private readonly turn: Pick<TabTurn, "claim" | "decline">,
-    private readonly attention: () => PageAttention = readAttention,
+    private readonly attention: () => PageAttention = readAttention, private readonly clock: () => string = clockTime,
   ) {
     this.current = mutableStateOf(storage.load());
   }
@@ -79,6 +85,8 @@ export class AlertCenter {
   }
 
   async announce(alert: Alert): Promise<void> {
+    const { mutedTopics, quietHours } = this.current.value;
+    if (mutedTopics.includes(alert.topic) || isQuietAt(quietHours, this.clock())) return this.turn.decline(alert.id);
     const { isVisible, hasFocus } = this.attention();
     const isShown = isVisible && (alert.isOnPage?.() ?? false);
     if (isShown || (isVisible && hasFocus)) {

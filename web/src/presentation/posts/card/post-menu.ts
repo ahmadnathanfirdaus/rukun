@@ -1,59 +1,41 @@
-import { Box, Icon, LocalRouter, Modifier, mutableStateOf, remember } from "compose-typescript";
-import { DropdownMenu, DropdownMenuItem, Text } from "compose-typescript/ui";
+import { Box, Icon, Modifier, mutableStateOf, remember } from "compose-typescript";
+import { IconToggleButton } from "compose-typescript/ui";
 import { stringResource } from "../../../resources/posts/strings.ts";
 import { RoundButton } from "../../shared/buttons.ts";
 import { Icons } from "../../shared/icons.ts";
-import { PostDialogs } from "../parts.ts";
-import { preloadOnIntent } from "../../shared/on-demand.ts";
+import { onIntent } from "../../shared/on-demand.ts";
+import { isAtLeast } from "../../shared/screen-width.ts";
+import { PostDialogs, PostDropdown, PostMenuSheet } from "../parts.ts";
 import type { PostEntry } from "../store/post-entry.ts";
 import type { PostOverlays } from "../store/post-overlays.ts";
 
-const dialogIntent = preloadOnIntent(PostDialogs);
+const menuIntent = onIntent(() => {
+  void PostDialogs.preload();
+  void (isAtLeast("md") ? PostDropdown : PostMenuSheet).preload();
+});
+const filled = Modifier.css({ fill: "currentColor" });
 
+/** Right on the card, because people save far more often than they open the menu. */
+export const SaveButton = (entry: PostEntry, overlays: PostOverlays) => {
+  const isSaved = entry.isSaved.value;
+  IconToggleButton({
+    contentDescription: stringResource("post_save_named", entry.content.value.author.name), size: 36, checked: isSaved,
+    onCheckedChange: (checked) => overlays.services.store.setSaved(entry, checked),
+  }, () => Icon(Icons.bookmark, { modifier: isSaved ? filled : undefined }));
+};
+
+/** A menu below the button, or a sheet at the bottom of a phone, where the thumb is. */
 export const PostMenu = (entry: PostEntry, overlays: PostOverlays) => {
-  const expanded = remember(() => mutableStateOf(false));
+  const opened = remember(() => mutableStateOf<"menu" | "sheet" | null>(null));
   const label = stringResource("post_menu", entry.content.value.author.name);
-  const close = () => { expanded.value = false; };
+  const close = () => { opened.value = null; };
 
   Box({ modifier: Modifier.position("relative") }, () => {
     RoundButton({
-      label, icon: Icons.more, size: 36, onClick: () => { expanded.value = !expanded.value; },
-      modifier: Modifier.background("transparent").attr("aria-haspopup", "menu").attr("aria-expanded", String(expanded.value)).then(dialogIntent),
+      label, icon: Icons.more, size: 36, onClick: () => { opened.value = opened.value ? null : isAtLeast("md") ? "menu" : "sheet"; },
+      modifier: Modifier.background("transparent").attr("aria-haspopup", "menu").attr("aria-expanded", String(opened.value !== null)).then(menuIntent),
     });
-    DropdownMenu({ expanded: expanded.value, onDismissRequest: close, label, align: "end" }, () => MenuItems(entry, overlays, close));
+    PostDropdown({ open: opened.value === "menu", onClose: close, label, entry, overlays });
   });
-};
-
-/** On its own, so a closed menu does not follow the post. */
-const MenuItems = (entry: PostEntry, overlays: PostOverlays, close: () => void) => {
-  const post = entry.content.value;
-  const isSaved = entry.isSaved.value;
-  const router = LocalRouter.current;
-  const { store, notify } = overlays.services;
-
-  const copyLink = async () => {
-    try {
-      await navigator.clipboard.writeText(new URL(router.href(`/posts/${post.id}`), location.origin).href);
-      notify("link_copied");
-    } catch {
-      notify("action_failed");
-    }
-  };
-
-  const choose = (action: () => void) => () => {
-    close();
-    action();
-  };
-
-  MenuItem(Icons.bookmark, stringResource(isSaved ? "post_unsave" : "post_save"), choose(() => store.setSaved(entry, !isSaved)));
-  MenuItem(Icons.share, stringResource("post_copy_link"), choose(() => void copyLink()));
-  if (post.isMine) MenuItem(Icons.edit, stringResource("post_edit"), choose(() => overlays.open({ kind: "edit", entry })));
-  if (post.canDelete) MenuItem(Icons.trash, stringResource("post_delete"), choose(() => overlays.open({ kind: "delete", entry })));
-};
-
-const MenuItem = (icon: string | string[], label: string, onClick: () => void) => {
-  DropdownMenuItem({ onClick }, () => {
-    Icon(icon);
-    Text(label);
-  });
+  PostMenuSheet({ open: opened.value === "sheet", onClose: close, label, entry, overlays });
 };

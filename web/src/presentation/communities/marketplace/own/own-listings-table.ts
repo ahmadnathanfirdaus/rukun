@@ -14,7 +14,8 @@ import { Type } from "../../../theme/theme.ts";
 import { formatDay } from "../../dates.ts";
 import { priceLabel } from "../price.ts";
 import { ListingActions } from "./listing-actions.ts";
-import { ListingName, ListingStatusLabel, pageLabels, tableLabels } from "./own-listings-parts.ts";
+import { pageLabels } from "../../../shared/table-labels.ts";
+import { ListingName, ListingStatusLabel, listingTableLabels } from "./own-listings-parts.ts";
 import type { OwnListingsViewModel } from "./own-listings-view-model.ts";
 
 /** Below this width the columns do not fit next to each other, and rows become cards. */
@@ -50,7 +51,7 @@ export interface OwnListingsTableProps {
 export const OwnListingsTable = ({ vm, pagination, query, toolbar, empty }: OwnListingsTableProps) => {
   const locale = rememberLocale();
   const columns = remember(vm, locale, () => columnsOf(vm, locale));
-  const labels = remember(columns, () => tableLabels(locale, (header) => LISTING_SORTS.find((id) => columns.some((c) => c.id === id && c.header === header)) ?? "created"));
+  const labels = remember(columns, () => listingTableLabels(locale, (header) => LISTING_SORTS.find((id) => columns.some((c) => c.id === id && c.header === header)) ?? "created"));
   const table = rememberDataTableState({ storageKey: "own-listings" });
   // Nobody should delete what is not in the list anymore.
   DisposableEffect(query.query, query.status, () => table.clearSelection());
@@ -66,7 +67,7 @@ export const OwnListingsTable = ({ vm, pagination, query, toolbar, empty }: OwnL
     rows: page?.items ?? [], rowKey: (l) => l.id, rowLabel: (l) => l.title, cardsBelow: CARDS_BELOW,
     loading: status === "loading" || vm.isBusy.value, failed: status === "failed" ? commonString("load_failed") : null, onRetry: () => vm.retry(),
     // Before the first answer nobody knows how many pages there are.
-    pagination: page?.totalItems ? { ...pagination, totalItems: page.totalItems, labels: pageLabels(locale) } : undefined,
+    pagination: page?.totalItems ? { ...pagination, totalItems: page.totalItems, labels: pageLabels(locale, getString(locale, "own_pages")) } : undefined,
     selectable: true, selectionActions: (selection) => SelectionActions(vm, selection), hasViewMenu: true, onExport: exportAll,
   });
 };

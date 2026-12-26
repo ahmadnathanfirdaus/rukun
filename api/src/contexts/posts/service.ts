@@ -102,6 +102,7 @@ export const createPostService = (
       const post = find(postId, viewerId);
       const { authorId, groupId } = requireVisible(postId, viewerId);
       if (authorId !== viewerId && !(groupId && repository.isGroupAdmin(groupId, viewerId))) throw new Forbidden();
+      if (groupId) events.emit({ type: "post.leaving_group", actorId: viewerId, postId, authorId, groupId });
       repository.delete(postId);
       events.emit({ type: "media.released", urls: post.media.map((m) => m.url) });
       return post;

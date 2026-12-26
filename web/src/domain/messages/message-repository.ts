@@ -7,6 +7,8 @@ export interface MessageRepository {
   conversation(id: number, signal?: AbortSignal): Promise<Conversation | null>;
   /** The chat between the viewer and one person, created when there is none yet. */
   startWith(userId: number): Promise<Conversation>;
+  /** A chat of the viewer with several friends. */
+  startGroup(userIds: readonly number[], name: string): Promise<Conversation>;
   /** Newest first. */
   messages(conversationId: number, cursor: string | null, signal?: AbortSignal): Promise<Page<Message>>;
   /** Repeating it with the same `clientKey` never makes a second message. */

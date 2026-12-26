@@ -16,11 +16,11 @@ describe("layers", () => {
     expect(violations("domain", ["domain", "rukun-contract"])).toEqual([]);
   });
   it("data only knows the domain, the contract, and the network and file clients", () => {
-    expect(violations("data", ["data", "domain", "rukun-contract", "compose-typescript/network", "compose-typescript/files"])).toEqual([]);
+    expect(violations("data", ["data", "domain", "rukun-contract", "compose-typescript/network", "compose-typescript/files", "compose-typescript/log"])).toEqual([]);
   });
   it("presentation never touches data or raw HTTP", () => {
     expect(violations("presentation", ["presentation", "domain", "resources", "di", "compose-typescript", "compose-typescript/ui", "rukun-contract",
-      ...["audio", "date", "device", "files", "image", "permissions", "pwa", "video", "ui/audio", "ui/date", "ui/files", "ui/image", "ui/video"].map((part) => `compose-typescript/${part}`)])).toEqual([]);
+      ...["audio", "date", "device", "files", "image", "permissions", "pwa", "qr", "video", "ui/audio", "ui/date", "ui/files", "ui/image", "ui/qr", "ui/video"].map((part) => `compose-typescript/${part}`)])).toEqual([]);
   });
 });
 

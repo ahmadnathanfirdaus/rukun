@@ -12,6 +12,7 @@ export interface NewNotification {
   commentId?: number;
   groupId?: number;
   eventId?: number;
+  listingId?: number;
 }
 /** The newest notification of a group of similar ones. */
 export interface NotificationRow {
@@ -25,6 +26,7 @@ export interface NotificationRow {
   /** Post the notification leads to. */
   pageId: number | null;
   eventId: number | null;
+  listingId: number | null;
   groupSlug: string | null;
   excerpt: string | null;
 }
@@ -34,7 +36,7 @@ export interface NotificationRow {
  * post_share rows point to the new post, whose text says what the sharer added; their target is the original.
  */
 const MINE = `with_dismissed AS (
-  SELECT n.id, n.kind, n.actor_id, n.reaction, n.created_at, n.read_at, n.dismissed_at, n.event_id,
+  SELECT n.id, n.kind, n.actor_id, n.reaction, n.created_at, n.read_at, n.dismissed_at, n.event_id, n.listing_id,
     coalesce(n.group_id, p.group_id) AS group_id, c.text AS comment_text,
     CASE WHEN n.kind = 'post_share' AND p.author_id <> n.user_id THEN coalesce(p.shared_post_id, p.id) ELSE p.id END AS page_id,
     CASE n.kind
@@ -46,6 +48,10 @@ const MINE = `with_dismissed AS (
       WHEN 'group_post' THEN coalesce(n.group_id, p.group_id)
       WHEN 'event_invite' THEN n.event_id
       WHEN 'event_cancelled' THEN n.event_id
+      WHEN 'offer_received' THEN n.listing_id
+      WHEN 'offer_accepted' THEN n.listing_id
+      WHEN 'offer_declined' THEN n.listing_id
+      WHEN 'offer_done' THEN n.listing_id
       ELSE n.actor_id
     END AS target
   FROM notifications n
@@ -67,20 +73,21 @@ const GROUPED = `WITH ${MINE},
     SELECT *, row_number() OVER (PARTITION BY kind, target ORDER BY created_at DESC, id DESC) AS position FROM mine
   )
   SELECT r.id, r.kind, r.actor_id AS actorId, t.actors AS actorCount, r.reaction, r.created_at AS createdAt, t.unread > 0 AS unread,
-    r.page_id AS pageId, r.event_id AS eventId, g.slug AS groupSlug,
+    r.page_id AS pageId, r.event_id AS eventId, r.listing_id AS listingId, g.slug AS groupSlug,
     CASE r.kind
       WHEN 'post_reaction' THEN page.text
       WHEN 'post_share' THEN page.text
       WHEN 'group_post' THEN g.name
       WHEN 'event_invite' THEN e.title
       WHEN 'event_cancelled' THEN e.title
-      ELSE r.comment_text
+      ELSE coalesce(l.title, r.comment_text)
     END AS excerpt
   FROM ranked r
   JOIN totals t ON t.kind = r.kind AND t.target = r.target
   LEFT JOIN posts page ON page.id = r.page_id
   LEFT JOIN groups g ON g.id = r.group_id
   LEFT JOIN events e ON e.id = r.event_id
+  LEFT JOIN listings l ON l.id = r.listing_id
   WHERE r.position = 1`;
 
 export const createNotificationRepository = (db: Database) => ({
@@ -96,11 +103,11 @@ export const createNotificationRepository = (db: Database) => ({
 
   add: (n: NewNotification, now: number): number =>
     db.query<{ id: number }, Record<string, string | number | null>>(`
-      INSERT INTO notifications (user_id, actor_id, kind, reaction, post_id, comment_id, group_id, event_id, created_at)
-      VALUES ($userId, $actorId, $kind, $reaction, $postId, $commentId, $groupId, $eventId, $now) RETURNING id
+      INSERT INTO notifications (user_id, actor_id, kind, reaction, post_id, comment_id, group_id, event_id, listing_id, created_at)
+      VALUES ($userId, $actorId, $kind, $reaction, $postId, $commentId, $groupId, $eventId, $listingId, $now) RETURNING id
     `).get({
       userId: n.userId, actorId: n.actorId, kind: n.kind, reaction: n.reaction ?? null,
-      postId: n.postId ?? null, commentId: n.commentId ?? null, groupId: n.groupId ?? null, eventId: n.eventId ?? null, now,
+      postId: n.postId ?? null, commentId: n.commentId ?? null, groupId: n.groupId ?? null, eventId: n.eventId ?? null, listingId: n.listingId ?? null, now,
     })!.id,
   /** Returns false when this person had not reacted to it before. */
   changeReaction: (n: NewNotification): boolean =>

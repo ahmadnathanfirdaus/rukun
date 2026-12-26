@@ -8,12 +8,14 @@ import { Avatar } from "../../shared/avatar.ts";
 import { ActionButton } from "../../shared/buttons.ts";
 import { Card } from "../../shared/card.ts";
 import { Icons } from "../../shared/icons.ts";
+import { PageAction } from "../../shell/page-action.ts";
 import { rememberMe } from "../../shell/locals.ts";
 import { Tones, Type } from "../../theme/theme.ts";
-import { Composer } from "../parts.ts";
+import { Composer, WriteButton } from "../parts.ts";
 import { pill } from "../shared/look.ts";
 import { preloadOnIntent } from "../../shared/on-demand.ts";
 import type { PostServices } from "../store/post-overlays.ts";
+import { onInView } from "../shared/on-seen.ts";
 
 const composerIntent = preloadOnIntent(Composer);
 
@@ -31,6 +33,9 @@ export const ComposerCard = (services: PostServices, groupSlug?: string) => {
   });
   const prompt = stringResource("composer_prompt", me.name.split(" ")[0]);
 
+  const isInView = remember(() => mutableStateOf(true));
+  if (!isInView.value) PageAction(() => WriteButton(open));
+
   Card(() => {
     Row({ modifier: Modifier.fillMaxWidth().css({ gap: "8px" }), verticalAlignment: Alignment.CenterVertically }, () => {
       Avatar(me);
@@ -46,7 +51,7 @@ export const ComposerCard = (services: PostServices, groupSlug?: string) => {
       ActionButton({ label: stringResource("composer_photo"), icon: Icons.photo, onClick: picker.open, modifier: half });
       ActionButton({ label: stringResource("composer_feeling"), icon: Icons.smile, onClick: open, modifier: half });
     });
-  });
+  }, Modifier.then(onInView((now) => { isInView.value = now; })));
 
   Composer({ open: opened.value !== null, onClose: () => { opened.value = null; }, services, groupSlug, draft, picked: opened.value?.picked ?? null });
 };

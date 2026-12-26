@@ -22,5 +22,6 @@
   "group_public": "Open group",
   "group_private": "Private group",
   "group_members": "%s members",
-  "group_joined": "You are a member"
+  "group_joined": "You are a member",
+  "ideas": "Things to look for"
 }

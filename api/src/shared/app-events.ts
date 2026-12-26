@@ -1,4 +1,4 @@
-import type { Notification, ReactionKind } from "rukun-contract";
+import type { GroupLogKind, Notification, ReactionKind } from "rukun-contract";
 
 /** Things that happened in one context and may interest another. Notifications are built from these. */
 export type AppEvent =
@@ -13,6 +13,14 @@ export type AppEvent =
   | { type: "comment.reacted"; actorId: number; commentId: number; postId: number; authorId: number; reaction: ReactionKind }
   /** `userIds` had answered that they are going or interested. */
   | { type: "event.cancelled"; actorId: number; eventId: number; userIds: number[] }
+  /** An admin decided something about a group, or about somebody in it. */
+  | { type: "group.changed"; kind: GroupLogKind; groupId: number; actorId: number; subjectId?: number }
+  /** An admin does not want this post in the group. The posts context deletes it. */
+  | { type: "post.rejected"; actorId: number; postId: number }
+  /** Sent right before a post of a group is deleted, by its author or by an admin. */
+  | { type: "post.leaving_group"; actorId: number; postId: number; authorId: number; groupId: number }
+  | { type: "offer.made"; actorId: number; userId: number; listingId: number }
+  | { type: "offer.answered"; actorId: number; userId: number; listingId: number; status: "accepted" | "declined" | "done" }
   /** Not sent again when the same message arrives twice. */
   | { type: "message.sent"; senderId: number; conversationId: number; messageId: number; receiverIds: number[] }
   /** `read` returns it as this person may see it now, or null when it is gone, hidden, or already read. */

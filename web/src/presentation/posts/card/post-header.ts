@@ -1,13 +1,14 @@
-import { Alignment, Arrangement, Column, Link, Modifier, Row, rememberLocale } from "compose-typescript";
+import { Alignment, Arrangement, Column, Link, Row, rememberLocale } from "compose-typescript";
 import { Colors, RichText, Text } from "compose-typescript/ui";
 import { stringResource } from "../../../resources/posts/strings.ts";
 import { AvatarLink, PersonLink } from "../../shared/avatar.ts";
 import { formatDateTime, rememberTimeAgo } from "../../shared/time.ts";
+import { Modifier } from "../../theme/modifier.ts";
 import { Type } from "../../theme/theme.ts";
 import { AudienceIcon } from "../shared/audience.ts";
 import type { PostContent } from "../store/post-entry.ts";
 
-const quietLink = Modifier.color("inherit").css({ "text-decoration": "none" }).hover((m) => m.css({ "text-decoration": "underline" }));
+const quietLink = Modifier.titleLink();
 
 /** Who posted, how they feel, where, when, and for whom. */
 export const PostHeader = (post: PostContent, avatarSize = 40) => {

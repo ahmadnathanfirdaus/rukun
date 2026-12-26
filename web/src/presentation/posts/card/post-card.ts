@@ -14,7 +14,7 @@ import { canShare, type PostStore } from "../store/post-store.ts";
 import { MediaGrid } from "./media-grid.ts";
 import { PostBody } from "./post-body.ts";
 import { PostHeader } from "./post-header.ts";
-import { PostMenu } from "./post-menu.ts";
+import { PostMenu, SaveButton } from "./post-menu.ts";
 import { PostSummary } from "./post-summary.ts";
 import { SharedPost } from "./shared-post.ts";
 
@@ -34,6 +34,7 @@ export const PostCard = (entry: PostEntry, overlays: PostOverlays, full = false)
   Card(() => {
     Row({ modifier: Modifier.fillMaxWidth().padding({ horizontal: 16, top: 12 }).css({ gap: "8px" }), verticalAlignment: Alignment.Top }, () => {
       PostHeader(post);
+      SaveButton(entry, overlays);
       PostMenu(entry, overlays);
     });
     PostBody(post, 16, full);

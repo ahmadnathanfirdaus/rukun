@@ -1,4 +1,4 @@
-import type { Credentials, Me, Page, Photo, Profile, ProfileUpdate } from "rukun-contract";
+import type { Credentials, Me, Page, Photo, PhotoMonth, Profile, ProfileUpdate } from "rukun-contract";
 import type { AppEvents } from "../../shared/app-events.ts";
 import { toPage, type Cursor } from "../../shared/http/cursor.ts";
 import { NotFound, ValidationFailed } from "../../shared/http/errors.ts";
@@ -44,6 +44,7 @@ export const createAccountService = ({ repository, loadCards, events, now }: Dep
       birthday: isClose ? row.birthday : null,
       joinedAt: new Date(row.created_at).toISOString(),
       friendCount: row.friend_count,
+      interests: repository.interests(id),
     };
   };
 
@@ -62,12 +63,12 @@ export const createAccountService = ({ repository, loadCards, events, now }: Dep
       return toMe(row);
     },
     /** Nothing is awaited after the hash, so two registrations cannot claim the same email or username. */
-    register: async ({ name, email, password, birthday }: NewAccount): Promise<Me> => {
+    register: async ({ password, ...account }: NewAccount): Promise<Me> => {
       const passwordHash = await hashPassword(password);
-      if (repository.findByEmail(email)) throw new ValidationFailed({ email: "taken" });
-      const base = usernameBase(name);
+      if (repository.findByEmail(account.email)) throw new ValidationFailed({ email: "taken" });
+      const base = usernameBase(account.name);
       const username = pickUsername(base, repository.usernamesLike(base));
-      return me(repository.create({ username, email, passwordHash, name, birthday, createdAt: now() }));
+      return me(repository.create({ ...account, username, passwordHash, createdAt: now() }));
     },
     changePassword: async (id: number, { current, next }: { current: string; next: string }): Promise<void> => {
       const row = repository.find(id);
@@ -91,12 +92,13 @@ export const createAccountService = ({ repository, loadCards, events, now }: Dep
       if (replaced.length) events.emit({ type: "media.released", urls: replaced });
       return profileOf(id, id);
     },
-    photos: (username: string, viewerId: number, cursor: Cursor | null, limit: number): Page<Photo> =>
+    photos: (username: string, viewerId: number, month: string | null, cursor: Cursor | null, limit: number): Page<Photo> =>
       toPage(
-        repository.photos(idOf(username), viewerId, cursor, limit + 1), limit,
+        repository.photos(idOf(username), viewerId, month, cursor, limit + 1), limit,
         (row) => ({ at: row.created_at, id: row.rank }),
-        (rows) => rows.map((r) => ({ id: r.id, postId: r.post_id, url: r.url, alt: r.alt })),
+        (rows) => rows.map((r) => ({ id: r.id, postId: r.post_id, url: r.url, alt: r.alt, createdAt: new Date(r.created_at).toISOString() })),
       ),
+    photoMonths: (username: string, viewerId: number): PhotoMonth[] => repository.photoMonths(idOf(username), viewerId),
   };
 };
 export type AccountService = ReturnType<typeof createAccountService>;

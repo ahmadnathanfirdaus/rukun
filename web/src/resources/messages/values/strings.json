@@ -113,5 +113,11 @@
   "new_messages": "%s pesan baru",
   "to_newest": "Ke pesan terbaru",
   "hold_to_cancel": "Geser untuk batal",
-  "recording_starting": "Menyiapkan mikrofon"
+  "recording_starting": "Menyiapkan mikrofon",
+  "new_group": "Buat obrolan grup",
+  "message_menu": "Pilihan pesan",
+  "message_copy": "Salin teks",
+  "message_quote": "Kutip",
+  "message_save": "Simpan ke perangkat",
+  "message_copied": "Teks disalin"
 }

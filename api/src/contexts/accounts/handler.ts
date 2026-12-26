@@ -2,7 +2,7 @@ import type { GuessDelay } from "../../shared/http/guess-delay.ts";
 import type { Me } from "rukun-contract";
 import { parseCursor, parseLimit } from "../../shared/http/cursor.ts";
 import { open, Reply, type Routes } from "../../shared/http/endpoint.ts";
-import { NotFound } from "../../shared/http/errors.ts";
+import { NotFound, ValidationFailed } from "../../shared/http/errors.ts";
 import type { AccountService } from "./service.ts";
 import { expiredSessionCookie, readSessionCookie, sessionCookie, type Sessions } from "./sessions.ts";
 import { parseCredentials, parsePasswordChange, parseProfileUpdate, parseRegistration } from "./validation.ts";
@@ -24,6 +24,13 @@ interface Dependencies {
   disconnect: (userId: number) => void;
   now: () => number;
 }
+
+/** "2026-12", or null when it was left out. */
+const readMonth = (query: URLSearchParams): string | null => {
+  const month = query.get("month");
+  if (month && !/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) throw new ValidationFailed({ month: "invalid" });
+  return month || null;
+};
 
 export const accountRoutes = ({ service, sessions, rates, guesses, demoLogin, secureCookies, disconnect, now }: Dependencies): Routes => {
   /** Replaces the session this browser already had, if any. */
@@ -72,6 +79,7 @@ export const accountRoutes = ({ service, sessions, rates, guesses, demoLogin, se
     "PATCH /api/me/profile": async ({ viewerId, json }) => service.updateProfile(viewerId, parseProfileUpdate(await json())),
     "GET /api/users/:username": ({ params, viewerId }) => service.profile(params.username, viewerId),
     "GET /api/users/:username/photos": ({ params, query, viewerId }) =>
-      service.photos(params.username, viewerId, parseCursor(query.get("cursor")), parseLimit(query.get("limit"), 12)),
+      service.photos(params.username, viewerId, readMonth(query), parseCursor(query.get("cursor")), parseLimit(query.get("limit"), 12)),
+    "GET /api/users/:username/photos/months": ({ params, viewerId }) => service.photoMonths(params.username, viewerId),
   };
 };

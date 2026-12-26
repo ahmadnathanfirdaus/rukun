@@ -7,15 +7,10 @@
   "nav_marketplace": "Marketplace",
   "nav_events": "Events",
   "skip_to_content": "Skip to content",
-  "account_menu": "Account",
-  "account_profile": "View profile",
-  "account_settings": "Settings",
-  "account_saved": "Saved",
-  "account_dark": "Dark mode",
-  "account_light": "Light mode",
-  "account_sign_out": "Sign out",
+  "account_menu": "Account menu",
   "connecting": "Opening Rukun",
   "not_found_title": "This page does not exist",
   "not_found_body": "The link may be broken, or the content was removed.",
-  "back_home": "Go home"
+  "back_home": "Go home",
+  "offline_notice": "No connection. What is open can still be read."
 }

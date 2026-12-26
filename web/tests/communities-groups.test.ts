@@ -16,7 +16,7 @@ vi.mock("../src/presentation/posts/post-feed.ts", () => ({ PostFeed: feed }));
 
 const group = (more: Partial<Group> = {}): Group => ({
   id: 7, slug: "bikes", name: "Evening Rides", coverUrl: "/g.svg", isPrivate: false, category: "sports", memberCount: 10, membership: "none",
-  description: "Riding together", createdAt: "2025-01-02T00:00:00Z", postsPerDay: 1.5, friendsInGroup: [summary(3), summary(4)], canRead: true, ...more,
+  description: "Riding together", createdAt: "2025-01-02T00:00:00Z", postsPerDay: 1.5, friendsInGroup: [summary(3), summary(4)], accent: null, canRead: true, ...more,
 });
 const member = (id: number, more: Partial<GroupMember> = {}): GroupMember => ({ person: summary(id), isAdmin: false, joinedAt: `2025-01-0${id}T00:00:00Z`, ...more });
 const page = <T>(items: T[]) => ({ items, nextCursor: null });
@@ -245,12 +245,12 @@ describe("groups page", () => {
     await submit();
     expect(create).not.toHaveBeenCalled();
     expect(screen.container.querySelectorAll("[aria-invalid=true]").length).toBe(2);
-    type("[name=group-name]", " Morning Coffee ");
+    type("[name=name]", " Morning Coffee ");
     type("select", "food");
     await submit();
     expect(create.mock.lastCall![0]).toEqual({ name: "Morning Coffee", description: "", isPrivate: false, category: "food" });
     expect(screen.container.textContent).toContain("Sudah dipakai");
-    type("[name=group-name]", "Evening Coffee");
+    type("[name=name]", "Evening Coffee");
     await submit();
     expect(location.pathname).toBe("/groups/new");
     screen.dispose();
@@ -265,7 +265,7 @@ describe("groups page", () => {
     };
     click("Buat grup");
     await settle();
-    const name = screen.container.querySelector<HTMLInputElement>("[name=group-name]")!;
+    const name = screen.container.querySelector<HTMLInputElement>("[name=name]")!;
     name.value = "Coffee";
     name.dispatchEvent(new Event("input", { bubbles: true }));
     click("Tutup");

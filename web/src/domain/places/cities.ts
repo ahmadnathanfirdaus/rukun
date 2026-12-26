@@ -24,6 +24,7 @@ export const CITIES = [
   { name: "Surabaya", latitude: -7.2575, longitude: 112.7521 },
   { name: "Yogyakarta", latitude: -7.7956, longitude: 110.3695 },
 ] as const;
+export const CITY_NAMES: readonly string[] = CITIES.map((city) => city.name);
 
 interface Place {
   latitude: number;

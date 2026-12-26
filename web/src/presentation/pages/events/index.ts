@@ -13,7 +13,8 @@ const EventsPage = () => {
   const navigate = rememberNavigate();
   const notify = rememberNotify();
   const filter = parseEventFilter(rememberQuery("filter"));
-  const view: EventView = rememberQuery("view") === "calendar" ? "calendar" : filter;
+  const asked = rememberQuery("view");
+  const view: EventView = asked === "calendar" || asked === "dates" ? asked : filter;
   const vm = rememberViewModel(() => new EventsViewModel(events, filter, notify, (event) => navigate(`/events/${event.id}`)));
   LaunchedEffect(filter, () => vm.showFilter(filter));
   EventsScreen(vm, view, events);

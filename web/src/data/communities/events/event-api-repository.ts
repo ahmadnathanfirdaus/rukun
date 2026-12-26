@@ -8,7 +8,7 @@ export const createEventApiRepository = (http: HttpClient): EventRepository => (
   find: (id, signal) => nullWhenMissing(http.get<EventDetail>(`/api/events/${id}`, { signal })),
   between: (from, to, signal) =>
     http.get<EventSummary[]>("/api/events/calendar", { query: { from: from.toISOString(), to: to.toISOString() }, signal }),
-  respond: (id, response) => http.put<EventSummary>(`/api/events/${id}/response`, { response }),
+  respond: (id, response, guests = 0) => http.put<EventSummary>(`/api/events/${id}/response`, { response, guests }),
   create: (event) => toSaveResult(http.post<EventDetail>("/api/events", event)),
   cancel: (id) => http.put<EventDetail>(`/api/events/${id}/cancellation`, {}),
 });

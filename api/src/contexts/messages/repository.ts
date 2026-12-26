@@ -52,6 +52,16 @@ export const createMessageRepository = (db: Database) => ({
     return created.id;
   }),
 
+  /** Which of these people are friends of this one. */
+  friendsAmong: (userId: number, ids: number[]): number[] =>
+    db.query<{ id: number }, [number, string]>("SELECT friend_id AS id FROM friends WHERE user_id = ? AND friend_id IN (SELECT value FROM json_each(?))")
+      .all(userId, JSON.stringify(ids)).map((r) => r.id),
+  openGroup: db.transaction((memberIds: number[], name: string | null, now: number): number => {
+    const { id } = db.query<{ id: number }, [string | null, number]>("INSERT INTO conversations (name, created_at) VALUES (?, ?) RETURNING id").get(name, now)!;
+    db.query("INSERT INTO conversation_members (conversation_id, user_id) SELECT ?, value FROM json_each(?)").run(id, JSON.stringify(memberIds));
+    return id;
+  }),
+
   isMember: (viewer: number, id: number): boolean =>
     db.query("SELECT 1 FROM conversation_members WHERE conversation_id = ? AND user_id = ?").get(id, viewer) !== null,
   find: (viewer: number, id: number): ConversationRow | null =>

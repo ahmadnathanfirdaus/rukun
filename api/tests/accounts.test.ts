@@ -278,7 +278,7 @@ describe("profile", () => {
     expect(await view(ani, citra)).toEqual({
       id: citra, username: username(citra), name: "Citra", avatarUrl: "/Citra.svg", isOnline: false, relationship: "none",
       mutualFriendCount: 1, mutualAvatars: ["/Budi.svg"], coverUrl: "/c.svg", bio: "", work: null, education: null,
-      city: "Bandung", hometown: null, birthday: null, joinedAt: "2020-01-01T00:00:00.000Z", friendCount: 1,
+      city: "Bandung", hometown: null, birthday: null, joinedAt: "2020-01-01T00:00:00.000Z", friendCount: 1, interests: [],
     });
     expect(await view(ani, budi)).toMatchObject({ relationship: "friends", birthday: "1990-01-02", friendCount: 2 });
     expect(await view(ani, ani)).toMatchObject({ relationship: "self", birthday: "1990-01-02", mutualFriendCount: 0, isOnline: true });
@@ -339,7 +339,7 @@ describe("photos", () => {
     expect(await seenBy(friend)).toEqual([...close, ...open]);
     expect(await seenBy(stranger)).toEqual(open);
     const [first] = (await api.call(stranger, "GET", "/api/users/foto/photos")).body.items;
-    expect(first).toEqual({ id: open[0], postId: expect.any(Number), url: expect.stringContaining("/media/uploads/"), alt: "Foto 0" });
+    expect(first).toEqual({ id: open[0], postId: expect.any(Number), url: expect.stringContaining("/media/uploads/"), alt: "Foto 0", createdAt: expect.any(String) });
     expect((await api.call(author, "GET", "/api/users/not.there/photos")).status).toBe(404);
   });
 
@@ -355,5 +355,38 @@ describe("photos", () => {
       cursor = body.nextCursor;
     } while (cursor);
     expect(seen).toEqual([...twin, ...later]);
+  });
+});
+
+describe("interests", () => {
+  test("are a known few, in a fixed order", async () => {
+    const me = api.addUser("Suka", { username: "suka.semua" });
+    const update = (interests: unknown) => api.call(me, "PATCH", "/api/me/profile", { interests });
+    expect((await update(["travel", "books", "travel"])).body.interests).toEqual(["books", "travel"]);
+    expect((await api.call(me, "PATCH", "/api/me/profile", { bio: "Halo" })).body).toMatchObject({ bio: "Halo", interests: ["books", "travel"] });
+    expect((await update(["books", "crime"])).body.fields).toEqual({ interests: "invalid" });
+    expect((await update("books")).body.fields).toEqual({ interests: "invalid" });
+    expect((await update([])).body.interests).toEqual([]);
+  });
+});
+
+describe("photos by month", () => {
+  test("count what the viewer may see", async () => {
+    const [author, stranger] = [api.addUser("Album", { username: "album.foto" }), api.addUser()];
+    const post = (created_at: number, audience: string) => {
+      const post_id = api.addPost(author, { created_at, audience });
+      const media_id = api.insert("media", { owner_id: author, kind: "image", url: `/media/uploads/${created_at}.webp`, width: 1, height: 1, created_at });
+      api.insert("post_media", { post_id, position: 0, media_id });
+    };
+    // 20:00 on the last of March in London is already April in Jakarta.
+    post(Date.UTC(2026, 2, 31, 20), "public");
+    post(Date.UTC(2026, 2, 10), "public");
+    post(Date.UTC(2026, 2, 11), "only_me");
+    const months = async (viewer: number) => (await api.call(viewer, "GET", "/api/users/album.foto/photos/months")).body;
+    expect(await months(author)).toEqual([{ month: "2026-04", count: 1 }, { month: "2026-03", count: 2 }]);
+    expect(await months(stranger)).toEqual([{ month: "2026-04", count: 1 }, { month: "2026-03", count: 1 }]);
+    const march = await api.call(stranger, "GET", "/api/users/album.foto/photos?month=2026-03");
+    expect(march.body.items).toMatchObject([{ createdAt: "2026-03-10T00:00:00.000Z" }]);
+    expect((await api.call(stranger, "GET", "/api/users/album.foto/photos?month=2026-13")).status).toBe(422);
   });
 });

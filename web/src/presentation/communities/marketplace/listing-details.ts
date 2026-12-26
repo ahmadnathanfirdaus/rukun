@@ -1,6 +1,6 @@
-import { Alignment, Arrangement, Column, Element, Modifier, Row } from "compose-typescript";
-import { Colors, Text } from "compose-typescript/ui";
-import type { ListingCategory, ListingCondition, UserSummary } from "rukun-contract";
+import { Alignment, Arrangement, Column, Element, Modifier, Row, rememberLocale } from "compose-typescript";
+import { Colors, Rating, RichTooltip, Text } from "compose-typescript/ui";
+import type { ListingCategory, ListingCondition, UserSummary, SellerRating } from "rukun-contract";
 import { stringResource } from "../../../resources/communities/marketplace/strings.ts";
 import { AvatarLink, PersonLink } from "../../shared/avatar.ts";
 import { Type } from "../../theme/theme.ts";
@@ -36,12 +36,27 @@ const Detail = (label: string, value: string) => {
   Text(value, { as: "dd", style: Type.body });
 };
 
-export const SellerRow = (seller: UserSummary) => {
+export const SellerRow = (seller: UserSummary, rating?: SellerRating) => {
   Column({ modifier: Modifier.fillMaxWidth(), verticalArrangement: Arrangement.spacedBy(10) }, () => {
     Text(stringResource("listing_seller"), { style: Type.title });
     Row({ verticalAlignment: Alignment.CenterVertically, horizontalArrangement: Arrangement.spacedBy(12) }, () => {
       AvatarLink(seller, { size: 48, showOnline: true });
-      PersonLink(seller);
+      Column({ verticalArrangement: Arrangement.spacedBy(2) }, () => {
+        PersonLink(seller);
+        if (rating) RatingOfSeller(rating);
+      });
+    });
+  });
+};
+
+const RatingOfSeller = ({ average, count }: SellerRating) => {
+  const locale = rememberLocale();
+  if (average === null) return Text(stringResource("seller_no_reviews"), { style: Type.small, color: Colors.muted });
+  const exact = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(average);
+  RichTooltip({ title: stringResource("seller_rating"), text: stringResource("seller_rating_body") }, () => {
+    Row({ verticalAlignment: Alignment.CenterVertically, horizontalArrangement: Arrangement.spacedBy(6), modifier: Modifier.attr("tabindex", 0).borderRadius(4) }, () => {
+      Rating({ label: stringResource("seller_rating"), hideLabel: true, value: average, size: 16, valueText: (_, max) => stringResource("seller_stars", exact, max) });
+      Text(stringResource("seller_reviews", exact, count), { style: Type.small, color: Colors.muted });
     });
   });
 };

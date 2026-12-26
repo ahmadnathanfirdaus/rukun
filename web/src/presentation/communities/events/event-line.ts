@@ -1,8 +1,9 @@
-import { Arrangement, Column, Link, Modifier, Row, rememberLocale } from "compose-typescript";
+import { Arrangement, Column, Link, Row, rememberLocale } from "compose-typescript";
 import { Colors, Text } from "compose-typescript/ui";
 import type { EventSummary } from "rukun-contract";
 import { stringResource } from "../../../resources/communities/home/strings.ts";
-import { Tones, Type } from "../../theme/theme.ts";
+import { Modifier } from "../../theme/modifier.ts";
+import { Type } from "../../theme/theme.ts";
 import { formatMoment } from "../dates.ts";
 import { DateBadge } from "./date-badge.ts";
 
@@ -11,8 +12,7 @@ export const EventLine = (event: EventSummary) => {
   const locale = rememberLocale();
   Link({
     href: `/events/${event.id}`,
-    modifier: Modifier.color("inherit").css({ display: "block", "text-decoration": "none", "outline-offset": "-2px" })
-      .fillMaxWidth().padding(8).borderRadius(8).hover((m) => m.background(Tones.hover)),
+    modifier: Modifier.plainLink().quietRow().fillMaxWidth().css({ display: "block" }),
   }, () => {
     Row({ horizontalArrangement: Arrangement.spacedBy(12) }, () => {
       DateBadge(event.startsAt);

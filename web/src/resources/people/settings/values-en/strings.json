@@ -27,7 +27,6 @@
   "appearance_system": "Match the device",
   "appearance_light": "Light",
   "appearance_dark": "Dark",
-  "language_name": "English",
   "permissions_title": "Permissions",
   "permissions_hint": "Camera, microphone, location, and notifications",
   "permissions_back": "Back to settings",
@@ -54,5 +53,7 @@
   "permission_missing_device": "It was not found on this device. Connect one, then try again.",
   "permission_failed": "That did not work, perhaps because another app is using it. Try again.",
   "sign_out": "Sign out",
-  "sign_out_body": "You will need to sign in again to open Rukun on this device."
+  "sign_out_body": "You will need to sign in again to open Rukun on this device.",
+  "settings_reading": "Text and keyboard",
+  "settings_alerts": "News on this device"
 }

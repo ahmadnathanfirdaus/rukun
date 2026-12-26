@@ -69,5 +69,6 @@
   "group_form_category": "Category",
   "group_form_category_none": "Choose a category",
   "group_form_privacy": "Who can read it",
-  "group_form_submit": "Create group"
+  "group_form_submit": "Create group",
+  "group_manage": "Manage"
 }

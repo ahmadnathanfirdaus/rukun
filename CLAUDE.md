@@ -21,6 +21,9 @@ Use bun. Before calling a change done: `bun run typecheck && bun run test && bun
 - Web features only meet at the seams: `seams.ts`, `post-feed.ts`, `friend-button.ts`, `profile-editor.ts`, `connected-search-field.ts`, and the `parts/` folders of messages and notifications.
 - What is not visible right after opening a page is a download of its own: `lazyComposable()`, with `preloadOnIntent()` from `shared/on-demand.ts` on the button that opens it. Import a file of Rukun there, not `compose-typescript/video` or `compose-typescript/image` directly, or the page is split into dozens of files.
 - Files are uploaded through `createMediaUploads(purpose)` in `di/uploads.ts`: in parts, with progress, and continuing after a lost connection. Photos go through `preparePhoto()` first, which removes location data.
+- Use what Compose UI has before drawing something here. `bun scripts/count-components.ts --check` fails when a component is neither used nor explained in `docs/components.md`.
+- Import `Modifier` from `presentation/theme/modifier.ts` for looks that repeat (`plainLink()`, `titleLink()`, `quietRow()`).
+- Forms: `FormDialog` or `FormSteps` with `rememberFormState`, and the rules of the domain through `rulesFrom()`. The server checks everything again.
 - Do not use Facebook's brand, logo, or text.
 
 - A new table or column that refers to an uploaded file has to be added to `IS_USED` in `api/src/contexts/media/repository.ts`. Otherwise the cleanup deletes files that are still shown.
@@ -28,5 +31,7 @@ Use bun. Before calling a change done: `bun run typecheck && bun run test && bun
 ## Known pitfalls
 
 - `stringResource()` only works while composing. In event handlers use `getString(locale, ...)`.
+- Give Playwright's WebKit `serviceWorkers: "block"`. Otherwise the page stops at `pushManager.getSubscription()`.
+- The dev server only finds a new page file after a restart.
 - `PostFeed` reads its source once. Wrap it in `key()` when the source can change.
 - An API test measures how long seeding takes, so it can fail on a busy computer. Run it again on its own.

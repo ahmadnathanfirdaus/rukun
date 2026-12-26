@@ -24,5 +24,12 @@
   "error_age": "Usia minimal 13 tahun.",
   "too_many": "Terlalu banyak percobaan. Tunggu beberapa menit, lalu coba lagi.",
   "unavailable": "Belum bisa masuk karena server tidak menjawab. Coba lagi.",
-  "other_language": "English"
+  "other_language": "English",
+  "register_steps": "Langkah membuat akun",
+  "register_step_person": "Siapa Anda",
+  "register_step_account": "Akun",
+  "register_step_about": "Tentang Anda",
+  "register_about": "Membantu tetangga dan teman lama mengenali Anda. Bisa diisi nanti di profil.",
+  "city": "Kota",
+  "city_none": "Pilih kota"
 }

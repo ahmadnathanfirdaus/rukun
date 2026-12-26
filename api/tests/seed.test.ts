@@ -68,7 +68,7 @@ describe("dummy data", () => {
   });
 
   test("leaves no template marks in the texts", () => {
-    for (const [table, column] of [["posts", "text"], ["comments", "text"], ["messages", "text"], ["stories", "text"], ["events", "title"], ["events", "description"], ["listings", "title"], ["listings", "description"], ["users", "bio"], ["users", "work"], ["groups", "description"]]) {
+    for (const [table, column] of [["posts", "text"], ["comments", "text"], ["messages", "text"], ["stories", "text"], ["post_reports", "note"], ["offers", "note"], ["seller_reviews", "text"], ["events", "title"], ["events", "description"], ["listings", "title"], ["listings", "description"], ["users", "bio"], ["users", "work"], ["groups", "description"]]) {
       none(`SELECT 1 FROM ${table} WHERE ${column} GLOB '*[][{}|]*' OR ${column} LIKE '%=>%' OR ${column} LIKE '%undefined%' OR ${column} LIKE '%(foto:%'`);
     }
     none("SELECT 1 FROM comments WHERE text = ''");
@@ -151,6 +151,24 @@ describe("dummy data", () => {
     none("SELECT 1 FROM conversation_members c WHERE last_read_message_id > 0 AND NOT EXISTS (SELECT 1 FROM messages m WHERE m.id = c.last_read_message_id AND m.conversation_id = c.conversation_id)");
   });
 
+  test("has reports and a log for the people who look after groups", () => {
+    none("SELECT 1 FROM post_reports r JOIN posts p ON p.id = r.post_id WHERE p.group_id <> r.group_id OR p.author_id <> r.author_id OR r.reporter_id = r.author_id OR r.created_at < p.created_at");
+    none("SELECT 1 FROM post_reports r WHERE NOT EXISTS (SELECT 1 FROM group_members m WHERE m.group_id = r.group_id AND m.user_id = r.reporter_id AND m.role <> 'requested')");
+    none("SELECT 1 FROM post_reports WHERE (status = 'open') <> (handled_at IS NULL) OR handled_at < created_at OR handled_at > $now", { now: NOW });
+    none("SELECT 1 FROM group_log l WHERE NOT EXISTS (SELECT 1 FROM group_members m WHERE m.group_id = l.group_id AND m.user_id = l.actor_id AND m.role = 'admin' AND m.joined_at <= l.created_at) OR l.created_at > $now", { now: NOW });
+    expect(all("SELECT count(*) AS c FROM post_reports r JOIN group_members m ON m.group_id = r.group_id AND m.role = 'admin' AND m.user_id = $viewer WHERE r.status = 'open' GROUP BY r.group_id", { viewer }).map((r) => r.c)).toEqual([9, 9]);
+  });
+
+  test("has offers that fit their listing", () => {
+    none("SELECT 1 FROM offers o JOIN listings l ON l.id = o.listing_id WHERE o.buyer_id = l.seller_id OR o.created_at < l.created_at OR o.price > l.price + 5000");
+    none("SELECT 1 FROM offers WHERE answered_at < created_at OR done_at < answered_at OR max(created_at, coalesce(answered_at, 0), coalesce(done_at, 0)) > $now", { now: NOW });
+    none("SELECT 1 FROM offers o JOIN listings l ON l.id = o.listing_id WHERE l.is_sold <> 1 AND o.status = 'done' OR l.is_sold = 1 AND o.status IN ('waiting', 'accepted')");
+    none("SELECT 1 FROM seller_reviews r JOIN offers o ON o.id = r.offer_id WHERE o.status <> 'done' OR o.buyer_id <> r.buyer_id");
+    expect(all("SELECT status, count(*) AS c FROM offers WHERE buyer_id = $viewer GROUP BY status ORDER BY status", { viewer })).toEqual([
+      { status: "accepted", c: 1 }, { status: "declined", c: 1 }, { status: "done", c: 2 }, { status: "waiting", c: 1 },
+    ]);
+  });
+
   test("has stories that are all still visible", () => {
     none("SELECT 1 FROM stories WHERE expires_at <= $now OR expires_at <> created_at + $day", { now: NOW, day: DAY });
     none("SELECT 1 FROM stories WHERE media_url IS NULL AND (text IS NULL OR background IS NULL)");
@@ -183,8 +201,8 @@ describe("demo account", () => {
   test("has 25 unread notifications of every kind about different things", () => {
     const unread = all("SELECT * FROM notifications WHERE user_id = $viewer AND read_at IS NULL", { viewer });
     expect(unread).toHaveLength(25);
-    expect(new Set(unread.map((n) => n.kind)).size).toBe(11);
-    expect(new Set(unread.map((n) => `${n.kind}:${n.post_id}:${n.comment_id}:${n.event_id}:${n.group_id}:${n.post_id ? "" : n.actor_id}`)).size).toBe(25);
+    expect(new Set(unread.map((n) => n.kind)).size).toBe(15);
+    expect(new Set(unread.map((n) => `${n.kind}:${n.post_id}:${n.comment_id}:${n.event_id}:${n.group_id}:${n.listing_id}:${n.post_id ? "" : n.actor_id}`)).size).toBe(25);
     expect(one("SELECT count(*) FROM notifications WHERE user_id = $viewer AND read_at IS NOT NULL", { viewer })).toBeGreaterThan(100);
     none("SELECT 1 FROM notifications WHERE user_id = actor_id");
     none(`SELECT 1 FROM notifications n JOIN posts p ON p.id = n.post_id WHERE NOT ${VISIBLE_POST.replaceAll("$viewer", "n.user_id")}`);

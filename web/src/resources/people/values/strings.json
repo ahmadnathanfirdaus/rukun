@@ -58,5 +58,19 @@
   "suggestions_empty_body": "Saran muncul dari teman yang sama-sama Anda kenal.",
   "refresh": "Muat ulang",
   "refreshing": "Memuat ulang",
-  "refreshed": "Sudah yang terbaru"
+  "refreshed": "Sudah yang terbaru",
+  "add_by_code": "Tambah dengan kode",
+  "suggestions_title": "Mungkin Anda kenal",
+  "suggestions_all": "Lihat semua",
+  "suggestions_previous": "Sebelumnya",
+  "suggestions_next": "Berikutnya",
+  "intro_interests": "Suka %s",
+  "own_code": "Kode teman",
+  "albums": "Album foto",
+  "albums_all": "Semua foto",
+  "photo_menu": "Pilihan foto",
+  "photo_open_post": "Buka kiriman",
+  "photo_save": "Simpan ke perangkat",
+  "photo_copy_link": "Salin tautan",
+  "photo_link_copied": "Tautan disalin"
 }

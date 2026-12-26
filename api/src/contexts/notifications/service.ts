@@ -27,6 +27,11 @@ const hrefOf = (row: NotificationRow, username: string): string => {
     case "event_invite":
     case "event_cancelled":
       return `/events/${row.eventId}`;
+    case "offer_received":
+    case "offer_accepted":
+    case "offer_declined":
+    case "offer_done":
+      return `/marketplace/${row.listingId}`;
     default:
       return `/posts/${row.pageId}`;
   }

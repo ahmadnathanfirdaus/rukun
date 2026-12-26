@@ -15,4 +15,9 @@ export const SearchablePeople = lazyComposable(() => import("./searchable-people
   placeholder: () => RowSkeletons(), error: (_, retry) => ErrorNotice(retry),
 });
 
+/** Photos by year and month. */
+export const PhotoAlbums = lazyComposable(() => import("./photo-albums.ts").then((m) => m.PhotoAlbums), {
+  placeholder: () => PostSkeletons(1), error: (_, retry) => ErrorNotice(retry),
+});
+
 export const FriendQuestion = lazyComposable(() => import("./friend-question.ts").then((m) => m.FriendQuestion), { error: DialogMissing });

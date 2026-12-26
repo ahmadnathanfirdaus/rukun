@@ -1,8 +1,8 @@
-import { Box, Element, Link, Modifier, remember, type Content, type MutableState } from "compose-typescript";
-import { Colors, Popup, SkeletonListItem, Text } from "compose-typescript/ui";
+import { Box, Element, FocusRequester, Link, Modifier, remember, type Content, type MutableState } from "compose-typescript";
+import { BadgedBox, Colors, Popup, SkeletonListItem, Text } from "compose-typescript/ui";
 import { RoundButton } from "../shared/buttons.ts";
 import { Tones, Type } from "../theme/theme.ts";
-import { UnreadBadge } from "./unread-marks.ts";
+import { UnreadCount } from "./unread-marks.ts";
 import { whenNear } from "./when-near.ts";
 
 export interface HeaderPopupProps {
@@ -19,19 +19,27 @@ export interface HeaderPopupProps {
 /** Round header button with a panel. Rows marked with `popupRow` can be walked through with the arrow keys. */
 export const HeaderPopup = (p: HeaderPopupProps, content: Content) => {
   const { isOpen, preload } = p;
+  const button = remember(() => new FocusRequester());
   const close = () => { isOpen.value = false; };
+  const toggle = () => {
+    // Safari gives no focus to a button that is clicked, and then the panel would not know where to give it back.
+    button.requestFocus({ preventScroll: true });
+    isOpen.value = !isOpen.value;
+  };
   Box({ modifier: Modifier.position("relative").then(remember(preload, () => whenNear(preload))) }, () => {
-    RoundButton({
-      label: p.buttonLabel, icon: p.icon, active: isOpen.value, onClick: () => { isOpen.value = !isOpen.value; },
-      modifier: Modifier.attr("aria-haspopup", "dialog").attr("aria-expanded", String(isOpen.value)),
-    });
-    UnreadBadge(p.unread);
+    BadgedBox({ badge: () => UnreadCount(p.unread, onRoundButton) }, () => RoundButton({
+      label: p.buttonLabel, icon: p.icon, active: isOpen.value, onClick: toggle,
+      modifier: Modifier.focusRequester(button).attr("aria-haspopup", "dialog").attr("aria-expanded", String(isOpen.value)),
+    }));
     Popup({ expanded: isOpen.value, onDismissRequest: close, label: p.title, align: "end", gap: 8, modifier: panel }, () => {
       // Takes the focus itself: the first row may still be loading, and nobody wants to land on a button by surprise.
       Element("div", { modifier: Modifier.css({ outline: "none" }).attr("autofocus", ""), attrs: { tabindex: -1 }, on: { keydown: walkRows } }, content);
     });
   });
 };
+
+/** The corner of a circle is further in than that of an icon. */
+const onRoundButton = Modifier.css({ translate: "-4px 5px" });
 
 /** While the content of a panel is on its way. */
 export const PanelPlaceholder = () => {

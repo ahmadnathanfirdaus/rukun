@@ -13,6 +13,7 @@ import type { TabTurn } from "./alerts/tab-turn.ts";
 import type { BackgroundTasks } from "./background-tasks.ts";
 import { KeepInSync } from "./live-store.ts";
 import type { NotificationStore } from "./notification-store.ts";
+import { topicOf } from "../../domain/notifications/alert-settings.ts";
 import { notificationText } from "./notification-text.ts";
 import type { UnreadCountsStore } from "./unread-counts-store.ts";
 
@@ -67,7 +68,7 @@ const Arrivals = ({ tasks, chats, store, alerts, popup, userId }: BackgroundWork
   const announceNotification = (n: Notification) => {
     const text = notificationText(locale.value, n);
     void alerts.announce({
-      id: `notification-${n.id}-${n.createdAt}`, tag: `${n.kind}-${n.href}`, title: n.actor.name, body: text, iconUrl: n.actor.avatarUrl, href: n.href, hasSound: false,
+      id: `notification-${n.id}-${n.createdAt}`, tag: `${n.kind}-${n.href}`, topic: topicOf(n.kind), title: n.actor.name, body: text, iconUrl: n.actor.avatarUrl, href: n.href, hasSound: false,
     });
     // The open menu already shows it.
     if (popup.value) return;

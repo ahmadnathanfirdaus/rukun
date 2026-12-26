@@ -1,14 +1,15 @@
-import { ViewModel, derivedStateOf, mutableStateOf, type Job } from "compose-typescript";
+import { FormState, ViewModel, derivedStateOf, mutableStateOf, type Job, type SubmitResult } from "compose-typescript";
 import type { UploadHandle } from "compose-typescript/files";
 import type { CropOptions } from "compose-typescript/image";
 import type { MediaItem, Profile } from "rukun-contract";
 import type { MediaUploads } from "../../di/uploads.ts";
-import type { FieldErrors, PeopleRepository } from "../../domain/people/people.ts";
+import type { PeopleRepository } from "../../domain/people/people.ts";
 import { PICTURE_FIELD, type PictureKind } from "../../domain/people/pictures.ts";
 import { profileChanges, toProfileForm, validateProfile, type ProfileForm } from "../../domain/people/profile-form.ts";
+import { getString } from "../../resources/people/profile-editor/strings.ts";
+import { errorsFrom, pageLanguage, rulesFrom } from "../shared/domain-rules.ts";
+import { sayProblem } from "./form-errors.ts";
 import type { MakePicture } from "./pictures/make-picture.ts";
-
-export type EditNotice = "picture_rejected" | "picture_waiting" | "save_failed" | null;
 
 /** A picture that was chosen but not saved yet. */
 export interface NewPicture {
@@ -25,13 +26,12 @@ export interface EditProfileDependencies {
 
 /** Form of the edit dialog. Pictures are sent when chosen and applied on save. */
 export class EditProfileViewModel extends ViewModel {
-  readonly form;
-  readonly errors = mutableStateOf<FieldErrors>({});
-  readonly notice = mutableStateOf<EditNotice>(null);
-  readonly saving = mutableStateOf(false);
+  readonly form: FormState<ProfileForm>;
   readonly pictures = mutableStateOf<Partial<Record<PictureKind, NewPicture>>>({});
+  /** A file that could not be used at all. */
+  readonly hasRejected = mutableStateOf(false);
   private readonly changed = derivedStateOf(() =>
-    Object.keys(this.pictures.value).length > 0 || Object.keys(profileChanges(this.form.value, this.profile)).length > 0);
+    Object.keys(this.pictures.value).length > 0 || Object.keys(profileChanges(this.form.values, this.profile)).length > 0);
   private readonly jobs = new Map<PictureKind, Job>();
   private readonly uploads = new Map<PictureKind, MediaUploads>();
 
@@ -41,17 +41,16 @@ export class EditProfileViewModel extends ViewModel {
     private readonly onSaved: (profile: Profile) => void,
   ) {
     super();
-    this.form = mutableStateOf<ProfileForm>(toProfileForm(profile));
+    this.form = new FormState<ProfileForm>({
+      scope: this.viewModelScope, initial: toProfileForm(profile),
+      rules: rulesFrom(["name", "bio", "work", "education", "city", "hometown", "interests"], validateProfile, sayProblem),
+      onSubmit: (values) => this.save(values),
+    });
   }
 
   /** Something would be lost when the form closes now. What was sent already is applied either way. */
   get hasChanges(): boolean {
-    return this.changed.value && !this.saving.value;
-  }
-
-  edit(change: Partial<ProfileForm>): void {
-    this.form.value = { ...this.form.value, ...change };
-    this.forgetErrors(Object.keys(change));
+    return this.changed.value && !this.form.isSubmitting;
   }
 
   choosePicture(kind: PictureKind, photo: File, crop: CropOptions | null): void {
@@ -64,7 +63,7 @@ export class EditProfileViewModel extends ViewModel {
       } catch {
         if (signal.aborted) return;
         this.setPicture(kind, null);
-        this.notice.value = "picture_rejected";
+        this.hasRejected.value = true;
       }
     }));
   }
@@ -74,39 +73,9 @@ export class EditProfileViewModel extends ViewModel {
     const upload = this.pictures.value[kind]?.upload;
     if (upload) this.uploadsOf(kind).manager.remove(upload);
     this.setPicture(kind, null);
-    this.notice.value = null;
-    this.forgetErrors([PICTURE_FIELD[kind]]);
-  }
-
-  save(): void {
-    if (this.saving.value) return;
-    this.errors.value = validateProfile(this.form.value);
-    this.notice.value = null;
-    if (Object.keys(this.errors.value).length) return;
-    const form = { ...this.form.value };
-    for (const [kind, { upload }] of Object.entries(this.pictures.value) as [PictureKind, NewPicture][]) {
-      if (!upload?.result) {
-        this.notice.value = "picture_waiting";
-        return;
-      }
-      form[PICTURE_FIELD[kind]] = upload.result.url;
-    }
-    const change = profileChanges(form, this.profile);
-    if (!Object.keys(change).length) return this.onSaved(this.profile);
-
-    this.saving.value = true;
-    // Not tied to the signal: once sent, the header and profile should follow even when the dialog is closed.
-    this.viewModelScope.launch(async () => {
-      try {
-        const result = await this.deps.people.updateProfile(change);
-        if (result.outcome === "ok") this.onSaved(result.profile);
-        else this.errors.value = result.errors;
-      } catch {
-        this.notice.value = "save_failed";
-      } finally {
-        this.saving.value = false;
-      }
-    });
+    this.hasRejected.value = false;
+    // What the server said was about the picture that is gone now.
+    this.form.set(PICTURE_FIELD[kind], this.profile[PICTURE_FIELD[kind]]);
   }
 
   protected override onCleared(): void {
@@ -122,7 +91,25 @@ export class EditProfileViewModel extends ViewModel {
     const { [kind]: _old, ...others } = this.pictures.value;
     this.pictures.value = picture ? { ...others, [kind]: picture } : others;
   }
-  private forgetErrors(fields: string[]): void {
-    this.errors.value = Object.fromEntries(Object.entries(this.errors.value).filter(([field]) => !fields.includes(field)));
+  private async save(values: ProfileForm): Promise<SubmitResult | undefined> {
+    const form = { ...values };
+    for (const [kind, { upload }] of Object.entries(this.pictures.value) as [PictureKind, NewPicture][]) {
+      if (!upload?.result) return { errors: { "": () => getString(pageLanguage(), "picture_waiting") } };
+      form[PICTURE_FIELD[kind]] = upload.result.url;
+    }
+    const change = profileChanges(form, this.profile);
+    if (!Object.keys(change).length) {
+      this.onSaved(this.profile);
+      return undefined;
+    }
+    try {
+      // Not tied to the signal: once sent, the header and profile should follow even when the dialog is closed.
+      const result = await this.deps.people.updateProfile(change);
+      if (result.outcome !== "ok") return { errors: errorsFrom(result.errors, sayProblem) };
+      this.onSaved(result.profile);
+      return undefined;
+    } catch {
+      return { errors: { "": () => getString(pageLanguage(), "save_failed") } };
+    }
   }
 }

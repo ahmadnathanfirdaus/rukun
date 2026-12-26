@@ -1,6 +1,8 @@
-import { Arrangement, Column, Element, Modifier, Row, rememberLocale } from "compose-typescript";
-import { AlertDialog, Colors, Divider, Skeleton } from "compose-typescript/ui";
+import { Arrangement, Column, Element, Icon, Modifier, Row, key, lazyComposable, mutableStateOf, remember, rememberLocale } from "compose-typescript";
+import { AlertDialog, Breadcrumbs, Colors, DropdownMenuItem, HorizontalDivider, Skeleton, SkeletonText, SplitButton, Text } from "compose-typescript/ui";
 import type { Listing } from "rukun-contract";
+import { NO_FILTER, listingAddress } from "../../../domain/communities/marketplace/listing-filter.ts";
+import type { OfferRepository } from "../../../domain/communities/marketplace/offer.ts";
 import { stringResource as commonString } from "../../../resources/common/strings.ts";
 import { stringResource } from "../../../resources/communities/marketplace/strings.ts";
 import { openChatWith } from "../../messages/seams.ts";
@@ -22,15 +24,20 @@ import { TitleOf } from "../../shared/page-title.ts";
 const columns = Modifier.fillMaxWidth().lg((m) => m.css({ display: "grid", "grid-template-columns": "minmax(0, 1fr) 380px", "align-items": "start" }));
 const details = Modifier.fillMaxWidth().background(Colors.surface).padding(16).lg((m) => m.css({ "min-height": `calc(100dvh - ${HEADER_HEIGHT}px)` }));
 
-export const ListingScreen = (vm: ListingViewModel) => {
+/** Few people who look at an item make an offer, so all of it comes later. */
+const OfferPanel = lazyComposable(() => import("./offers/offer-panel.ts").then((m) => m.OfferPanel), {
+  placeholder: () => SkeletonText({ lines: 2 }), error: (_, retry) => ErrorNotice(retry),
+});
+
+export const ListingScreen = (vm: ListingViewModel, offers: OfferRepository) => {
   const state = vm.listing.state.value;
   if (state.status === "loading") return ListingSkeleton();
   if (state.status === "error") return ErrorNotice(() => vm.listing.refresh());
   if (!state.data) return MissingListing();
-  ListingContent(vm, state.data);
+  ListingContent(vm, state.data, offers);
 };
 
-const ListingContent = (vm: ListingViewModel, listing: Listing) => {
+const ListingContent = (vm: ListingViewModel, listing: Listing, offers: OfferRepository) => {
   const locale = rememberLocale();
   const { title, category, condition, description } = listing;
   const posted = stringResource("listing_posted", rememberTimeAgo(listing.createdAt, locale), listing.city);
@@ -38,22 +45,42 @@ const ListingContent = (vm: ListingViewModel, listing: Listing) => {
   Element("div", { modifier: columns }, () => {
     PhotoGallery(title, listing.media);
     Column({ modifier: details, verticalArrangement: Arrangement.spacedBy(16) }, () => {
+      Breadcrumbs({
+        label: stringResource("listing_path"), moreLabel: stringResource("listing_path_more"),
+        items: [{ label: stringResource("market_title"), href: "/marketplace" }, { label: stringResource(`listing_category_${category}`), href: listingAddress({ ...NO_FILTER, category }) }, { label: title }],
+      });
       if (listing.isSold) Row(() => SoldBadge());
       ListingDetails({ title, heading: "h1", price: priceLabel(listing.price, locale), posted, category, condition, description });
       if (listing.isMine) OwnerActions(vm, listing);
       else ContactSeller(listing);
+      OfferPanel({ offers, listing, onSold: () => vm.listing.refresh() });
       ShareActions({ title, path: `/marketplace/${listing.id}` });
     });
   });
 };
 
-const ContactSeller = (listing: Listing) => {
-  Divider();
-  SellerRow(listing.seller);
-  ActionButton({
-    label: stringResource("listing_message"), icon: Icons.chat, tone: "primary",
-    onClick: () => openChatWith(listing.seller.id), modifier: Modifier.fillMaxWidth(),
-  });
+const QUESTIONS = ["ask_available", "ask_pickup", "ask_price"] as const;
+
+/** Writing is one press away, and what most people ask is already written. */
+const ContactSeller = ({ seller, sellerRating, title, isSold }: Listing) => {
+  const menuOpen = remember(() => mutableStateOf(false));
+  const ask = (text: string) => {
+    menuOpen.value = false;
+    openChatWith(seller.id, text);
+  };
+  HorizontalDivider();
+  SellerRow(seller, sellerRating);
+  if (isSold) return ActionButton({ label: stringResource("listing_message"), icon: Icons.chat, onClick: () => openChatWith(seller.id), modifier: Modifier.fillMaxWidth() });
+  SplitButton({
+    onClick: () => openChatWith(seller.id), leadingIcon: () => Icon(Icons.chat, { size: 18 }), menuLabel: stringResource("listing_questions"),
+    menuExpanded: menuOpen.value, onMenuExpandedChange: (expanded) => { menuOpen.value = expanded; },
+    menu: () => {
+      for (const question of QUESTIONS) {
+        const text = stringResource(question, title);
+        key(question, () => DropdownMenuItem({ onClick: () => ask(text) }, () => Text(stringResource(`${question}_short`))));
+      }
+    },
+  }, () => Text(stringResource("listing_message")));
 };
 
 const OwnerActions = (vm: ListingViewModel, listing: Listing) => {

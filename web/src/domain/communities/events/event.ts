@@ -3,6 +3,10 @@ import { MIN_NAME, checkText, type FieldErrors, type SaveResult } from "../save-
 
 export const EVENT_FILTERS = ["upcoming", "mine", "past"] as const;
 export type EventFilter = (typeof EVENT_FILTERS)[number];
+/** The most people somebody can bring along. */
+export const MAX_GUESTS = 9;
+/** The most days that can be looked at together. */
+export const MAX_DAYS = 60;
 export const EVENT_LIMITS = { title: 120, place: 200, description: 5000 };
 
 export interface EventRepository {
@@ -11,7 +15,8 @@ export interface EventRepository {
   find(id: number, signal?: AbortSignal): Promise<EventDetail | null>;
   /** Everything that starts between two moments, the earliest first. */
   between(from: Date, to: Date, signal?: AbortSignal): Promise<EventSummary[]>;
-  respond(id: number, response: EventResponse): Promise<EventSummary>;
+  /** `guests` come along with somebody who is going. */
+  respond(id: number, response: EventResponse, guests?: number): Promise<EventSummary>;
   create(event: NewEvent): Promise<SaveResult<EventDetail>>;
   /** For good, and only for the host. */
   cancel(id: number): Promise<EventDetail>;
@@ -19,13 +24,15 @@ export interface EventRepository {
 
 export const parseEventFilter = (value: string | null): EventFilter => EVENT_FILTERS.find((f) => f === value) ?? "upcoming";
 
-/** The event after the viewer answers, with both counts adjusted. */
-export const withResponse = <E extends EventSummary>(event: E, response: EventResponse): E => {
+/** The event after the viewer answers, with both counts adjusted. Guests count as people who are going. */
+export const withResponse = <E extends EventSummary>(event: E, response: EventResponse, guests = 0): E => {
+  const myGuests = response === "going" ? guests : 0;
   const change = (kind: EventResponse) => Number(response === kind) - Number(event.myResponse === kind);
   return {
     ...event,
     myResponse: response,
-    goingCount: event.goingCount + change("going"),
+    myGuests,
+    goingCount: event.goingCount + change("going") + myGuests - event.myGuests,
     interestedCount: event.interestedCount + change("interested"),
   };
 };

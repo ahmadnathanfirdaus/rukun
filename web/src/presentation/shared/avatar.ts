@@ -1,34 +1,26 @@
-import { Box, Element, Image, Link, Modifier, type ModifierChain } from "compose-typescript";
-import { Colors, Text } from "compose-typescript/ui";
+import { Link, type ModifierChain } from "compose-typescript";
+import { Avatar as Picture, Text } from "compose-typescript/ui";
 import type { UserSummary } from "rukun-contract";
-import { Tones, Type } from "../theme/theme.ts";
+import { Modifier } from "../theme/modifier.ts";
+import { Type } from "../theme/theme.ts";
 
 type Person = Pick<UserSummary, "name" | "avatarUrl" | "isOnline">;
+interface AvatarOptions {
+  size?: number;
+  showOnline?: boolean;
+  /** For the one at the top of a page. */
+  priority?: boolean;
+  modifier?: ModifierChain;
+}
 
-/** Round picture with an optional green dot. The name is always next to it, so the picture itself is decorative. */
-export const Avatar = (person: Person, p: { size?: number; showOnline?: boolean; modifier?: ModifierChain } = {}) => {
-  const size = p.size ?? 40;
-  Box({ modifier: Modifier.position("relative").size(size).css({ "flex-shrink": "0" }).then(p.modifier) }, () => {
-    Image({
-      src: person.avatarUrl, contentDescription: "", width: size, height: size, contentScale: "cover",
-      modifier: Modifier.size(size).borderRadius("50%").background(Colors.surfaceVariant),
-    });
-    if (p.showOnline && person.isOnline) {
-      const dot = Math.max(10, Math.round(size / 4));
-      Element("span", {
-        modifier: Modifier.position("absolute", { right: 0, bottom: 0 }).size(dot).borderRadius("50%")
-          .background(Tones.online).border(2, Colors.surface),
-      });
-    }
-  });
+/** Somebody from the server. The name is always next to it, so the picture itself is decorative. */
+export const Avatar = (person: Person, { showOnline, ...p }: AvatarOptions = {}) => {
+  Picture({ name: person.name, src: person.avatarUrl, status: showOnline && person.isOnline ? "online" : undefined, decorative: true, ...p });
 };
 
 /** Name that opens the profile. */
 export const PersonLink = (person: Pick<UserSummary, "name" | "username">, modifier?: ModifierChain) => {
-  Link({
-    href: `/${person.username}`,
-    modifier: Modifier.color("inherit").css({ "text-decoration": "none" }).hover((m) => m.css({ "text-decoration": "underline" })).then(modifier),
-  }, () => Text(person.name, { style: Type.strong }));
+  Link({ href: `/${person.username}`, modifier: Modifier.titleLink().then(modifier) }, () => Text(person.name, { style: Type.strong }));
 };
 
 /** Picture that opens the profile. Skipped by the keyboard and screen readers, because the name next to it does the same. */

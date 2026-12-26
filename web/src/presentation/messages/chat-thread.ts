@@ -53,6 +53,7 @@ export class ChatThread {
   private readonly writers = mutableStateOf<number[]>([]);
   private readonly firstNew = mutableStateOf<number | null>(null);
   private readonly text: { value: string };
+  private readonly quotes = mutableStateOf(0);
 
   /** One view per message, so rows of unchanged messages are not drawn again. */
   private readonly views = new WeakMap<Message, ChatMessage>();
@@ -160,6 +161,18 @@ export class ChatThread {
     this.lastTypingSent = Date.now();
     this.context.typing(this.conversationId);
   }
+  /** A draft to begin with, for somebody who has not written anything yet. */
+  suggest(text: string): void {
+    if (!this.draft.value.trim()) this.setDraft(text);
+  }
+  /** Puts the words of somebody in front of an answer. */
+  quote(text: string): void {
+    const quoted = text.split("\n").map((line) => `> ${line}`).join("\n");
+    this.setDraft(`${quoted}\n${this.draft.value}`);
+    this.quotes.value++;
+  }
+  /** Goes up with every quote, so the field takes the focus. */
+  get quoteCount(): State<number> { return this.quotes; }
   private setDraft(text: string): void {
     this.text.value = text;
     this.context.drafts.save(this.conversationId, text);

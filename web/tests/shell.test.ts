@@ -94,28 +94,38 @@ describe("sign-in screen", () => {
         field(label).dispatchEvent(new Event("blur"));
         flushSync();
       };
+      const next = async () => {
+        [...dialog.querySelectorAll("button")].find((b) => b.textContent === "Lanjut")!.click();
+        await settle();
+      };
       const submit = async () => {
         dialog.querySelector("form")!.dispatchEvent(new Event("submit", { cancelable: true }));
         await settle();
       };
-      return { auth, screen, dialog, field, type, submit };
+      return { auth, screen, dialog, field, type, next, submit };
     };
     const fill = (type: (label: string, value: string) => void) => {
-      for (const [label, value] of [["Nama depan", "Ani"], ["Nama belakang", "Sari"], ["Email", "ani@example.test"], ["Kata sandi", "very-secret"]]) type(label, value);
+      for (const [label, value] of [["Nama depan", "Ani"], ["Nama belakang", "Sari"]]) type(label, value);
     };
 
     it("sends a typed birthday in the same form as before", async () => {
-      const { auth, screen, field, type, submit } = await setup();
+      const { auth, screen, dialog, field, type, next, submit } = await setup();
       expect([field("Tanggal lahir").autocomplete, field("Tanggal lahir").placeholder]).toEqual(["bday", "17/05/1995"]);
       fill(type);
       type("Tanggal lahir", "31/1/2000");
+      await next();
+      type("Email", "ani@example.test");
+      type("Kata sandi", "very-secret");
+      await next();
+      // City and interests may stay empty, and are left out then.
+      expect(dialog.querySelector("[aria-current=step]")!.textContent).toContain("Tentang Anda");
       await submit();
       expect(auth.register).toHaveBeenCalledWith(valid);
       screen.dispose();
     });
 
     it("explains what is wrong with a birthday", async () => {
-      const { auth, screen, dialog, type, submit } = await setup();
+      const { auth, screen, dialog, type, next } = await setup();
       fill(type);
       const year = new Date().getFullYear();
       for (const [typed, message] of [
@@ -123,7 +133,7 @@ describe("sign-in screen", () => {
         [`1/1/${year - 5}`, "Usia minimal 13 tahun."], ["1/1/1800", "Pilih 1 Januari 1900 atau setelahnya."],
       ]) {
         type("Tanggal lahir", typed);
-        await submit();
+        await next();
         expect([typed, dialog.textContent!.includes(message)]).toEqual([typed, true]);
       }
       expect(auth.register).not.toHaveBeenCalled();

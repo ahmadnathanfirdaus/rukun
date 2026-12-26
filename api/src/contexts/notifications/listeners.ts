@@ -27,6 +27,9 @@ export const listenForNotifications = (events: AppEvents, service: NotificationS
   events.on("comment.reacted", ({ actorId, commentId, postId, authorId, reaction }) =>
     service.notify({ kind: "comment_reaction", userId: authorId, actorId, postId, commentId, reaction }));
 
+  events.on("offer.made", ({ actorId, userId, listingId }) => service.notify({ kind: "offer_received", userId, actorId, listingId }));
+  events.on("offer.answered", ({ actorId, userId, listingId, status }) => service.notify({ kind: `offer_${status}`, userId, actorId, listingId }));
+
   events.on("event.cancelled", ({ actorId, eventId, userIds }) => {
     for (const userId of userIds) service.notify({ kind: "event_cancelled", userId, actorId, eventId });
   });

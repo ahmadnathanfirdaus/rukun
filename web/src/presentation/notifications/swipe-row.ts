@@ -25,7 +25,7 @@ const side = Modifier.fillMaxSize().padding({ horizontal: 24 }).css({ display: "
 const shown = { "--row-menu": "1", "--row-menu-events": "auto" };
 // Not everyone can swipe, and without a mouse nothing would tell that there is a menu. So on phones it has room of its own.
 const useRowMenuCss = widgetCss("row-menu", [
-  "@media (hover:none){[data-row-menu]{--row-menu:1;--row-menu-events:auto;padding-inline-end:44px}[data-row-menu-place]{right:-44px!important}[data-row-menu] [data-row-menu-button]{border-color:transparent!important;background:none!important}}",
+  "@media (hover:none){[data-row-menu]{--row-menu:1;--row-menu-events:auto;padding-inline-end:44px}[data-row-menu-place]{right:-44px!important}[data-row-menu] [data-row-menu-button]{border-color:transparent!important;background:none!important;box-shadow:none!important}}",
 ]);
 const row = Modifier.position("relative").attr("data-row-menu", "").hover((m) => m.css(shown));
 const button = Modifier.position("absolute", { top: 0, bottom: 0, right: 8 }).css({ margin: "auto 0", opacity: "var(--row-menu, 0)", "pointer-events": "var(--row-menu-events, none)" })
@@ -64,7 +64,7 @@ const RowMenu = (p: { label: string; keep?: RowAction; remove: RowAction; state:
   const Item = ({ icon, label: text }: RowAction, onClick: () => void) =>
     DropdownMenuItem({ onClick: () => { close(); onClick(); }, leadingIcon: () => Icon(icon) }, () => Text(text, { style: Type.body }));
 
-  Box({ modifier: Modifier.attr("data-row-menu-place", "").position("absolute", { top: 0, bottom: 0, right: 0 }).css({ "pointer-events": "none" }).then(isOpen.value ? Modifier.css(shown) : undefined) }, () => {
+  Box({ modifier: Modifier.attr("data-row-menu-place", "").position("absolute", { top: 0, bottom: 0, right: 0 }).width(40).css({ "pointer-events": "none" }).then(isOpen.value ? Modifier.css(shown) : undefined) }, () => {
     RoundButton({
       label, icon: Icons.more, size: 32, onClick: () => { isOpen.value = !isOpen.value; },
       modifier: button.attr("data-row-menu-button", "").attr("aria-haspopup", "menu").attr("aria-expanded", String(isOpen.value)),

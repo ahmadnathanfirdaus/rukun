@@ -16,7 +16,7 @@ import { ChangePasswordViewModel } from "../src/presentation/people/change-passw
 import { EditProfileViewModel, type EditProfileDependencies } from "../src/presentation/people/edit-profile-view-model.ts";
 import { FriendsScreen } from "../src/presentation/people/friends-screen.ts";
 import { FriendsViewModel, toFriendSection } from "../src/presentation/people/friends-view-model.ts";
-import { EditProfileDialog, ProfileFeed, SearchablePeople } from "../src/presentation/people/parts.ts";
+import { EditProfileDialog, PhotoAlbums, ProfileFeed, SearchablePeople } from "../src/presentation/people/parts.ts";
 import { CameraStep, CropStep } from "../src/presentation/people/pictures/picture-steps.ts";
 import { ProfileScreen } from "../src/presentation/people/profile-screen.ts";
 import { ProfileViewModel, toProfileTab, type ProfileDependencies } from "../src/presentation/people/profile-view-model.ts";
@@ -26,7 +26,7 @@ import { person, post, renderSignedIn, settle } from "./support.ts";
 
 const profile = (more: Partial<Profile> = {}): Profile => ({
   ...person(2), coverUrl: "/c/2.svg", bio: "Likes coffee", work: "Teacher", education: null, city: "Bandung", hometown: null, birthday: "1990-05-17",
-  joinedAt: "2024-02-01T00:00:00.000Z", friendCount: 12, ...more,
+  joinedAt: "2024-02-01T00:00:00.000Z", friendCount: 12, interests: ["coffee"], ...more,
 });
 const page = <T>(...items: T[]): Page<T> => ({ items, nextCursor: null });
 
@@ -35,12 +35,16 @@ const request = (id: number): FriendRequest => ({ person: person(id, { relations
 const fakePeople = (more: Partial<PeopleRepository> = {}): PeopleRepository => ({
   profile: async () => profile(),
   friendsOf: async (_name, { query }) => page(...[person(5), person(6)].filter((p) => p.name.includes(query ?? ""))),
-  photosOf: async () => page({ id: 1, postId: 40, url: "/p/1.svg", alt: "Rice fields in the morning" }),
+  photosOf: async () => page({ id: 1, postId: 40, url: "/p/1.svg", alt: "Rice fields in the morning", createdAt: "2026-11-05T08:00:00.000Z" }),
   postsOf: async () => page(),
   updateProfile: async (change) => ({ outcome: "ok", profile: profile({ relationship: "self", ...change } as Partial<Profile>) }),
   friends: async () => page(person(5, { relationship: "friends" })),
   suggestions: async () => page(person(7)),
   requests: async () => page(request(8)),
+  photoMonthsOf: async () => [{ month: "2026-11", count: 1 }],
+  friendCode: async () => "7K3M9QXA",
+  renewFriendCode: async () => "A2B3C4D5",
+  findByCode: async () => ({ outcome: "unknown" }),
   connect: async () => "friends", // unused: see the stubbed fetch below
   disconnect: async () => "none",
   ...more,
@@ -59,7 +63,7 @@ const keepPhoto: EditProfileDependencies["makePicture"] = async (_kind, photo) =
 /** The form with fake uploads, and without waiting for its download. */
 const loadEditor = (people: PeopleRepository): ProfileDependencies["loadEditor"] => async () => (own, onSaved) =>
   new EditProfileViewModel(own, { people, createUploads: fakeUploads(), makePicture: keepPhoto }, onSaved);
-beforeAll(() => Promise.all([EditProfileDialog, ProfileFeed, SearchablePeople, CameraStep, CropStep].map((part) => part.preload())));
+beforeAll(() => Promise.all([EditProfileDialog, PhotoAlbums, ProfileFeed, SearchablePeople, CameraStep, CropStep].map((part) => part.preload())));
 
 let screen: ReturnType<typeof renderSignedIn> | null = null;
 // FriendButton talks to the store of the whole app, so its requests are answered here.
@@ -101,6 +105,9 @@ describe("profile page", () => {
     expect(text()).not.toContain("Belum diisi");
 
     await press("Foto");
+    await PhotoAlbums.preload();
+    await settle();
+    await settle();
     const photo = screen!.container.querySelector<HTMLElement>('a[href="/posts/40"]')!;
     expect(photo.getAttribute("aria-label")).toBe("Rice fields in the morning");
   });
@@ -250,12 +257,12 @@ describe("edit dialog", () => {
     expect(vm.editor.value).toBeNull();
 
     await press("Edit profil");
-    vm.editor.value!.edit({ bio: "Something new" });
+    vm.editor.value!.form.set("bio", "Something new");
     flushSync();
     await pressIcon("Tutup");
     expect(shown()).toHaveLength(2);
     await press("Lanjut mengedit");
-    expect([shown().length, vm.editor.value!.form.value.bio]).toEqual([1, "Something new"]);
+    expect([shown().length, vm.editor.value!.form.values.bio]).toEqual([1, "Something new"]);
     await pressIcon("Tutup");
     await press("Buang");
     expect([shown().length, vm.editor.value]).toEqual([0, null]);
@@ -269,7 +276,7 @@ describe("edit dialog", () => {
       return event.defaultPrevented;
     };
     expect(closeTab()).toBe(false);
-    vm.editor.value!.edit({ bio: "Something new" });
+    vm.editor.value!.form.set("bio", "Something new");
     flushSync();
     expect(closeTab()).toBe(true);
 
@@ -280,7 +287,7 @@ describe("edit dialog", () => {
     await leave();
     expect([location.pathname, shown().length]).toEqual(["/person.2", 2]);
     await press("Lanjut mengedit");
-    expect([location.pathname, shown().length, vm.editor.value!.form.value.bio]).toEqual(["/person.2", 1, "Something new"]);
+    expect([location.pathname, shown().length, vm.editor.value!.form.values.bio]).toEqual(["/person.2", 1, "Something new"]);
     await leave();
     await press("Buang");
     expect([location.pathname, shown().length]).toEqual(["/friends", 1]);
@@ -366,12 +373,13 @@ describe("profile form", () => {
     await settle();
     vm.choosePicture("avatar", picture("b.png"), null);
     await settle();
-    vm.save();
-    expect([vm.notice.value, updateProfile.mock.calls.length]).toEqual(["picture_waiting", 0]);
+    void vm.form.submit();
+    await settle();
+    expect([vm.form.error, updateProfile.mock.calls.length]).toEqual([expect.stringContaining("belum selesai diunggah"), 0]);
     answers["b.png"]();
     answers["a.png"]();
     await settle();
-    vm.save();
+    void vm.form.submit();
     await settle();
     expect(updateProfile).toHaveBeenCalledWith({ avatarUrl: "/b.png" });
     expect(onSaved).toHaveBeenCalledOnce();
@@ -380,9 +388,9 @@ describe("profile form", () => {
   it("knows when something would be lost", async () => {
     const { vm } = editor();
     expect(vm.hasChanges).toBe(false);
-    vm.edit({ city: "Garut" });
+    vm.form.set("city", "Garut");
     expect(vm.hasChanges).toBe(true);
-    vm.edit({ city: "Bandung" });
+    vm.form.set("city", "Bandung");
     vm.choosePicture("cover", picture("c.png"), null);
     expect(vm.hasChanges).toBe(true);
     await settle();
@@ -392,12 +400,12 @@ describe("profile form", () => {
 
   it("shows errors of the server and clears them while editing", async () => {
     const { vm, onSaved } = editor({ people: { updateProfile: async () => ({ outcome: "invalid", errors: { bio: "too_long" } }) } });
-    vm.edit({ bio: "New" });
-    vm.save();
+    vm.form.set("bio", "New");
+    void vm.form.submit();
     await settle();
-    expect([vm.errors.value, vm.saving.value]).toEqual([{ bio: "too_long" }, false]);
-    vm.edit({ bio: "Short" });
-    expect(vm.errors.value).toEqual({});
+    expect([vm.form.errors, vm.form.isSubmitting]).toEqual([{ bio: "Terlalu panjang." }, false]);
+    vm.form.set("bio", "Short");
+    expect(vm.form.errors).toEqual({});
     expect(onSaved).not.toHaveBeenCalled();
   });
 
@@ -407,25 +415,25 @@ describe("profile form", () => {
       createUploads: fakeUploads(async () => { if (!online) throw new Error("cut off"); return uploaded("/c.png"); }),
       people: { updateProfile: async () => { throw new Error("cut off"); } },
     });
-    vm.edit({ name: "Other Name" });
+    vm.form.set("name", "Other Name");
     vm.choosePicture("cover", picture("c.png"), null);
     await settle();
     const { upload } = vm.pictures.value.cover!;
-    expect([upload!.status, vm.form.value.name]).toEqual(["failed", "Other Name"]);
+    expect([upload!.status, vm.form.values.name]).toEqual(["failed", "Other Name"]);
     online = true;
     upload!.retry();
     await settle();
     expect(upload!.status).toBe("done");
-    vm.save();
+    void vm.form.submit();
     await settle();
-    expect([vm.notice.value, vm.form.value.name, onSaved.mock.calls.length]).toEqual(["save_failed", "Other Name", 0]);
+    expect([vm.form.error, vm.form.values.name, onSaved.mock.calls.length]).toEqual(["Perubahan belum tersimpan. Coba lagi sebentar lagi.", "Other Name", 0]);
   });
 
   it("explains photos that cannot be opened", async () => {
     const { vm } = editor({ makePicture: async () => { throw new Error("broken"); } });
     vm.choosePicture("avatar", picture("a.png"), null);
     await settle();
-    expect([vm.notice.value, vm.pictures.value]).toEqual(["picture_rejected", {}]);
+    expect([vm.hasRejected.value, vm.pictures.value]).toEqual([true, {}]);
   });
 });
 
@@ -503,9 +511,9 @@ describe("settings", () => {
     await settle();
     expect([vm.form.value.current, text().includes("Kata sandi sudah diganti.")]).toEqual(["", true]);
 
-    expect(find("English").getAttribute("href")).toBe("/en/settings");
-    expect(find("Bahasa Indonesia").getAttribute("aria-current")).toBe("page");
-    const modes = screen.container.querySelectorAll<HTMLElement>("[role=radio]");
+    const choices = (label: string) => [...screen!.container.querySelectorAll<HTMLElement>(`[role=radiogroup][aria-label="${label}"] [role=radio]`)];
+    expect(choices("Bahasa").map((m) => [m.textContent, m.getAttribute("aria-checked")])).toEqual([["Bahasa Indonesia", "true"], ["English", "false"]]);
+    const modes = choices("Warna");
     expect([...modes].map((m) => [m.textContent, m.getAttribute("aria-checked")])).toEqual([["Ikuti perangkat", "true"], ["Terang", "false"], ["Gelap", "false"]]);
     modes[2].click();
     flushSync();
@@ -513,6 +521,9 @@ describe("settings", () => {
     expect(document.documentElement.dataset.theme).toBe("dark");
     find("Keluar").click();
     expect(onSignOut).toHaveBeenCalledOnce();
+    choices("Bahasa")[1].click();
+    await settle();
+    expect(location.pathname).toBe("/en/settings");
   });
 });
 

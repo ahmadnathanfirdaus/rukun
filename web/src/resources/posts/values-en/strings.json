@@ -26,8 +26,6 @@
   "post_edited": "Edited",
   "post_more": "See more",
   "post_menu": "Menu for the post by %s",
-  "post_save": "Save post",
-  "post_unsave": "Remove from saved",
   "post_edit": "Edit post",
   "post_delete": "Delete post",
   "post_copy_link": "Copy link",
@@ -82,5 +80,14 @@
   "notice_saved": "Post saved",
   "notice_unsaved": "Removed from saved",
   "notice_story_added": "Story shared",
-  "link_copied": "Link copied"
+  "link_copied": "Link copied",
+  "post_save_named": "Save the post by %s",
+  "post_report": "Report to the group admins",
+  "notice_reported": "The admins of the group have your report",
+  "photo_pages": "Photos in this post",
+  "photo_page": "Photo %s of %s",
+  "post_broken": "This post cannot be shown.",
+  "composer_write": "Write a post",
+  "post_save": "Save post",
+  "post_unsave": "Remove from saved"
 }

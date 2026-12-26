@@ -22,7 +22,7 @@ export const CreateStoryCard = (me: UserSummary, onClick: () => void) => {
   Element("button", {
     modifier: tile.background(Colors.surface).border(1, Colors.outline).then(newIntent), attrs: { type: "button", "aria-haspopup": "dialog" }, on: { click: () => onClick() },
   }, () => {
-    Image({ src: me.avatarUrl, contentDescription: "", width: TILE_WIDTH, height: 140, contentScale: "cover", modifier: Modifier.fillMaxWidth().height(140) });
+    Image({ src: me.avatarUrl, contentDescription: "", width: TILE_WIDTH, height: 140, contentScale: "cover", modifier: fill.height(140) });
     Box({
       modifier: Modifier.position("absolute", { top: 122, left: `calc(50% - 18px)` }).size(36).borderRadius("50%").background(Colors.primary)
         .color(Colors.onPrimary).border(3, Colors.surface).css({ "place-content": "center" }),

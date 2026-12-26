@@ -6,9 +6,10 @@ import { stringResource as commonString } from "../../../resources/common/string
 import { stringResource } from "../../../resources/posts/strings.ts";
 import { stringResource as viewerString } from "../../../resources/posts/viewer/strings.ts";
 import { Icons } from "../../shared/icons.ts";
+import { saveUrl } from "../../shared/save-url.ts";
 import { formatCount } from "../../shared/time.ts";
 import { Type } from "../../theme/theme.ts";
-import { mediaName } from "../card/media-grid.ts";
+import { mediaName } from "../card/media-tile.ts";
 import { ReactionIcon } from "../reactions/reaction-icon.ts";
 import { countText } from "../shared/count-text.ts";
 import type { PostEntry } from "../store/post-entry.ts";
@@ -23,14 +24,6 @@ const toItem = (media: MediaItem, authorName: string): PostMedia => ({
   id: media.id, src: media.url, contentDescription: mediaName(media, authorName), width: media.width, height: media.height,
   fileName: media.fileName ?? undefined, isCustom: media.kind === "video", thumbnailSrc: media.posterUrl ?? undefined, media,
 });
-
-/** The files are on our own address, so the browser can save them without holding a whole video in memory first. */
-const download = ({ src, fileName }: ViewerItem) => {
-  const link = document.createElement("a");
-  link.href = src;
-  link.download = fileName ?? "";
-  link.click();
-};
 
 export interface MediaViewerProps extends LazyDialogProps {
   overlay: Extract<PostOverlay, { kind: "media" }> | null;
@@ -59,7 +52,7 @@ const Viewer = ({ overlay, overlays, onClose }: MediaViewerProps) => {
     pictureModifier: ({ media }, isCurrent) => (isCurrent && overlay ? sharedElement({ key: photoKey(overlay.origin, media.id) }) : undefined),
     customItem: ({ media, contentDescription }, isCurrent) => ViewerVideo(media, contentDescription, isCurrent),
     actions: () => { if (overlay) ViewerActions(overlay.entry, overlays); },
-    onDownload: download,
+    onDownload: ({ src, fileName }) => saveUrl(src, fileName),
     labels: {
       viewer: post ? viewerString("photo_viewer", post.author.name) : "", close: commonString("close"),
       previous: viewerString("photo_previous"), next: viewerString("photo_next"),

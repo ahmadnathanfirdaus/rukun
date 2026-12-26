@@ -57,5 +57,22 @@
   "listing_missing": "Listing not found",
   "listing_missing_body": "The seller may have deleted it.",
   "listing_back": "See other listings",
-  "listing_photos_empty": "Your photos will show up here"
+  "listing_photos_empty": "Your photos will show up here",
+  "listing_path": "Where this item is",
+  "listing_path_more": "More steps",
+  "listing_questions": "Ready questions",
+  "ask_available": "Hello, is \"%s\" still available?",
+  "ask_pickup": "Hello, where can I pick up \"%s\"?",
+  "ask_price": "Hello, is the price of \"%s\" negotiable?",
+  "ask_available_short": "Still available?",
+  "ask_pickup_short": "Where to pick it up?",
+  "ask_price_short": "Is the price negotiable?",
+  "seller_rating": "Rating of the seller",
+  "seller_rating_body": "The average of buyers who have received their item. Nobody else can rate.",
+  "seller_no_reviews": "No reviews yet",
+  "seller_stars": "%s of %s stars",
+  "seller_reviews": "%1$s (%2$s reviews)",
+  "market_filters": "Filters",
+  "market_filters_count": "Filters (%s)",
+  "market_filters_show": "Show items"
 }

@@ -113,5 +113,11 @@
   "new_messages": "%s new messages",
   "to_newest": "To the latest message",
   "hold_to_cancel": "Slide to cancel",
-  "recording_starting": "Getting the microphone ready"
+  "recording_starting": "Getting the microphone ready",
+  "new_group": "Start a group chat",
+  "message_menu": "Options for this message",
+  "message_copy": "Copy text",
+  "message_quote": "Quote",
+  "message_save": "Save to this device",
+  "message_copied": "Text copied"
 }

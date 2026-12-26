@@ -27,7 +27,6 @@
   "appearance_system": "Ikuti perangkat",
   "appearance_light": "Terang",
   "appearance_dark": "Gelap",
-  "language_name": "Bahasa Indonesia",
   "permissions_title": "Izin",
   "permissions_hint": "Kamera, mikrofon, lokasi, dan notifikasi",
   "permissions_back": "Kembali ke pengaturan",
@@ -54,5 +53,7 @@
   "permission_missing_device": "Alatnya tidak ditemukan di perangkat ini. Sambungkan dulu, lalu coba lagi.",
   "permission_failed": "Belum berhasil, mungkin karena sedang dipakai aplikasi lain. Coba lagi.",
   "sign_out": "Keluar",
-  "sign_out_body": "Anda perlu masuk lagi untuk membuka Rukun di perangkat ini."
+  "sign_out_body": "Anda perlu masuk lagi untuk membuka Rukun di perangkat ini.",
+  "settings_reading": "Teks dan papan tombol",
+  "settings_alerts": "Kabar di perangkat ini"
 }

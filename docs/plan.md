@@ -41,7 +41,8 @@ A "context" on the web means folders of the same name in `src/domain`, `src/data
 - `domain` may only import types from `rukun-contract`. `presentation` takes repositories from `di` only in page files and seams (`seams.ts`, `post-feed.ts`, `friend-button.ts`, and the parts of a seam that are downloaded later: `connected-search-field.ts`, `profile-editor.ts`, `messages/parts/`, `notifications/parts/`).
 - Screen state lives in a ViewModel. Long lists use a `Pager` with `PagedItems`.
 - Buttons that change something show the result at once and roll back when the server fails, with a short message.
-- Use the existing `Card`, `Avatar`, `ActionButton`, `RoundButton`, `EmptyState`, `ErrorNotice`, `Icons`, and `Type`. Colors only from `Colors` and `Tones`, so dark mode stays right.
+- Take components from Compose UI first, then `ActionButton`, `RoundButton`, `EmptyState`, `ErrorNotice`, `Icons`, and `Type` from `presentation/shared`. Colors only from `Colors` and `Tones`, so dark mode stays right. Looks that repeat are in `theme/modifier.ts`; import `Modifier` from there to use them.
+- Forms use `rememberFormState` with the rules of the domain (`shared/domain-rules.ts`), in a `FormDialog` that asks before changes are lost, or as `FormSteps` when they are long.
 - Every screen has a loading, an empty, and a failed state, fits a width of 360px, and works from the keyboard. Icon buttons need a name.
 - Interface text goes in `resources/<context>/values/strings.json` and `values-en/strings.json`, with a `strings.ts` like the one in `resources/common`.
 - Wrap lists rendered in a `for` loop with `key()`.
@@ -59,7 +60,10 @@ A "context" on the web means folders of the same name in `src/domain`, `src/data
 | `PATCH /api/me/profile` (`ProfileUpdate`) | `Profile` | A |
 | `GET /api/users/:username` | `Profile` | A |
 | `GET /api/users/:username/friends?query=` | `Page<PersonCard>` | A |
-| `GET /api/users/:username/photos` | `Page<Photo>` | A |
+| `GET /api/users/:username/photos?month=2026-12` | `Page<Photo>`; without `month`, all of them | A |
+| `GET /api/users/:username/photos/months` | `PhotoMonth[]`, newest first. Only counts photos the viewer may see | Phase 6 |
+| `GET /api/me/friend-code`, `POST` for a new one | `FriendCode`. A new code ends the old one | Phase 6 |
+| `GET /api/friend-codes/:code` | `PersonCard`, or 404. At most 30 tries in ten minutes, new codes included, or somebody could try until one fits | Phase 6 |
 | `GET /api/friends?query=`, `GET /api/friends/suggestions` | `Page<PersonCard>` | A |
 | `GET /api/friends/requests` | `Page<FriendRequest>`, newest first. `UnreadCounts.friendRequests` has the number of all of them | A |
 | `GET /api/friends/online` | `UserSummary[]`, online first, at most 30 | A |
@@ -89,7 +93,7 @@ A "context" on the web means folders of the same name in `src/domain`, `src/data
 | `GET /api/listings/mine?page=&pageSize=&sort=&direction=&query=&status=all\|available\|sold` | `NumberedPage<ListingSummary>`; `page` from 1, `pageSize` at most 100, `sort` is `created`, `price`, or `title` | Phase 2 |
 | `GET`, `HEAD /media/uploads/:file` | the file, with `Range` support. Documents are always downloads | B |
 | `GET /media/generated/:kind/:seed` | SVG | D |
-| `GET /api/conversations`, `POST` `{ userId }` | `Page<Conversation>`, `Conversation` | C |
+| `GET /api/conversations`, `POST` `{ userId }` or `{ userIds, name? }` | `Page<Conversation>`, `Conversation`. A group chat takes 2 to 20 people, friends of the viewer only | C |
 | `GET /api/conversations/:id` | `Conversation` | C |
 | `GET /api/conversations/:id/messages` (newest first), `POST` (`NewMessage`) | `Page<Message>`, 201 `Message`, the first one when `clientKey` repeats | C |
 | `PUT /api/conversations/:id/read` | 200 | C |
@@ -103,14 +107,25 @@ A "context" on the web means folders of the same name in `src/domain`, `src/data
 | `GET /api/groups/:slug/members` | `Page<GroupMember>`, admins first, then whoever joined earliest | C |
 | `PUT`, `DELETE /api/groups/:slug/membership` | `{ membership }` | C |
 | `GET /api/groups/:slug/requests`, `PUT` (approve), `DELETE /api/groups/:slug/requests/:userId` (decline), admins only | `GroupMember[]`, 200 | C |
+| `PATCH /api/groups/:slug` (`GroupUpdate`) | 200. Name, description, and color, for admins like everything below | Phase 6 |
+| `GET /api/groups/:slug/managed-members?query=&role=all\|admin\|member&sort=&direction=&page=&pageSize=` | `NumberedPage<ManagedMember>`; `sort` is `joined`, `name`, `posts`, or `reports` | Phase 6 |
+| `PATCH` `{ isAdmin }`, `DELETE /api/groups/:slug/managed-members?ids=3,8` (at most 100) | `ChangedMembers`. The viewer is left out, so a group never loses its last admin here | Phase 6 |
+| `POST /api/posts/:id/reports` (`NewReport`) | 201. Only posts in a group, by people who can see them, and not one's own. Reporting twice changes nothing | Phase 6 |
+| `GET /api/groups/:slug/reports?status=open\|closed`, `GET /api/groups/:slug/reports/count` | `Page<PostReport>`, `{ open }` | Phase 6 |
+| `PUT /api/groups/:slug/reports/:id` `{ decision: "kept"\|"removed" }` | `PostReport`. Answers every report about the same post; 409 `{ error: "report_closed", report }` when another admin was faster | Phase 6 |
+| `GET /api/groups/:slug/log` | `Page<GroupLogEntry>`, what the admins did | Phase 6 |
 | `GET /api/events?filter=upcoming\|mine\|past`, `POST` (`NewEvent`) | `Page<EventSummary>`, 201 `EventDetail` | C |
 | `GET /api/events/calendar?from=&to=` (moments with a time zone, at most 62 days apart) | `EventSummary[]` that start in between, at most 300 | Phase 4 |
 | `GET /api/events/:id` | `EventDetail` | C |
-| `PUT /api/events/:id/response` `{ response }` | `EventSummary`; 409 `{ error: "event_cancelled" }` once it was called off | C |
+| `PUT /api/events/:id/response` `{ response, guests? }` (0 to 9, only with `going`) | `EventSummary`; 409 `{ error: "event_cancelled" }` once it was called off | C |
 | `PUT /api/events/:id/cancellation` | `EventDetail`, for the host only and for good; 409 `{ error: "event_over" }` when it is too late. Everyone who answered gets an `event_cancelled` notification, once | Phase 4 |
 | `GET /api/listings?category=&condition=new,like_new&query=&minPrice=&maxPrice=&mine=1`, `POST` (`NewListing`) | `Page<ListingSummary>`, 201 `Listing` | C |
 | `GET`, `PATCH` `{ isSold }`, `DELETE /api/listings/:id` | `Listing` | C |
 | `PATCH` `{ isSold }`, `DELETE /api/listings?ids=3,8` (at most 100) | `ChangedListings`. All of them have to be the viewer's, otherwise 403 and nothing changes; ids that are gone already are left out | Phase 4 |
+| `GET /api/listings/:id/offers` | `Offer[]`: all of them for the seller, one's own for everybody else | Phase 6 |
+| `POST /api/listings/:id/offers` (`NewOffer`) | 201 `Offer`; 409 `{ error }` with `listing_sold` or `offer_exists` | Phase 6 |
+| `PUT /api/offers/:id/status` `{ status }` | `Offer`. The seller accepts, declines, or marks it as done, the buyer withdraws; 409 with `offer_changed` or `other_offer_accepted`. Done marks the listing as sold and declines the other offers | Phase 6 |
+| `PUT /api/offers/:id/review` (`Review`) | `Offer`, for the buyer of an offer that is done. Writing it again replaces the first one | Phase 6 |
 
 ## Realtime
 
@@ -142,6 +157,20 @@ In the browser:
 - An event can do without an end (`endsAt: null`). `events.ends_at` then says when it counts as over, four hours after the start, and `is_open_ended` is 1. `EventDetail.overAt` holds that moment in both cases.
 - A cancelled event stays in every list, marked with `isCancelled`. Its answers stay too, but no new ones are taken.
 - The marketplace builds its query from the filters that are used. `listings_newest` then gives the newest first without sorting, whatever else is asked for.
+
+## Looking after a group
+
+- For everybody who is not an admin, the addresses for it answer 404, as if they did not exist. `group-care/service.ts` checks that first in every one of them.
+- Only admins learn who reported a post. The author does not even learn that somebody did.
+- A report keeps the start of the text and outlives the post, so the admins still see what was decided.
+- What the admins did is written down from `group.changed` events, not by whoever changes something.
+- Saved views of the table are kept in this browser only. They say how to arrange it, never who is in it.
+
+## Offers
+
+- An offer is seen by its buyer and the seller. For others it looks like a missing one.
+- One open offer per person and one accepted offer per listing, guarded by unique indexes in migration 0007.
+- A review belongs to the seller, so it stays when the listing is deleted. Nobody can review without a sale.
 
 ## Settings of the API
 

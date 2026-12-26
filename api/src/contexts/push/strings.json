@@ -19,6 +19,10 @@
     "group_post": "Membuat kiriman baru di grup",
     "event_invite": "Mengundang Anda ke acara",
     "event_cancelled": "Membatalkan acara",
+    "offer_received": "Mengajukan penawaran untuk",
+    "offer_accepted": "Menerima penawaran Anda untuk",
+    "offer_declined": "Menolak penawaran Anda untuk",
+    "offer_done": "Menandai pembelian Anda selesai:",
     "birthday": "Berulang tahun hari ini. Yuk, beri ucapan!"
   },
   "andOthers": "%s dan %d orang lainnya"

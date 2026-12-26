@@ -17,15 +17,16 @@ export interface EventRow {
   goingCount: number;
   interestedCount: number;
   myResponse: EventResponse;
+  myGuests: number;
 }
-export type NewEventRow = Omit<EventRow, "id" | "cancelledAt" | "goingCount" | "interestedCount" | "myResponse">;
+export type NewEventRow = Omit<EventRow, "id" | "cancelledAt" | "goingCount" | "interestedCount" | "myResponse" | "myGuests">;
 
 const SELECT = `
   SELECT e.id, e.host_id AS hostId, e.title, e.description, e.cover_url AS coverUrl, e.place, e.starts_at AS startsAt, e.ends_at AS endsAt,
     e.is_open_ended AS isOpenEnded, e.cancelled_at AS cancelledAt,
-    (SELECT count(*) FROM event_responses x WHERE x.event_id = e.id AND x.response = 'going') AS goingCount,
+    (SELECT count(*) + coalesce(sum(x.guests), 0) FROM event_responses x WHERE x.event_id = e.id AND x.response = 'going') AS goingCount,
     (SELECT count(*) FROM event_responses x WHERE x.event_id = e.id AND x.response = 'interested') AS interestedCount,
-    mine.response AS myResponse
+    mine.response AS myResponse, coalesce(mine.guests, 0) AS myGuests
   FROM events e LEFT JOIN event_responses mine ON mine.event_id = e.id AND mine.user_id = $viewer`;
 const LATEST_FIRST = "(e.starts_at, e.id) < ($at, $id) ORDER BY e.starts_at DESC, e.id DESC LIMIT $limit";
 const fromLatest = (cursor: Cursor | null) => ({ at: cursor?.at ?? Number.MAX_SAFE_INTEGER, id: cursor?.id ?? 0 });
@@ -60,12 +61,12 @@ export const createEventRepository = (db: Database) => ({
       INSERT INTO events (host_id, title, description, cover_url, place, starts_at, ends_at, is_open_ended)
       VALUES ($hostId, $title, $description, $coverUrl, $place, $startsAt, $endsAt, $isOpenEnded) RETURNING id
     `).get({ ...event })!.id,
-  respond: (viewer: number, id: number, response: EventResponse): void => {
+  respond: (viewer: number, id: number, response: EventResponse, guests = 0): void => {
     if (!response) return void db.query("DELETE FROM event_responses WHERE event_id = ? AND user_id = ?").run(id, viewer);
     db.query(`
-      INSERT INTO event_responses (event_id, user_id, response) VALUES (?, ?, ?)
-      ON CONFLICT DO UPDATE SET response = excluded.response
-    `).run(id, viewer, response);
+      INSERT INTO event_responses (event_id, user_id, response, guests) VALUES (?, ?, ?, ?)
+      ON CONFLICT DO UPDATE SET response = excluded.response, guests = excluded.guests
+    `).run(id, viewer, response, guests);
   },
   cancel: (id: number, now: number): void => {
     db.query("UPDATE events SET cancelled_at = ? WHERE id = ?").run(now, id);

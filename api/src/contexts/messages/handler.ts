@@ -5,7 +5,12 @@ import type { MessageService } from "./service.ts";
 export const messageRoutes = (service: MessageService, limitSending: (key: string) => void): Routes => ({
   "GET /api/conversations": ({ viewerId, query }) =>
     service.list(viewerId, parseCursor(query.get("cursor")), parseLimit(query.get("limit"), 20)),
-  "POST /api/conversations": async ({ viewerId, json }) => service.openWith(viewerId, await json()),
+  "POST /api/conversations": async ({ viewerId, json }) => {
+    const body = await json();
+    if (body.userIds === undefined) return service.openWith(viewerId, body);
+    limitSending(String(viewerId));
+    return new Reply(201, service.openGroup(viewerId, body));
+  },
   "GET /api/conversations/:id": ({ viewerId, params }) => service.find(viewerId, idParam(params)),
   "GET /api/conversations/:id/messages": ({ viewerId, params, query }) =>
     service.messages(viewerId, idParam(params), parseCursor(query.get("cursor")), parseLimit(query.get("limit"), 30)),

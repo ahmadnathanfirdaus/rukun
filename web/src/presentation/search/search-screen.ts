@@ -1,7 +1,9 @@
-import { Alignment, Arrangement, Column, Element, Modifier, key, lazyComposable, type Pager } from "compose-typescript";
-import { Colors, LinkButton, NavigationTabs, Text, UiStateContent } from "compose-typescript/ui";
+import { Alignment, Arrangement, Column, Element, LocalRouter, Modifier, key, lazyComposable, type Pager } from "compose-typescript";
+import { ChipGroup, Colors, LinkButton, NavigationTabs, SuggestionChip, Text, UiStateContent } from "compose-typescript/ui";
 import type { Page } from "rukun-contract";
+import { INTERESTS } from "../../domain/people/interests.ts";
 import { searchPath, SEARCH_TYPES, type SearchType } from "../../domain/search/search.ts";
+import { stringResource as interestString } from "../../resources/people/interests/strings.ts";
 import { stringResource as common } from "../../resources/common/strings.ts";
 import { stringResource } from "../../resources/search/strings.ts";
 import { PersonRow } from "../people/person-row.ts";
@@ -38,7 +40,19 @@ export const SearchLayout = (query: string, type: SearchType, content: () => voi
   CenterColumn(content, WIDTH);
 };
 
-export const NoQuery = () => EmptyState({ icon: "search", title: stringResource("no_query_title"), body: stringResource("no_query_body") });
+/** A few words to begin with, for people who only want to look around. */
+export const NoQuery = () => {
+  const router = LocalRouter.current;
+  Column({ modifier: Modifier.fillMaxWidth(), horizontalAlignment: Alignment.CenterHorizontally, verticalArrangement: Arrangement.spacedBy(8) }, () => {
+    EmptyState({ icon: "search", title: stringResource("no_query_title"), body: stringResource("no_query_body") });
+    ChipGroup({ label: stringResource("ideas"), modifier: Modifier.css({ "justify-content": "center" }) }, () => {
+      for (const interest of INTERESTS) {
+        const word = interestString(`interest_${interest}`);
+        key(interest, () => SuggestionChip({ label: word, onClick: () => router.navigate(router.href(searchPath(word, "all"))) }));
+      }
+    });
+  });
+};
 
 export const SearchResultsView = (vm: SearchViewModel, type: SearchType) => {
   if (type === "all") Overview(vm);

@@ -1,5 +1,6 @@
-import type { Credentials, ProfileUpdate } from "rukun-contract";
+import type { Credentials, Interest, ProfileUpdate } from "rukun-contract";
 import { createReader } from "../../shared/validation.ts";
+import { INTERESTS, MAX_INTERESTS } from "./interests.ts";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -38,6 +39,14 @@ const readBirthday = (reader: Reader, now: number): string => {
   return birthday;
 };
 
+const readInterests = (reader: Reader): Interest[] => {
+  const value = reader.raw("interests") ?? [];
+  if (!Array.isArray(value) || value.some((v) => !INTERESTS.includes(v))) reader.fail("interests", "invalid");
+  else if (value.length > MAX_INTERESTS) reader.fail("interests", "too_long");
+  else return INTERESTS.filter((interest) => value.includes(interest));
+  return [];
+};
+
 export const parseCredentials = (input: Input): Credentials => {
   const reader = createReader(input);
   const credentials = { email: reader.text("email", { max: 254 }), password: readPassword(reader, "password") };
@@ -48,6 +57,8 @@ export const parseCredentials = (input: Input): Credentials => {
 export interface NewAccount extends Credentials {
   name: string;
   birthday: string;
+  city: string | null;
+  interests: Interest[];
 }
 /** The last name may be empty, because many Indonesians have a single name. */
 export const parseRegistration = (input: Input, now: number): NewAccount => {
@@ -58,8 +69,10 @@ export const parseRegistration = (input: Input, now: number): NewAccount => {
   if (email && !EMAIL.test(email)) reader.fail("email", "invalid");
   const password = readPassword(reader, "password", PASSWORD.min);
   const birthday = readBirthday(reader, now);
+  const city = reader.text("city", { max: 100, optional: true }) || null;
+  const interests = readInterests(reader);
   reader.done();
-  return { name: collapseSpaces(`${firstName} ${lastName}`).trim(), email, password, birthday };
+  return { name: collapseSpaces(`${firstName} ${lastName}`).trim(), email, password, birthday, city, interests };
 };
 
 export const parsePasswordChange = (input: Input): { current: string; next: string } => {
@@ -90,6 +103,7 @@ export const parseProfileUpdate = (input: Input): ProfileUpdate => {
     if (url && !PICTURE_URL.test(url)) reader.fail(field, "invalid");
     update[field] = url;
   }
+  if (reader.has("interests")) update.interests = readInterests(reader);
   reader.done();
   return update;
 };

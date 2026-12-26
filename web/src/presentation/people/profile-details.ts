@@ -1,11 +1,12 @@
 import { Alignment, Arrangement, Element, Icon, Modifier, Row, key, rememberLocale } from "compose-typescript";
 import { Colors, Text } from "compose-typescript/ui";
 import type { Profile } from "rukun-contract";
+import { stringResource as interestString } from "../../resources/people/interests/strings.ts";
 import { stringResource } from "../../resources/people/strings.ts";
 import { Icons } from "../shared/icons.ts";
 import { Type } from "../theme/theme.ts";
 
-type DetailId = "work" | "education" | "city" | "hometown" | "birthday" | "joined";
+type DetailId = "interests" | "work" | "education" | "city" | "hometown" | "birthday" | "joined";
 interface Detail {
   id: DetailId;
   icon: string | string[];
@@ -26,6 +27,7 @@ const rememberDetails = (p: Profile): Detail[] => {
     { id: "education", icon: Icons.school, label: stringResource("field_education"), value: p.education },
     { id: "city", icon: Icons.home, label: stringResource("field_city"), value: p.city },
     { id: "hometown", icon: Icons.pin, label: stringResource("field_hometown"), value: p.hometown },
+    { id: "interests", icon: Icons.star, label: interestString("interests"), value: p.interests.map((interest) => interestString(`interest_${interest}`)).join(", ") || null },
     { id: "birthday", icon: Icons.heart, label: stringResource("field_birthday"), value: p.birthday && formatBirthday(p.birthday, locale) },
     { id: "joined", icon: Icons.calendar, label: stringResource("field_joined"), value: formatMonth(p.joinedAt, locale) },
   ];

@@ -12,6 +12,7 @@ import { TransferStatus } from "./attachments/transfer-status.ts";
 import type { ChatThread } from "./chat-thread.ts";
 import { FileBubble } from "./media/file-bubble.ts";
 import { PictureBubble, VideoBubble } from "./media/picture-bubble.ts";
+import { MessageMenuButton, menuOf, revealsActions } from "./message-actions.ts";
 import type { VoiceQueue } from "./voice/voice-queue.ts";
 
 /** As large as the player that takes its place. */
@@ -40,14 +41,17 @@ export const MessageRow = (p: MessageRowProps) => {
   const { message, isMine } = p;
   const locale = rememberLocale();
   const transfer = message.state === "sending" ? p.thread.transferOf(message.key) : undefined;
+  const hasMenu = !ONLY_EMOJI.test(message.text) && (Boolean(message.text) || (message.media !== null && message.state === "sent"));
+  const menu = () => { if (hasMenu) MessageMenuButton({ thread: p.thread, message, isLast: p.isLast }); };
   Row({
-    modifier: Modifier.position("relative").fillMaxWidth(), verticalAlignment: Alignment.Bottom,
+    modifier: Modifier.position("relative").fillMaxWidth().then(revealsActions).then(hasMenu ? menuOf(message) : undefined), verticalAlignment: Alignment.Bottom,
     horizontalArrangement: Arrangement.spacedBy(8, isMine ? Arrangement.End : Arrangement.Start),
   }, () => {
     if (!isMine) {
       if (p.isLast) Avatar({ name: p.senderName, avatarUrl: p.senderAvatar, isOnline: false }, { size: AVATAR });
       else Spacer({ modifier: Modifier.width(AVATAR) });
     }
+    if (isMine) menu();
     Column({
       modifier: Modifier.widthIn({ max: "75%" }).css({ "min-width": "0" }).attr("title", formatDateTime(message.createdAt, locale)),
       horizontalAlignment: isMine ? Alignment.End : Alignment.Start, verticalArrangement: Arrangement.spacedBy(2),
@@ -58,6 +62,7 @@ export const MessageRow = (p: MessageRowProps) => {
       if (transfer) TransferStatus({ transfer, onCancel: () => p.thread.discard(message.key) });
       if (message.text) Bubble(p);
     });
+    if (!isMine) menu();
   });
   // A file on its way already says more than "sending".
   if (p.receipt && !transfer) MessageReceipt({ thread: p.thread, message, receipt: p.receipt });

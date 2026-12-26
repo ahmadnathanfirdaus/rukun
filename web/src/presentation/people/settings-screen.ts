@@ -1,18 +1,28 @@
 import {
-  Announcement, Arrangement, Column, Form, Icon, Link, LocalRouter, Modifier, Row, key, rememberColorMode, rememberLocale, setColorMode,
+  Announcement, Arrangement, Column, Form, Icon, LocalRouter, Modifier, key, lazyComposable, rememberColorMode, rememberLocale, setColorMode,
   type ColorMode, type Content,
 } from "compose-typescript";
-import { Button, Colors, ListItem, SecureTextField, SegmentedButton, SingleChoiceSegmentedButtonRow, Text } from "compose-typescript/ui";
+import { Button, Colors, ListItem, SecureTextField, SegmentedButton, SingleChoiceSegmentedButtonRow, SkeletonText, Text } from "compose-typescript/ui";
 import type { FieldErrors } from "../../domain/people/people.ts";
-import { getString, stringResource } from "../../resources/people/settings/strings.ts";
+import { deviceSettings } from "../../di/device.ts";
+import { LANGUAGES } from "../../resources/locales.ts";
+import { stringResource } from "../../resources/people/settings/strings.ts";
 import { Avatar } from "../shared/avatar.ts";
 import { ActionButton } from "../shared/buttons.ts";
 import { Card } from "../shared/card.ts";
 import { CenterColumn } from "../shared/columns.ts";
 import { Icons } from "../shared/icons.ts";
+import { ReadingSettings } from "../settings/reading-settings.ts";
+import { ErrorNotice } from "../shared/states.ts";
 import { rememberMe } from "../shell/locals.ts";
-import { Tones, Type } from "../theme/theme.ts";
+import { Type } from "../theme/theme.ts";
 import type { ChangePasswordViewModel } from "./change-password-view-model.ts";
+
+/** Brings the picker for times along, so it comes after the rest of the page. */
+const AlertFields = lazyComposable(async () => {
+  const [{ AlertSettingsFields }, { alerts }] = await Promise.all([import("../settings/alert-settings.ts"), import("../../di/alerts.ts")]);
+  return () => AlertSettingsFields({ alerts });
+}, { placeholder: () => SkeletonText({ lines: 5 }), error: (_, retry) => ErrorNotice(retry) });
 
 export const SettingsScreen = (password: ChangePasswordViewModel, onSignOut: () => void) => {
   CenterColumn(() => {
@@ -25,7 +35,9 @@ export const SettingsScreen = (password: ChangePasswordViewModel, onSignOut: () 
       PasswordFields(password);
     });
     Section(stringResource("settings_appearance"), () => AppearanceChoice());
+    Section(stringResource("settings_reading"), () => ReadingSettings({ settings: deviceSettings }));
     Section(stringResource("settings_language"), () => LanguageChoice());
+    Section(stringResource("settings_alerts"), () => AlertFields());
     Section(stringResource("settings_device"), () => {
       ListItem({
         as: "div", href: "/settings/permissions", modifier: flush, supporting: stringResource("permissions_hint"),
@@ -102,18 +114,14 @@ const AppearanceChoice = () => {
   });
 };
 
+/** Shows this page again in the other language. */
 const LanguageChoice = () => {
+  const router = LocalRouter.current;
   const current = rememberLocale();
-  Row({ wrap: true, horizontalArrangement: Arrangement.spacedBy(8) }, () => {
-    for (const locale of LocalRouter.current.locales) {
-      const active = locale === current;
-      key(locale, () => Link({
-        href: "/settings", locale,
-        modifier: Modifier.css({ display: "inline-flex", "align-items": "center", "text-decoration": "none" }).heightIn({ min: 44 }).padding({ horizontal: 16 })
-          .borderRadius(22).border(1, active ? Colors.primary : Colors.outline)
-          .background(active ? Tones.primarySoft : "transparent").color(active ? Colors.onPrimaryContainer : Colors.onSurface)
-          .attr("lang", locale),
-      }, () => Text(getString(locale, "language_name"), { style: Type.strong })));
+  SingleChoiceSegmentedButtonRow({ label: stringResource("settings_language"), modifier: Modifier.fillMaxWidth().widthIn({ max: 420 }) }, () => {
+    for (const { locale, name } of LANGUAGES) {
+      key(locale, () => SegmentedButton({ selected: locale === current, onClick: () => router.navigate(router.href("/settings", locale)), icon: () => {} }, () =>
+        Text(name, { style: Type.body, modifier: Modifier.attr("lang", locale) })));
     }
   });
 };

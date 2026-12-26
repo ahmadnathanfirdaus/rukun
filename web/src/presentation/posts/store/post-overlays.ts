@@ -23,7 +23,7 @@ export interface PostServices {
 export type PostOverlay =
   /** `origin` is the group of photos it was opened from, where the photo goes back to. */
   | { kind: "media"; entry: PostEntry; index: number; origin: string }
-  | { kind: "edit" | "share"; entry: PostEntry }
+  | { kind: "edit" | "share" | "report"; entry: PostEntry }
   | { kind: "delete"; entry: PostEntry }
   | { kind: "reactors"; load: (signal: AbortSignal) => Promise<Reactor[]> };
 

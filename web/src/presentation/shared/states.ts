@@ -1,21 +1,24 @@
 import { Alignment, Arrangement, Column, Icon, Modifier, key } from "compose-typescript";
-import { Colors, SkeletonCard, SkeletonListItem, Text } from "compose-typescript/ui";
+import { EmptyState as Nothing, SkeletonCard, SkeletonListItem, Text } from "compose-typescript/ui";
 import { stringResource } from "../../resources/common/strings.ts";
 import { Type } from "../theme/theme.ts";
 import { ActionButton } from "./buttons.ts";
 import { Icons } from "./icons.ts";
 
+export interface EmptyStateProps {
+  title: string;
+  /** "h1" when this is all there is on the page. */
+  as?: "h1" | "p";
+  body?: string;
+  icon?: keyof typeof Icons;
+  action?: { label: string; onClick: () => void };
+}
 /** Nothing to show yet, with an optional next step. */
-export const EmptyState = (p: { title: string; /** "h1" when this is all there is on the page. */ as?: "h1" | "p"; body?: string; icon?: keyof typeof Icons; action?: { label: string; onClick: () => void } }) => {
-  Column({
-    modifier: Modifier.fillMaxWidth().padding({ horizontal: 16, vertical: 40 }).css({ "text-align": "center" }),
-    horizontalAlignment: Alignment.CenterHorizontally,
-    verticalArrangement: Arrangement.spacedBy(8),
-  }, () => {
-    if (p.icon) Icon(Icons[p.icon], { size: 48, strokeWidth: 1.25, modifier: Modifier.color(Colors.muted) });
-    Text(p.title, { as: p.as ?? "p", style: Type.title });
-    if (p.body) Text(p.body, { as: "p", style: Type.body, color: Colors.muted });
-    if (p.action) ActionButton({ ...p.action, tone: "soft" });
+export const EmptyState = ({ icon, action, ...p }: EmptyStateProps) => {
+  Nothing({
+    title: p.title, titleAs: p.as, text: p.body,
+    icon: icon && (() => Icon(Icons[icon], { size: 30, strokeWidth: 1.5 })),
+    actions: action && (() => ActionButton({ ...action, tone: "soft" })),
   });
 };
 

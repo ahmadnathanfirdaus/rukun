@@ -1,6 +1,6 @@
 import { Alignment, Box, Column, Icon, Modifier, ReorderableColumn, Row, key, rememberLocale, type ReorderLabels } from "compose-typescript";
 import { Colors, LinearProgressIndicator, Text } from "compose-typescript/ui";
-import { FileThumbnail, UploadItem } from "compose-typescript/ui/files";
+import { FileThumbnail, UploadItem, UploadSummary } from "compose-typescript/ui/files";
 import { PHOTO_LIMIT_BYTES, VIDEO_LIMIT_BYTES } from "../../../domain/posts/media.ts";
 import { getString, stringResource } from "../../../resources/posts/dialogs/strings.ts";
 import { RoundButton } from "../../shared/buttons.ts";
@@ -27,6 +27,7 @@ export const AttachmentList = (attachments: MediaAttachments) => {
   const { items } = attachments;
   Rejected(attachments);
   if (!items.length) return;
+  const labels = rememberUploadLabels();
   const ready = items.filter((a) => a.mediaId !== null).length;
   Column({ modifier: Modifier.fillMaxWidth().css({ gap: "12px" }) }, () => {
     ReorderableColumn({
@@ -40,7 +41,13 @@ export const AttachmentList = (attachments: MediaAttachments) => {
       Column({ modifier: Modifier.weight(1) }, () => AttachmentRow(attachment, attachments));
     }));
     if (items.length > 1) {
-      Text(stringResource("photo_progress", ready, items.length), { style: Type.small, color: Colors.muted, modifier: Modifier.attr("role", "status") });
+      const { manager } = attachments;
+      if (manager && ready < items.length) {
+        UploadSummary({
+          manager, label: stringResource("composer_photos"),
+          text: ({ secondsLeft }) => [stringResource("photo_progress", ready, items.length), secondsLeft === null ? null : labels.remaining?.(secondsLeft)].filter(Boolean).join(" · "),
+        });
+      } else Text(stringResource("photo_progress", ready, items.length), { style: Type.small, color: Colors.muted, modifier: Modifier.attr("role", "status") });
     }
     const photos = items.filter((a) => !a.isVideo).map((a) => a.file);
     if (photos.length) {

@@ -16,7 +16,7 @@ vi.mock("../src/di/communities.ts", () => ({ groups: {}, events: repository, lis
 const inDays = (days: number) => new Date(Date.now() + days * 86_400_000).toISOString();
 const event = (id: number, { endsAt = inDays(4), overAt = endsAt!, ...more }: Partial<EventDetail> = {}): EventDetail => ({
   id, title: `Event ${id}`, coverUrl: "/e.svg", startsAt: inDays(3), endsAt, overAt, isCancelled: false, place: "Town hall", goingCount: 5, interestedCount: 8,
-  myResponse: null, description: "", host: summary(2), friendsGoing: [], ...more,
+  myResponse: null, myGuests: 0, description: "", host: summary(2), friendsGoing: [], ...more,
 });
 const page = (items: EventSummary[]) => ({ items, nextCursor: null });
 const use = (fake: Partial<EventRepository>) => {
@@ -244,8 +244,8 @@ describe("new event", () => {
       flushSync();
     });
     const submit = async () => { container.querySelector("form")!.dispatchEvent(new Event("submit", { cancelable: true })); await settle(); };
-    type(container.querySelector("[name=event-title]")!, "Street cleaning");
-    type(container.querySelector("[name=event-place]")!, "Park");
+    type(container.querySelector("[name=title]")!, "Street cleaning");
+    type(container.querySelector("[name=place]")!, "Park");
     fill("Mulai", ["12/03/2099", "07.00"]);
     expect([group("Mulai")!.textContent!.includes(viewerTimeZone("2099-03-12T00:00:00Z", "id")), group("Selesai")]).toEqual([true, undefined]);
 

@@ -65,5 +65,16 @@
   "story_text_hint": "Tulis sesuatu untuk teman Anda",
   "story_add_photo": "Pakai foto atau video",
   "story_submit": "Bagikan ke cerita",
-  "story_expiry": "Cerita hilang setelah 24 jam."
+  "story_expiry": "Cerita hilang setelah 24 jam.",
+  "report_title": "Laporkan kiriman",
+  "report_body": "Admin %s yang akan melihat laporan ini. Penulisnya tidak diberi tahu siapa yang melapor.",
+  "report_reason": "Apa yang tidak beres?",
+  "report_reason_required": "Pilih satu alasan.",
+  "report_spam": "Iklan atau berulang-ulang",
+  "report_unkind": "Menyinggung atau kasar",
+  "report_false_info": "Informasi yang salah",
+  "report_off_topic": "Tidak sesuai topik grup",
+  "report_other": "Alasan lain",
+  "report_note": "Keterangan (boleh kosong)",
+  "report_send": "Kirim laporan"
 }

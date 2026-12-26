@@ -4,6 +4,7 @@ import { BACKGROUND_TEXT_LIMIT, TEXT_LIMIT } from "../../../domain/posts/post-dr
 import { stringResource as commonString } from "../../../resources/common/strings.ts";
 import { stringResource } from "../../../resources/posts/dialogs/strings.ts";
 import { DeletePost } from "../card/delete-post.ts";
+import { ReportPost } from "../card/report-post.ts";
 import { MessageDialog } from "../composer/message-dialog.ts";
 import { ReactorsList } from "../reactions/reactors-list.ts";
 import { DialogHeader } from "../shared/dialog-header.ts";
@@ -11,7 +12,7 @@ import type { LazyDialogProps } from "../shared/lazy-dialog.ts";
 import { originalOf } from "../store/post-store.ts";
 import type { PostOverlay, PostOverlays } from "../store/post-overlays.ts";
 
-const TITLES = { edit: "edit_title", share: "share_title", reactors: "reactors_title" } as const;
+const TITLES = { edit: "edit_title", share: "share_title", report: "report_title", reactors: "reactors_title" } as const;
 
 export interface PostDialogsProps extends LazyDialogProps {
   overlay: Exclude<PostOverlay, { kind: "media" }> | null;
@@ -40,6 +41,7 @@ const OverlayContent = (overlay: Exclude<PostOverlay, { kind: "media" | "delete"
     return;
   }
   const { entry } = overlay;
+  if (overlay.kind === "report") return ReportPost(entry, overlays);
   const post = entry.post.value;
   if (overlay.kind === "edit") {
     MessageDialog({

@@ -58,5 +58,19 @@
   "suggestions_empty_body": "Suggestions come from friends you have in common.",
   "refresh": "Refresh",
   "refreshing": "Refreshing",
-  "refreshed": "Up to date"
+  "refreshed": "Up to date",
+  "add_by_code": "Add with a code",
+  "suggestions_title": "People you may know",
+  "suggestions_all": "See all",
+  "suggestions_previous": "Previous",
+  "suggestions_next": "Next",
+  "intro_interests": "Likes %s",
+  "own_code": "Friend code",
+  "albums": "Photo albums",
+  "albums_all": "All photos",
+  "photo_menu": "Options for this photo",
+  "photo_open_post": "Open post",
+  "photo_save": "Save to this device",
+  "photo_copy_link": "Copy link",
+  "photo_link_copied": "Link copied"
 }

@@ -1,7 +1,7 @@
-import { Pager, ViewModel, mutableStateOf, type PagingSource, type State } from "compose-typescript";
+import { Pager, ViewModel, mutableStateOf, type PagingSource, type State, type FormState } from "compose-typescript";
 import type { Group, GroupSummary, NewGroup } from "rukun-contract";
 import { OnlyAdminError, isMember, membershipAfterJoining, validateNewGroup, withMembership, type GroupRepository } from "../../../domain/communities/groups/group.ts";
-import { FormState } from "../form-state.ts";
+import { createDomainForm } from "../domain-form.ts";
 import type { Notify } from "../notices.ts";
 import { OptimisticUpdates } from "../optimistic-updates.ts";
 
@@ -17,7 +17,7 @@ interface Discovered {
 export class GroupsViewModel extends ViewModel {
   readonly mine: Pager<GroupSummary>;
   readonly creating = mutableStateOf(false);
-  readonly form: FormState<NewGroup, Group>;
+  readonly form: FormState<NewGroup>;
   private readonly found;
   private readonly membership: OptimisticUpdates<GroupSummary, "join" | "leave">;
 
@@ -30,12 +30,12 @@ export class GroupsViewModel extends ViewModel {
     super();
     this.mine = new Pager({ scope: this.viewModelScope, source: (cursor, signal) => groups.mine(cursor, signal), itemKey: (g) => g.id });
     this.found = mutableStateOf(this.discoverIn(category));
-    this.form = new FormState(this.viewModelScope, {
+    this.form = createDomainForm<NewGroup, Group>(this.viewModelScope, {
       initial: EMPTY,
+      fields: ["name", "category", "description"],
       validate: validateNewGroup,
       save: (group) => groups.create({ ...group, name: group.name.trim(), description: group.description.trim() }),
       onSaved: onCreated,
-      notify,
     });
     this.membership = new OptimisticUpdates({
       preview: (group, change) => withMembership(group, change === "join" ? membershipAfterJoining(group) : "none"),

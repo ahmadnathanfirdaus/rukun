@@ -1,14 +1,14 @@
 import { Alignment, Column, DisposableEffect, LocalRouter, Modifier, remember } from "compose-typescript";
-import { Colors, PullToRefreshBox, Skeleton, UiStateContent } from "compose-typescript/ui";
+import { Colors, PullToRefreshBox, Skeleton, SkeletonAvatar, SkeletonText, UiStateContent } from "compose-typescript/ui";
 import { stringResource as common } from "../../resources/common/strings.ts";
 import { stringResource } from "../../resources/people/strings.ts";
 import { CenterColumn } from "../shared/columns.ts";
 import { EmptyState, ErrorNotice, PostSkeletons } from "../shared/states.ts";
 import { messages } from "../shell/locals.ts";
-import { EditProfileDialog } from "./parts.ts";
+import { EditProfileDialog, PhotoAlbums } from "./parts.ts";
 import { rememberRefreshLabels } from "./people-texts.ts";
 import { PROFILE_WIDTH, ProfileHeader } from "./profile-header.ts";
-import { AboutTab, FriendsTab, PhotosTab, PostsTab } from "./profile-tabs.ts";
+import { AboutTab, FriendsTab, PostsTab } from "./profile-tabs.ts";
 import type { OpenProfile, ProfileTab, ProfileViewModel } from "./profile-view-model.ts";
 import { TitleOf } from "../shared/page-title.ts";
 
@@ -52,7 +52,7 @@ const OpenedProfile = (vm: ProfileViewModel, open: OpenProfile, tab: ProfileTab)
     if (tab === "posts") PostsTab(vm, open);
     else if (tab === "about") AboutTab(vm, open);
     else if (tab === "friends") FriendsTab(vm, open);
-    else PhotosTab(open);
+    else PhotoAlbums(vm.photoSource);
   }, PROFILE_WIDTH);
 };
 
@@ -70,8 +70,8 @@ const ProfileSkeleton = () => {
     horizontalAlignment: Alignment.CenterHorizontally,
   }, () => {
     Skeleton({ height: "auto", modifier: Modifier.widthIn({ max: PROFILE_WIDTH }).aspectRatio(1200 / 450).heightIn({ min: 160 }) });
-    Skeleton({ width: 168, height: 168, modifier: Modifier.borderRadius("50%").margin({ top: -84 }).css({ border: `4px solid ${Colors.surface}` }) });
-    Skeleton({ width: 220, height: 26, modifier: Modifier.margin({ top: 16 }) });
+    SkeletonAvatar({ size: 168, modifier: Modifier.margin({ top: -84 }).css({ border: `4px solid ${Colors.surface}` }) });
+    SkeletonText({ lines: 1, modifier: Modifier.width(220).margin({ top: 16 }) });
   });
   CenterColumn(() => PostSkeletons(), 680);
 };

@@ -30,5 +30,5 @@ export const ContactList = () => {
   PanelPlaceholder();
   OnVisible({ watch: true }, () => { isSeen.value = true; });
 };
-/** Opens a chat window with one person, or the full page on phones. */
-export const openChatWith = (userId: number): void => void chatDock.openWith(userId);
+/** Opens a chat window with one person, or the full page on phones. `text` waits in the field, unless something was written there already. */
+export const openChatWith = (userId: number, text?: string): void => void chatDock.openWith(userId, text);

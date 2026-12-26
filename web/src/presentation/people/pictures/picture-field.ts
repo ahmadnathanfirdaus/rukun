@@ -11,7 +11,6 @@ import { Icons } from "../../shared/icons.ts";
 import { Type } from "../../theme/theme.ts";
 import { DeviceIcons } from "../device-icons.ts";
 import type { EditProfileViewModel } from "../edit-profile-view-model.ts";
-import { errorText } from "../form-errors.ts";
 import { onIntent } from "../../shared/on-demand.ts";
 import type { PictureRequest } from "./picture-dialog.ts";
 import { CameraStep, CropStep } from "./picture-steps.ts";
@@ -28,7 +27,8 @@ export const PictureField = (vm: EditProfileViewModel, kind: PictureKind, onRequ
   });
   const labels = rememberUploadLabels();
   const isPending = picture !== undefined && picture.upload?.status !== "done";
-  const problem = picker.hasRefused ? stringResource("picture_rejected") : errorText(vm.errors.value[PICTURE_FIELD[kind]]);
+  const picked = vm.form.field(PICTURE_FIELD[kind]);
+  const problem = picker.hasRefused ? stringResource("picture_rejected") : picked.error;
 
   Column({ modifier: Modifier.fillMaxWidth(), verticalArrangement: Arrangement.spacedBy(8) }, () => {
     Row({ modifier: Modifier.fillMaxWidth(), wrap: true, verticalAlignment: Alignment.CenterVertically, horizontalArrangement: Arrangement.SpaceBetween }, () => {
@@ -42,7 +42,7 @@ export const PictureField = (vm: EditProfileViewModel, kind: PictureKind, onRequ
       const { width, height } = PICTURE_SHAPE[kind];
       const shape = kind === "avatar" ? Modifier.size(120).borderRadius("50%") : Modifier.fillMaxWidth().height("auto").aspectRatio(width / height).borderRadius(8);
       Image({
-        src: preview ?? vm.form.value[PICTURE_FIELD[kind]], contentDescription: "", contentScale: "cover", width, height,
+        src: preview ?? picked.value, contentDescription: "", contentScale: "cover", width, height,
         modifier: shape.background(Colors.surfaceVariant).alpha(isPending ? 0.5 : 1),
       });
       if (picture && !picture.upload) CircularProgressIndicator({ label: stringResource("picture_making") });

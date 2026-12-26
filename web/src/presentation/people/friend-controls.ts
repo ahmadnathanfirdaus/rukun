@@ -1,5 +1,5 @@
-import { Arrangement, Box, Icon, Modifier, Row, flushSync, mutableStateOf, remember, rememberElementRef } from "compose-typescript";
-import { DropdownMenu, DropdownMenuItem, Text } from "compose-typescript/ui";
+import { Box, Icon, Modifier, flushSync, mutableStateOf, remember, rememberElementRef } from "compose-typescript";
+import { ButtonGroup, DropdownMenu, DropdownMenuItem, Text } from "compose-typescript/ui";
 import type { PersonCard } from "rukun-contract";
 import type { FriendAction } from "../../domain/people/friendship.ts";
 import { stringResource as common } from "../../resources/common/strings.ts";
@@ -76,8 +76,10 @@ export const FriendControls = (person: PersonCard, store: RelationshipStore, p: 
   const isFriend = relationship === "friends";
   const width = p.fill ? Modifier.fillMaxWidth() : Modifier;
 
-  Row({ modifier: width, horizontalArrangement: Arrangement.spacedBy(8) }, () => {
-    Box({ modifier: Modifier.position("relative").then(p.fill ? Modifier.weight(1) : undefined) }, () => {
+  // Two buttons go below each other where large text leaves no room.
+  const share = p.fill ? Modifier.css({ flex: "1 1 auto" }) : Modifier;
+  ButtonGroup({ gap: 8, modifier: width }, () => {
+    Box({ modifier: Modifier.position("relative").then(share) }, () => {
       const semantics = Modifier.ref(main).semantics(stringResource("action_for", text, person.name));
       ActionButton({
         label: text, icon, tone, onClick: press,
@@ -96,7 +98,7 @@ export const FriendControls = (person: PersonCard, store: RelationshipStore, p: 
       const decline = stringResource("friend_decline");
       ActionButton({
         label: decline, onClick: () => ask("decline"),
-        modifier: Modifier.semantics(stringResource("action_for", decline, person.name)).then(preloadQuestion).then(p.fill ? Modifier.weight(1) : undefined),
+        modifier: Modifier.semantics(stringResource("action_for", decline, person.name)).then(preloadQuestion).then(share),
       });
     }
     // Long lists have one of these per person, so it only comes along once it is needed.

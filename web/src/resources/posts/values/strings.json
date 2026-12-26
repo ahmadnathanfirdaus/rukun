@@ -26,8 +26,6 @@
   "post_edited": "Diedit",
   "post_more": "Lihat selengkapnya",
   "post_menu": "Menu kiriman dari %s",
-  "post_save": "Simpan kiriman",
-  "post_unsave": "Hapus dari tersimpan",
   "post_edit": "Edit kiriman",
   "post_delete": "Hapus kiriman",
   "post_copy_link": "Salin tautan",
@@ -82,5 +80,14 @@
   "notice_saved": "Kiriman disimpan",
   "notice_unsaved": "Dihapus dari tersimpan",
   "notice_story_added": "Cerita dibagikan",
-  "link_copied": "Tautan disalin"
+  "link_copied": "Tautan disalin",
+  "post_save_named": "Simpan kiriman %s",
+  "post_report": "Laporkan ke admin grup",
+  "notice_reported": "Laporan terkirim ke admin grup",
+  "photo_pages": "Foto di kiriman ini",
+  "photo_page": "Foto %s dari %s",
+  "post_broken": "Kiriman ini tidak bisa ditampilkan.",
+  "composer_write": "Tulis kiriman",
+  "post_save": "Simpan kiriman",
+  "post_unsave": "Hapus dari tersimpan"
 }

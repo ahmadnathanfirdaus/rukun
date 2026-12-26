@@ -1,7 +1,7 @@
 import { Alignment, Arrangement, Column, DisposableEffect, Element, Modifier, Row, remember, rememberElementRef, type ModifierChain } from "compose-typescript";
-import { Colors, Text } from "compose-typescript/ui";
+import { BadgedBox, Colors, Text } from "compose-typescript/ui";
 import { stringResource } from "../../resources/messages/strings.ts";
-import { UnreadBadge } from "../notifications/unread-marks.ts";
+import { UnreadCount } from "../notifications/unread-marks.ts";
 import { RoundButton } from "../shared/buttons.ts";
 import { Icons } from "../shared/icons.ts";
 import { Type } from "../theme/theme.ts";
@@ -77,10 +77,9 @@ const MinimizedChat = ({ store, dock, chat, modifier }: ChatWindowProps) => {
       modifier: Modifier.weight(1).fillMaxHeight().css({ display: "flex", "align-items": "center", gap: "8px", border: "0", background: "none", cursor: "pointer", "text-align": "start" }),
       attrs: { type: "button", "aria-expanded": "false", "aria-label": stringResource("expand", title) }, on: { click: () => dock.show(id) },
     }, () => {
-      if (conversation) ConversationAvatar(conversation, 32);
+      if (conversation) BadgedBox({ badge: () => UnreadCount(conversation.unreadCount) }, () => ConversationAvatar(conversation, 32));
       Text(title, { style: Type.strong, maxLines: 1 });
     });
     RoundButton({ label: stringResource("close_chat"), icon: Icons.close, size: 32, modifier: small, onClick: () => dock.close(id) });
-    UnreadBadge(conversation?.unreadCount ?? 0);
   });
 };

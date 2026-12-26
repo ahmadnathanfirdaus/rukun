@@ -1,7 +1,8 @@
 import { defineConfig } from "vite";
 import composeTs, { type PwaOptions } from "compose-typescript/vite";
 
-const API = "http://localhost:8788";
+/** The same variable that gives the API its port, so one setting moves both. */
+const API = `http://localhost:${process.env.RUKUN_PORT ?? 8788}`;
 /** The browser only talks to one origin, so cookies work without CORS. A reverse proxy does the same in production. */
 const proxy = {
   "/api": { target: API },

@@ -95,7 +95,8 @@ describe("message log", () => {
     const { repository } = await open(90);
     for (let i = 0; i < 12 && page.position > 0; i++) {
       page.scrollBy(-250);
-      const shown = page.items.find((el) => el.textContent!.includes("Message") && el.getBoundingClientRect().top >= 0)!.textContent!;
+      // Without the initials in front, which come and go with a picture that cannot be loaded.
+      const shown = page.items.find((el) => el.textContent!.includes("Message") && el.getBoundingClientRect().top >= 0)!.textContent!.match(/Message \d+.*/)![0];
       const before = topOf(shown);
       await rest();
       expect(Math.abs(topOf(shown) - before)).toBeLessThan(1);

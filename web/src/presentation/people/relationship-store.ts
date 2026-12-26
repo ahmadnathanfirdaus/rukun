@@ -88,5 +88,6 @@ export const learningPeople = (people: PeopleRepository, store: RelationshipStor
   friendsOf: (username, request) => store.learn(() => people.friendsOf(username, request), (page) => page.items),
   friends: (request) => store.learn(() => people.friends(request), (page) => page.items),
   suggestions: (request) => store.learn(() => people.suggestions(request), (page) => page.items),
+  findByCode: (code, signal) => store.learn(() => people.findByCode(code, signal), (found) => (found.outcome === "found" ? [found.person] : [])),
   requests: (request) => store.learn(() => people.requests(request), (page) => page.items.map((r) => r.person)),
 });

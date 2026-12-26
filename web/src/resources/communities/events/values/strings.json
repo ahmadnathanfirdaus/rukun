@@ -44,5 +44,20 @@
   "calendar_count": "%s acara",
   "calendar_day_empty": "Tidak ada acara di hari ini.",
   "calendar_month_empty": "Tidak ada acara di bulan ini.",
-  "calendar_whole_month": "Tampilkan sebulan penuh"
+  "calendar_whole_month": "Tampilkan sebulan penuh",
+  "event_guests": "Orang yang ikut dengan Anda",
+  "event_guests_hint": "Tidak termasuk Anda sendiri.",
+  "event_guests_less": "Kurangi",
+  "event_guests_more": "Tambah",
+  "event_next_steps": "Langkah berikutnya",
+  "event_to_calendar": "Simpan ke kalender",
+  "event_on_map": "Lihat di peta",
+  "events_dates": "Pilih tanggal",
+  "dates_label": "Tanggal acara",
+  "dates_weekend": "Akhir pekan ini",
+  "dates_week": "7 hari ke depan",
+  "dates_month": "30 hari ke depan",
+  "dates_empty": "Tidak ada acara di tanggal ini.",
+  "dates_start": "Pilih hari pertama dan terakhir, paling lama 60 hari.",
+  "dates_too_long": "Rentangnya terlalu panjang. Pilih paling lama 60 hari."
 }

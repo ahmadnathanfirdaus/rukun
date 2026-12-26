@@ -25,5 +25,6 @@ export const createPostApiRepository = (http: HttpClient): PostRepository => ({
     const path = `/api/posts/${id}/reaction`;
     return kind ? http.put<ReactionSummary>(path, { kind }) : http.delete<ReactionSummary>(path);
   },
+  report: async (id, report) => void (await http.post(`/api/posts/${id}/reports`, report)),
   reactors: (id, signal) => http.get<Reactor[]>(`/api/posts/${id}/reactions`, { signal }),
 });

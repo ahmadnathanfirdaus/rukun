@@ -1,5 +1,5 @@
-import { Arrangement, Column, LocalRouter, Modifier, rememberLocale } from "compose-typescript";
-import { PullToRefreshBox, Text } from "compose-typescript/ui";
+import { Arrangement, Column, Icon, LocalRouter, Modifier, rememberLocale } from "compose-typescript";
+import { LinkButton, PullToRefreshBox, Text } from "compose-typescript/ui";
 import type { FriendRequest } from "rukun-contract";
 import { stringResource } from "../../resources/people/strings.ts";
 import { Card } from "../shared/card.ts";
@@ -34,6 +34,7 @@ const Sections = (vm: FriendsViewModel, section: FriendSection, waitingCount: nu
           { id: "all", href: "/friends?tab=all", label: stringResource("section_all"), icon: Icons.friends, onIntent: SearchablePeople.preload },
         ],
       });
+      LinkButton({ href: "/friends/code", variant: "tonal", size: "small", leadingIcon: () => Icon(Icons.qr, { size: 18 }), modifier: Modifier.fillMaxWidth() }, () => Text(stringResource("add_by_code")));
     });
   }, () => {
     Column({ modifier: Modifier.fillMaxWidth(), verticalArrangement: Arrangement.spacedBy(16) }, () => {

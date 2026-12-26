@@ -1,5 +1,6 @@
 import { rememberViewModel, type PageMetaBuilder, type PageProps } from "compose-typescript";
 import { events } from "../../../di/communities.ts";
+import { saveFile } from "../../../di/downloads.ts";
 import { getString } from "../../../resources/communities/events/strings.ts";
 import { EventScreen } from "../../communities/events/event-screen.ts";
 import { EventViewModel } from "../../communities/events/event-view-model.ts";
@@ -9,6 +10,6 @@ export const meta: PageMetaBuilder = ({ locale }) => ({ title: `${getString(loca
 
 const EventPage = ({ params }: PageProps) => {
   const notify = rememberNotify();
-  EventScreen(rememberViewModel(() => new EventViewModel(events, Number(params.id), notify)));
+  EventScreen(rememberViewModel(() => new EventViewModel(events, Number(params.id), notify)), saveFile);
 };
 export default EventPage;

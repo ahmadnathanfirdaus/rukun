@@ -69,5 +69,6 @@
   "group_form_category": "Kategori",
   "group_form_category_none": "Pilih kategori",
   "group_form_privacy": "Siapa yang bisa membaca",
-  "group_form_submit": "Buat grup"
+  "group_form_submit": "Buat grup",
+  "group_manage": "Kelola"
 }

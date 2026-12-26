@@ -1,10 +1,14 @@
-import { Arrangement, Column, Element, LazyVerticalGrid, Modifier, key, rememberLazyGridState, rememberLocale, visibleIn, type Pager } from "compose-typescript";
-import { ChipGroup, Colors, FilterChip, Text, TextField } from "compose-typescript/ui";
+import {
+  Arrangement, Column, Element, LazyVerticalGrid, Modifier, key, mutableStateOf, remember, rememberLazyGridState, rememberLocale, visibleIn, type Pager,
+} from "compose-typescript";
+import { Button, ChipGroup, Colors, Drawer, FilterChip, Text, TextField } from "compose-typescript/ui";
 import type { ListingCategory, ListingSummary } from "rukun-contract";
 import { NO_FILTER, listingAddress, withCondition } from "../../../domain/communities/marketplace/listing-filter.ts";
 import { LISTING_CATEGORIES, LISTING_CONDITIONS } from "../../../domain/communities/marketplace/listing.ts";
 import { stringResource } from "../../../resources/communities/marketplace/strings.ts";
+import { ActionButton } from "../../shared/buttons.ts";
 import { SidebarPage } from "../../shared/columns.ts";
+import { Icons } from "../../shared/icons.ts";
 import { EmptyState } from "../../shared/states.ts";
 import { Type } from "../../theme/theme.ts";
 import { CardPlaceholders } from "../card-placeholders.ts";
@@ -29,10 +33,36 @@ const MarketplaceSidebar = (vm: MarketplaceViewModel) => {
   SideColumn(stringResource("market_title"), () => {
     SearchField(vm);
     MarketplaceMenu(category ? null : "all");
-    PriceFilter(vm);
-    ConditionChips(vm);
+    Column({ modifier: visibleIn({ from: "lg" }).fillMaxWidth(), verticalArrangement: Arrangement.spacedBy(12) }, () => Filters(vm));
     CategoryLinks(vm);
-    CategoryChips(vm);
+    Column({ modifier: visibleIn({ until: "lg" }).fillMaxWidth(), verticalArrangement: Arrangement.spacedBy(12) }, () => {
+      CategoryChips(vm);
+      FilterSheetButton(vm);
+    });
+  });
+};
+
+const Filters = (vm: MarketplaceViewModel) => {
+  PriceFilter(vm);
+  ConditionChips(vm);
+};
+
+/** The filters would push everything for sale off a small screen, so there they wait below its edge. */
+const FilterSheetButton = (vm: MarketplaceViewModel) => {
+  const isOpen = remember(() => mutableStateOf(false));
+  const { conditions, minPrice, maxPrice } = vm.filter.value;
+  const count = conditions.length + Number(minPrice !== null || maxPrice !== null);
+  const label = stringResource("market_filters");
+  ActionButton({
+    label: count ? stringResource("market_filters_count", count) : label, icon: Icons.filter, tone: count ? "soft" : "neutral", onClick: () => { isOpen.value = true; },
+    modifier: Modifier.fillMaxWidth().attr("aria-haspopup", "dialog"),
+  });
+  Drawer({ open: isOpen.value, onDismissRequest: () => { isOpen.value = false; }, label }, () => {
+    Column({ modifier: Modifier.fillMaxWidth().padding(16), verticalArrangement: Arrangement.spacedBy(20) }, () => {
+      Text(label, { as: "h2", style: Type.section });
+      Filters(vm);
+      Button({ onClick: () => { isOpen.value = false; }, modifier: Modifier.fillMaxWidth() }, () => Text(stringResource("market_filters_show")));
+    });
   });
 };
 
@@ -64,7 +94,7 @@ const CategoryChips = (vm: MarketplaceViewModel) => {
   const navigate = rememberNavigate();
   const filter = vm.filter.value;
   const choose = (category: ListingCategory) => navigate(listingAddress({ ...filter, category: filter.category === category ? null : category }));
-  ChipGroup({ label: stringResource("market_categories"), scrollable: true, modifier: visibleIn({ until: "lg" }) }, () => {
+  ChipGroup({ label: stringResource("market_categories"), scrollable: true }, () => {
     for (const category of LISTING_CATEGORIES) {
       key(category, () => FilterChip({
         label: stringResource(`listing_category_${category}`), selected: filter.category === category, onClick: () => choose(category),

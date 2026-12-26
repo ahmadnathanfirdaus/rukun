@@ -1,15 +1,14 @@
-import {
-  Arrangement, Column, Form, Grid, Modifier, flushSync, key, mutableStateOf, remember, rememberElementRef, rememberLocale,
-  rememberNavigationBlocker,
-} from "compose-typescript";
+import { Arrangement, Column, Form, Grid, Modifier, mutableStateOf, remember, rememberLocale, rememberNavigationBlocker } from "compose-typescript";
 import { AlertDialog, Button, FullScreenDialog, Text, TextArea, TextField } from "compose-typescript/ui";
 import { PROFILE_LIMITS } from "../../domain/people/profile-form.ts";
 import { stringResource as common } from "../../resources/common/strings.ts";
 import { getString, stringResource } from "../../resources/people/profile-editor/strings.ts";
 import { stringResource as people } from "../../resources/people/strings.ts";
+import { CityChoice } from "../shared/city-choice.ts";
+import { FieldTexts } from "../shared/field-texts.ts";
+import { InterestChoice } from "../shared/interest-choice.ts";
 import { DialogHeader } from "./dialog-header.ts";
 import type { EditProfileViewModel } from "./edit-profile-view-model.ts";
-import { errorText } from "./form-errors.ts";
 import { PictureDialog, type PictureRequest } from "./pictures/picture-dialog.ts";
 import { PictureField } from "./pictures/picture-field.ts";
 
@@ -56,55 +55,32 @@ export const EditProfileDialog = (vm: EditProfileViewModel | null, onClose: () =
   });
 };
 
-const TEXT_FIELDS = [
-  { field: "work", label: "field_work" },
-  { field: "education", label: "field_education" },
-  { field: "city", label: "field_city" },
-  { field: "hometown", label: "field_hometown" },
-] as const;
-
 const EditProfileForm = (vm: EditProfileViewModel, onClose: () => void, onRequest: (request: PictureRequest) => void) => {
-  const form = vm.form.value;
-  const errors = vm.errors.value;
-  const notice = vm.notice.value;
+  const { form } = vm;
   const locale = rememberLocale();
-  const element = rememberElementRef();
-  const submit = () => {
-    vm.save();
-    flushSync();
-    // It may be far away on a phone.
-    element.current?.querySelector<HTMLElement>("[aria-invalid=true]")?.focus();
-  };
   /** The length only matters once it comes near, except for the long text. */
-  const limit = (field: keyof typeof PROFILE_LIMITS) => ({
-    maxLength: PROFILE_LIMITS[field], showCounter: field === "bio" || form[field].length > PROFILE_LIMITS[field] * 0.7,
-    counterLabel: (used: number, max: number) => getString(locale, "characters_left", max - used),
+  const text = (field: keyof typeof PROFILE_LIMITS) => ({
+    maxLength: PROFILE_LIMITS[field], showCounter: field === "bio" || form.values[field].length > PROFILE_LIMITS[field] * 0.7,
+    counterLabel: (used: number, max: number) => getString(locale, "characters_left", max - used), ...form.field(field),
   });
 
-  Form({ onSubmit: submit, label: people("edit_title"), modifier: Modifier.ref(element) }, () => {
+  FieldTexts(() => Form({ state: form, label: people("edit_title") }, () => {
     DialogHeader({
-      title: people("edit_title"), onClose, problem: notice && stringResource(notice),
-      action: () => Button({ type: "submit", size: "small", loading: vm.saving.value, loadingLabel: stringResource("saving") }, () => Text(common("save"))),
+      title: people("edit_title"), onClose, problem: vm.hasRejected.value ? stringResource("picture_rejected") : form.error,
+      action: () => Button({ type: "submit", size: "small", loading: form.isSubmitting, loadingLabel: stringResource("saving") }, () => Text(common("save"))),
     });
     Column({ modifier: Modifier.fillMaxWidth().padding(20), verticalArrangement: Arrangement.spacedBy(20) }, () => {
       PictureField(vm, "avatar", onRequest);
       PictureField(vm, "cover", onRequest);
-      TextField({
-        label: stringResource("field_name"), name: "name", autocomplete: "name", required: true, ...limit("name"),
-        value: form.name, onValueChange: (name) => vm.edit({ name }), error: errorText(errors.name),
-      });
-      TextArea({
-        label: stringResource("field_bio"), name: "bio", autoGrow: true, rows: 3, maxRows: 10, ...limit("bio"),
-        value: form.bio, onValueChange: (bio) => vm.edit({ bio }), error: errorText(errors.bio),
-      });
+      TextField({ label: stringResource("field_name"), autocomplete: "name", required: true, ...text("name") });
+      TextArea({ label: stringResource("field_bio"), autoGrow: true, rows: 3, maxRows: 10, ...text("bio") });
       Grid({ columns: { base: 1, sm: 2 }, gap: 12 }, () => {
-        for (const { field, label } of TEXT_FIELDS) {
-          key(field, () => TextField({
-            label: people(label), name: field, ...limit(field),
-            value: form[field], onValueChange: (value) => vm.edit({ [field]: value }), error: errorText(errors[field]),
-          }));
-        }
+        TextField({ label: people("field_work"), ...text("work") });
+        TextField({ label: people("field_education"), ...text("education") });
+        CityChoice({ label: people("field_city"), ...form.field("city") });
+        CityChoice({ label: people("field_hometown"), ...form.field("hometown") });
       });
+      InterestChoice(form.field("interests"));
     });
-  });
+  }));
 };

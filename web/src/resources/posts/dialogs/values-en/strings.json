@@ -65,5 +65,16 @@
   "story_text_hint": "Write something for your friends",
   "story_add_photo": "Use a photo or video",
   "story_submit": "Share to story",
-  "story_expiry": "Stories disappear after 24 hours."
+  "story_expiry": "Stories disappear after 24 hours.",
+  "report_title": "Report this post",
+  "report_body": "The admins of %s will see this report. The author is not told who sent it.",
+  "report_reason": "What is wrong with it?",
+  "report_reason_required": "Choose a reason.",
+  "report_spam": "Advertising or repeated",
+  "report_unkind": "Unkind or rude",
+  "report_false_info": "Wrong information",
+  "report_off_topic": "Off topic",
+  "report_other": "Another reason",
+  "report_note": "Details (optional)",
+  "report_send": "Send report"
 }

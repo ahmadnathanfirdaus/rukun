@@ -1,12 +1,12 @@
 import { Arrangement, Column, Modifier, mutableStateOf, remember } from "compose-typescript";
-import { AlertDialog, Colors, Text, TextField } from "compose-typescript/ui";
+import { AlertDialog, Colors, Text } from "compose-typescript/ui";
 import { rememberLocation } from "compose-typescript/device";
 import { rememberPermissionState } from "compose-typescript/permissions";
-import { nearestCity } from "../../../domain/communities/marketplace/cities.ts";
-import { LISTING_LIMITS } from "../../../domain/communities/marketplace/listing.ts";
+import { nearestCity } from "../../../domain/places/cities.ts";
 import { stringResource as commonString } from "../../../resources/common/strings.ts";
 import { stringResource } from "../../../resources/communities/sell/strings.ts";
 import { ActionButton } from "../../shared/buttons.ts";
+import { CityChoice } from "../../shared/city-choice.ts";
 import { Icons } from "../../shared/icons.ts";
 import { Type } from "../../theme/theme.ts";
 
@@ -16,14 +16,12 @@ const ROUGHLY = { maxAgeMillis: 10 * 60_000 };
 export interface CityFieldProps {
   value: string;
   onValueChange: (city: string) => void;
-  error: string | null;
+  error?: string | null;
+  onBlur?: () => void;
 }
 export const CityField = (p: CityFieldProps) => {
   Column({ modifier: Modifier.fillMaxWidth(), verticalArrangement: Arrangement.spacedBy(8) }, () => {
-    TextField({
-      label: stringResource("sell_city"), name: "city", autocomplete: "address-level2", required: true, maxLength: LISTING_LIMITS.city,
-      value: p.value, onValueChange: p.onValueChange, error: p.error,
-    });
+    CityChoice({ ...p, label: stringResource("sell_city"), required: true });
     LocationButton(p.onValueChange);
   });
 };

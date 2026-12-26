@@ -13,7 +13,6 @@
   "discard_body": "Yang sudah Anda tulis akan hilang.",
   "discard_confirm": "Buang",
   "discard_keep": "Lanjut mengisi",
-  "notice_form_fix": "Ada isian yang perlu diperbaiki.",
   "error_required": "Wajib diisi.",
   "error_invalid": "Isian ini belum benar.",
   "error_too_long": "Terlalu panjang.",
@@ -30,5 +29,17 @@
   "listings_deleted": "Jualan yang dipilih sudah dihapus.",
   "listings_now_sold": "Jualan yang dipilih ditandai terjual.",
   "listings_now_available": "Jualan yang dipilih ditandai masih ada.",
-  "event_was_cancelled": "Acara sudah dibatalkan."
+  "event_was_cancelled": "Acara sudah dibatalkan.",
+  "members_now_admins": "Sudah menjadi admin.",
+  "members_no_admins": "Bukan admin lagi.",
+  "members_removed": "Sudah dikeluarkan dari grup.",
+  "members_unchanged": "Tidak ada yang berubah.",
+  "report_kept": "Kiriman tetap ada. Semua laporannya ditutup.",
+  "report_removed": "Kiriman dihapus dari grup.",
+  "report_was_closed": "Admin lain sudah memutuskan laporan ini.",
+  "group_saved": "Perubahan disimpan.",
+  "notice_not_saved": "Belum tersimpan. Periksa sambungan Anda, lalu coba lagi.",
+  "offer_sent": "Tawaran terkirim.",
+  "offer_changed": "Keadaannya sudah berubah. Ini yang terbaru.",
+  "review_sent": "Terima kasih atas penilaiannya."
 }

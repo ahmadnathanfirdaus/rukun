@@ -21,11 +21,12 @@ bun run preview     # the build on :4174
 bun run seed        # start over with fresh dummy data
 bun run test
 bun run typecheck
+bun scripts/count-components.ts   # which parts of the framework are used
 ```
 
 ## What is inside
 
-The layout and style follow Facebook, but the name and logo are our own. It has a feed, seven reactions, comments, stories, profiles, friends, realtime chat and notifications, groups, events, a marketplace, search, two languages, and dark mode.
+The layout and style follow Facebook, but the name and logo are our own. It has a feed, seven reactions, comments, stories, profiles, friends, realtime chat and notifications, groups, events, a marketplace, search, two languages, and dark mode. Friends find each other with a QR code, buyers make offers and rate the seller, and the admins of a group have a page for members and reports.
 
 The first `bun run dev` fills the database with dummy data (never in production). `bun run seed` does it again: 600 people, 6,000 posts, 45,000 comments, 180,000 reactions, and 20,000 messages. The server draws the pictures, so nothing is downloaded. Seeding **deletes what was in the Rukun database**. Run it again before a demo, because stories disappear after 24 hours.
 
@@ -35,7 +36,7 @@ Sign in with the demo button on the sign-in page. The account is in `api/seed/de
 api/src/
   shared/       http, realtime, database, the rule for who may see a post
   contexts/     accounts, friends, posts, comments, reactions, stories, media,
-                messages, notifications, groups, events, marketplace, search
+                messages, notifications, groups, group-care, events, marketplace, search
 web/src/
   domain/ data/ presentation/ di/ resources/     each layer is split by feature
 ```
@@ -48,6 +49,8 @@ web/src/
 
 Settings for upload limits and push notifications (`RUKUN_MAX_*`, `RUKUN_VAPID_*`, `RUKUN_PUSH_HOSTS`) are described in [docs/plan.md](docs/plan.md). Set `RUKUN_VAPID_SUBJECT` before using push in production.
 
+It uses 120 of the 136 components of Compose UI. Which ones are missing and why, and where to read an example of each part of the framework, is in [docs/components.md](docs/components.md).
+
 API addresses and code rules are in [docs/plan.md](docs/plan.md), what is done and what is left in [docs/roadmap.md](docs/roadmap.md), and what to try on a phone in [docs/device-checks.md](docs/device-checks.md).
 
 ## Before going online
@@ -58,6 +61,6 @@ API addresses and code rules are in [docs/plan.md](docs/plan.md), what is done a
 - Keep the data folder to the user that runs the API (`umask 077`), and back up the database, the uploads, and `vapid.json`. With another key, every push subscription is lost.
 - Set `RUKUN_VAPID_SUBJECT` to an address where push services can reach you.
 
-Not built yet: blocking and reporting people, checking that an email address belongs to someone, and a new password by email.
+Not built yet: blocking people, reporting anything outside of groups, checking that an email address belongs to someone, and a new password by email.
 
 The tests on GitHub run against the current `main` of the framework.

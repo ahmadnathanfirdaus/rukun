@@ -57,9 +57,25 @@ Cancelling an event, filtering listings by condition, and paging friend requests
 
 - [x] Tests on GitHub, against the current `main` of the framework
 - [x] A review of security and accessibility. What the owner has to set up is in the [README](../README.md)
-- [ ] Blocking and reporting people, confirming an email address, and a way back in after forgetting the password
+- [ ] Blocking people, reporting outside of groups, confirming an email address, and a way back in after forgetting the password
 - [ ] Captions for videos that people upload
 - [ ] Tried on real hosting
+
+## Phase 6. Compose UI
+
+Most components and the basic API of the framework, each where it helps somebody. The count, and why some are missing, is in [components.md](components.md).
+
+- [x] Friends by code: a QR code of one's own, scanning, and typing the code
+- [x] Several photos in a post: a pager on phones, tiles on wider screens
+- [x] Phones: a navigation bar, one main button per page, and menus from below
+- [x] A page for the admins of a group: members in a table with saved views, reports, a history, and a color for the group
+- [x] Offers for things on sale, with their steps and a review of the seller
+- [x] Forms with errors at the field, in steps when they are long, and a question before changes are lost
+- [x] Group chats, quoting a message, and menus on messages and photos
+- [x] Events: people one brings along, all events between two dates, and a file for the calendar
+- [x] Photos of a profile by year and month, interests, help pages, quiet hours, and the size of the text
+- [x] One broken post no longer takes the feed with it, and the data layer writes a log
+- [ ] Scanning the code of a real phone with a real phone, see [device-checks.md](device-checks.md)
 
 ## Measurements
 
@@ -73,5 +89,7 @@ Cancelling an event, filtering listings by condition, and paging friend requests
 | Framework: heavy components | 18 | 202.5 KB for the home page, of which 154.3 KB is the start file |
 | Phase 4 here | 18 | 102.5 KB until the first post shows on a phone, 121.1 KB with the side columns of a desktop |
 | After the accessibility fixes | 18 | 107.4 KB until the first post shows on a phone |
+| Framework: Compose UI | 18 | 121.9 KB on a phone, 140.5 KB with the side columns |
+| Phase 6 here | 18 | 135.1 KB on a phone, of which 5 KB is the pager for photos, and 150.0 KB with the side columns |
 
 The first number is guarded by `web/tests/recomposition.test.ts`: a feed of ten posts, one click on Like.

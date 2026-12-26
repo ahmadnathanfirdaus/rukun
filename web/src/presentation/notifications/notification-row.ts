@@ -26,6 +26,10 @@ const iconOf = (n: Notification): { icon: string | string[]; color: string } => 
     case "group_post": return { icon: Icons.groups, color: Colors.primary };
     case "event_invite":
     case "event_cancelled": return { icon: Icons.calendar, color: Tones.badge };
+    case "offer_received":
+    case "offer_accepted":
+    case "offer_done": return { icon: Icons.tag, color: Colors.success };
+    case "offer_declined": return { icon: Icons.tag, color: Tones.badge };
     case "birthday": return { icon: Icons.heart, color: Colors.success };
   }
 };

@@ -15,6 +15,7 @@ import { Type } from "../theme/theme.ts";
 import type { ChatThread } from "./chat-thread.ts";
 import { DateLine, SenderLine, UnreadLine } from "./log-lines.ts";
 import { OpenedMedia } from "./media/opened-media.ts";
+import { MessageMenuArea } from "./message-actions.ts";
 import { MessageRow } from "./message-bubble.ts";
 import { NewMessageAnnouncer } from "./new-message-announcer.ts";
 import { ToNewestButton } from "./to-newest-button.ts";
@@ -50,7 +51,7 @@ export const MessageLog = ({ thread, conversation, onSeen }: MessageLogProps) =>
   const isAtEnd = remember(list, () => derivedStateOf(() => isAtNewest(list))).value;
 
   Box({ modifier: Modifier.fillMaxWidth().position("relative").css({ display: "flex", "flex-direction": "column", flex: "1 1 0", "min-height": "0" }) }, () => {
-    LazyColumn({
+    MessageMenuArea(thread, Modifier.fillMaxWidth().css({ display: "flex", "flex-direction": "column", flex: "1 1 0", "min-height": "0" }), () => LazyColumn({
       state: list, scroll: "self", reverseLayout: true, contentPadding: 12,
       // Lines come and go while scrolling, so only NewMessageAnnouncer speaks.
       modifier: Modifier.css({ flex: "1 1 0", "min-height": "0", "scrollbar-width": "thin" })
@@ -64,7 +65,7 @@ export const MessageLog = ({ thread, conversation, onSeen }: MessageLogProps) =>
       if (!log.length) item({ key: "first" }, FirstMessage);
       // A new key with every page. Otherwise the list would hold on to this line, and jump up with it.
       if (thread.pager.hasMore) item({ key: `older:${thread.pager.items.length}` }, () => OlderMessages(thread));
-    });
+    }));
     if (!isAtEnd) ToNewestButton({ unread: unreadCount, onClick: () => void list.animateScrollToItem(0) });
   });
   OpenedMedia({ thread, opened, nameOf });

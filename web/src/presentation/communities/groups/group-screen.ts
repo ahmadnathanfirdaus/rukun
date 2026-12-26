@@ -5,6 +5,7 @@ import { canAnswerRequests, isMember } from "../../../domain/communities/groups/
 import { stringResource } from "../../../resources/communities/groups/strings.ts";
 import { PostFeed } from "../../posts/post-feed.ts";
 import { EmptyState, ErrorNotice, PostSkeletons } from "../../shared/states.ts";
+import { GroupTheme } from "../../theme/group-theme.ts";
 import { Tones } from "../../theme/theme.ts";
 import { contentBand, tabBand } from "../bands.ts";
 import { rememberNavigate } from "../navigation.ts";
@@ -24,7 +25,8 @@ export const GroupScreen = (vm: GroupViewModel, tab: GroupTab) => {
   if (state.status === "loading") return GroupSkeleton();
   if (state.status === "error") return ErrorNotice(() => vm.group.refresh());
   if (!state.data) return MissingGroup();
-  GroupContent(vm, state.data, tab);
+  const group = state.data;
+  GroupTheme(group.accent, () => GroupContent(vm, group, tab));
 };
 
 const GroupContent = (vm: GroupViewModel, group: Group, tab: GroupTab) => {

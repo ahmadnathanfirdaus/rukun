@@ -4,6 +4,7 @@ import { toPage, type Cursor } from "../../shared/http/cursor.ts";
 import { Forbidden, NotFound } from "../../shared/http/errors.ts";
 import { loadPeople } from "../../shared/people.ts";
 import { createReader } from "../../shared/validation.ts";
+import type { AppEvents } from "../../shared/app-events.ts";
 import type { Counts } from "../notifications/counts.ts";
 import type { GroupMemberRow, GroupRepository, GroupRow } from "./repository.ts";
 import { createSlug } from "./slug.ts";
@@ -21,13 +22,14 @@ interface Dependencies {
   repository: GroupRepository;
   summarize: (ids: number[], viewerId: number) => GroupSummary[];
   counts: Counts;
+  events: AppEvents;
   now: () => number;
 }
 
 const isInside = (group: GroupRow): boolean => group.role === "member" || group.role === "admin";
 const canRead = (group: GroupRow): boolean => !group.isPrivate || isInside(group);
 
-export const createGroupService = ({ db, repository, summarize, counts, now }: Dependencies) => {
+export const createGroupService = ({ db, repository, summarize, counts, events, now }: Dependencies) => {
   const require = (slug: string, viewerId: number): GroupRow => {
     const group = repository.find(slug, viewerId);
     if (!group) throw new NotFound();
@@ -84,7 +86,8 @@ export const createGroupService = ({ db, repository, summarize, counts, now }: D
 
       const slug = createSlug(name, repository.isSlugTaken);
       const coverUrl = `/media/generated/group/${Bun.hash.crc32(slug) % COVERS}.svg`;
-      repository.create({ slug, name, description, category, isPrivate: isPrivate === true, coverUrl, creatorId: viewerId, now: now() });
+      const id = repository.create({ slug, name, description, category, isPrivate: isPrivate === true, coverUrl, creatorId: viewerId, now: now() });
+      events.emit({ type: "group.changed", kind: "created", groupId: id, actorId: viewerId });
       return find(slug, viewerId);
     },
     members: (slug: string, viewerId: number, cursor: Cursor | null, limit: number): Page<GroupMember> => {
@@ -100,6 +103,7 @@ export const createGroupService = ({ db, repository, summarize, counts, now }: D
       if (!repository.isRequested(group.id, userId)) throw new NotFound();
       if (isApproved) repository.setRole(group.id, userId, "member", now());
       else repository.removeMember(group.id, userId);
+      events.emit({ type: "group.changed", kind: isApproved ? "request_approved" : "request_declined", groupId: group.id, actorId: viewerId, subjectId: userId });
     },
 
     join: (slug: string, viewerId: number): { membership: GroupMembership } => {

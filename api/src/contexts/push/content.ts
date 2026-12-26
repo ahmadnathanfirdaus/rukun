@@ -46,7 +46,7 @@ const sentenceFor = (kind: NotificationKind, isLike: boolean): string => {
 
 export const notificationPayload = ({ kind, actor, otherCount, reaction, excerpt, href }: Notification): PushContent => {
   const sentence = sentenceFor(kind, reaction === "like");
-  const names = kind === "group_post" || kind === "event_invite" || kind === "event_cancelled";
+  const names = kind === "group_post" || kind.startsWith("event_") || kind.startsWith("offer_");
   return {
     title: shorten(otherCount > 0 ? formatText(strings.andOthers, actor.name, otherCount) : actor.name, TITLE_LENGTH),
     body: shorten(!excerpt ? sentence : names ? `${sentence} ${excerpt}` : `${sentence}: “${excerpt}”`, BODY_LENGTH),

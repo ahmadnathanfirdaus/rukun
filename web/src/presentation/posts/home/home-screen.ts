@@ -16,6 +16,8 @@ const GroupShortcuts = lazyComposable(() => import("../../communities/seams.ts")
 const UpcomingEvents = lazyComposable(() => import("../../communities/seams.ts").then((m) => m.UpcomingEvents), { error: () => {} });
 const ContactList = lazyComposable(() => import("../../messages/seams.ts").then((m) => m.ContactList), { error: () => {} });
 
+const PeopleToKnow = lazyComposable(() => import("../../people/seams.ts").then((m) => m.PeopleToKnow), { error: () => {} });
+
 const LOOK_EVERY_MS = 60_000;
 
 /** `feed` and `stories` outlive this screen, so coming back from a post finds everything where it was. */
@@ -38,7 +40,7 @@ export const HomeScreen = (feed: FeedViewModel, stories: StoriesViewModel, servi
     () => CenterColumn(() => {
       FeedPullToRefresh(feed.isRefreshing, refresh, () => {
         StorySection(stories, services.createUploads);
-        FeedList(feed, overlays, stringResource("home_empty"));
+        FeedList(feed, overlays, stringResource("home_empty"), () => WhenSeen(() => PeopleToKnow()));
       });
     }),
     () => WhenSeen(() => {

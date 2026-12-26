@@ -7,15 +7,10 @@
   "nav_marketplace": "Jual beli",
   "nav_events": "Acara",
   "skip_to_content": "Langsung ke isi",
-  "account_menu": "Akun",
-  "account_profile": "Lihat profil",
-  "account_settings": "Pengaturan",
-  "account_saved": "Tersimpan",
-  "account_dark": "Mode gelap",
-  "account_light": "Mode terang",
-  "account_sign_out": "Keluar",
+  "account_menu": "Menu akun",
   "connecting": "Membuka Rukun",
   "not_found_title": "Halaman ini tidak ada",
   "not_found_body": "Tautannya mungkin rusak, atau isinya sudah dihapus.",
-  "back_home": "Ke beranda"
+  "back_home": "Ke beranda",
+  "offline_notice": "Tidak ada sambungan. Yang sudah terbuka masih bisa dibaca."
 }

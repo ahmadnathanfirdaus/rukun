@@ -1,6 +1,7 @@
 import { Alignment, Arrangement, Column, Icon, Modifier, Row, rememberLocale } from "compose-typescript";
-import { Colors, Text } from "compose-typescript/ui";
+import { Colors, LinkButton, Text } from "compose-typescript/ui";
 import type { Group } from "rukun-contract";
+import { stringResource } from "../../../resources/communities/groups/strings.ts";
 import { Icons } from "../../shared/icons.ts";
 import { Type } from "../../theme/theme.ts";
 import { headerBand } from "../bands.ts";
@@ -23,6 +24,11 @@ export const GroupHeader = (group: Group, actions: MembershipActions) => {
       });
     });
     // At least as wide as its menu, so the menu never sticks out of a narrow screen.
-    MembershipButton(group, { ...actions, modifier: Modifier.css({ flex: "1 1 210px" }).sm((m) => m.css({ flex: "0 0 210px" })) });
+    Row({ wrap: true, modifier: Modifier.css({ flex: "1 1 210px" }).sm((m) => m.css({ flex: "0 0 auto" })), horizontalArrangement: Arrangement.spacedBy(8) }, () => {
+      if (group.membership === "admin") {
+        LinkButton({ href: `/groups/${group.slug}/manage`, size: "small", leadingIcon: () => Icon(Icons.shield, { size: 18 }), modifier: Modifier.css({ flex: "1 1 auto" }) }, () => Text(stringResource("group_manage")));
+      }
+      MembershipButton(group, { ...actions, modifier: Modifier.css({ flex: "1 1 210px" }) });
+    });
   });
 };

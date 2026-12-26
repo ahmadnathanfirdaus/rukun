@@ -25,6 +25,11 @@ export const notificationText = (locale: string, n: Notification): string => {
       return excerpt ? getString(locale, "event_invite_to", actors, excerpt) : getString(locale, "event_invite", actors);
     case "event_cancelled":
       return excerpt ? getString(locale, "event_cancelled_named", actors, excerpt) : getString(locale, "event_cancelled", actors);
+    case "offer_received":
+    case "offer_accepted":
+    case "offer_declined":
+    case "offer_done":
+      return getString(locale, n.kind, actors, excerpt ?? getString(locale, "offer_item"));
     case "post_reaction":
       return quoting(getString(locale, n.reaction === "like" ? "post_like" : "post_reaction", actors));
     case "comment_reaction":

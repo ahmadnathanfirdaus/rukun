@@ -49,9 +49,9 @@ export const fakeLive = (isConnected = true) => {
 
 export const pageOf = <T>(items: T[], nextCursor: string | null = null) => ({ items, nextCursor });
 
-type Mocked<T> = { [K in keyof T]: T[K] extends (...args: infer A) => infer R ? Mock<(...args: A) => R> : never };
+export type Mocked<T> = { [K in keyof T]: T[K] extends (...args: infer A) => infer R ? Mock<(...args: A) => R> : never };
 /** Every method of a fake repository can be inspected and overridden in a test. */
-const mocked = <T extends object>(methods: T): Mocked<T> =>
+export const mocked = <T extends object>(methods: T): Mocked<T> =>
   Object.fromEntries(Object.entries(methods).map(([name, method]) => [name, vi.isMockFunction(method) ? method : vi.fn(method)])) as Mocked<T>;
 
 export const uploaded = (id: number, more: Partial<MediaItem> = {}): MediaItem => ({ id, kind: "image", url: `/media/uploads/${id}`, width: 4, height: 3, alt: "", ...more });
@@ -91,6 +91,7 @@ export const createMessages = (repository: Partial<MessageRepository> = {}, coun
   const all = mocked<MessageRepository>({
     conversations: async () => pageOf([conversation(7), conversation(5)]),
     conversation: async (id) => conversation(id),
+    startGroup: async (userIds, name) => conversation(90, { title: name, isGroup: true, others: userIds.map((id) => summary(id)), lastMessage: null }),
     startWith: async (userId) => conversation(userId, { lastMessage: null }),
     messages: async () => pageOf([message(3), message(2), message(1)]),
     send: async (conversationId, m) => message(nextId++, { conversationId, senderId: ME, text: m.text }),

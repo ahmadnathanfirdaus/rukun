@@ -33,9 +33,13 @@ export interface NewMessage {
   clientKey?: string;
 }
 
+/** A chat with one person (`userId`), or a new one with several friends. */
+export type NewConversation = { userId: number } | { userIds: number[]; name: string };
+
 export type NotificationKind =
   | "friend_request" | "friend_accepted" | "post_reaction" | "post_comment" | "comment_reply" | "comment_reaction"
-  | "post_share" | "group_post" | "event_invite" | "event_cancelled" | "birthday";
+  | "post_share" | "group_post" | "event_invite" | "event_cancelled" | "birthday"
+  | "offer_received" | "offer_accepted" | "offer_declined" | "offer_done";
 export interface Notification {
   id: number;
   kind: NotificationKind;
@@ -43,7 +47,7 @@ export interface Notification {
   /** How many other people did the same thing. */
   otherCount: number;
   reaction: ReactionKind | null;
-  /** Short quote of the post, comment, group, or event. */
+  /** Short quote of the post, comment, group, event, or listing. */
   excerpt: string | null;
   /** Page inside the app, e.g. "/posts/12". */
   href: string;

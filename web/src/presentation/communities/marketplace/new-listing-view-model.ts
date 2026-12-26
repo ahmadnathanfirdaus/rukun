@@ -1,12 +1,13 @@
-import { ViewModel, derivedStateOf, mutableStateOf, type State } from "compose-typescript";
+import { ViewModel, derivedStateOf, mutableStateOf, type FormState, type State } from "compose-typescript";
 import type { ImagePresetName } from "compose-typescript/image";
 import type { Listing } from "rukun-contract";
 import { toNewListing, validateListingDraft, type ListingDraft, type ListingRepository } from "../../../domain/communities/marketplace/listing.ts";
-import { FormState } from "../form-state.ts";
-import type { Notify } from "../notices.ts";
+import { createDomainForm } from "../domain-form.ts";
 import { ListingPhotos, type ListingPhoto, type PhotoUploads, type PreparePhoto } from "./listing-photos.ts";
 
-const EMPTY: ListingDraft = { title: "", price: "", city: "", category: "", condition: "", description: "" };
+/** The photos are not a value of the form, but it has something to say about them. */
+export type SellForm = ListingDraft & { mediaIds: null };
+const EMPTY: SellForm = { title: "", price: "", city: "", category: "", condition: "", description: "", mediaIds: null };
 
 export interface NewListingOptions {
   listings: ListingRepository;
@@ -14,59 +15,51 @@ export interface NewListingOptions {
   uploads: PhotoUploads;
   prepare: PreparePhoto;
   quality: ImagePresetName;
-  notify: Notify;
   onSaved: (listing: Listing) => void;
 }
 
 export class NewListingViewModel extends ViewModel {
-  readonly form: FormState<ListingDraft, Listing>;
+  readonly form: FormState<SellForm>;
   readonly photos: ListingPhotos;
   private readonly isSaved = mutableStateOf(false);
   /** Leaving now would lose something. */
   readonly isStarted: State<boolean>;
 
-  constructor({ listings, uploads, prepare, quality, notify, onSaved }: NewListingOptions) {
+  constructor({ listings, uploads, prepare, quality, onSaved }: NewListingOptions) {
     super();
     this.photos = new ListingPhotos({
       scope: this.viewModelScope, uploads, prepare, quality,
       // The title may still be empty, but a file name is better than no description at all.
-      describe: (photo) => this.form.values.value.title.trim() || photo.name.replace(/\.\w+$/, ""),
+      describe: (photo) => this.form.values.title.trim() || photo.name.replace(/\.\w+$/, ""),
     });
-    this.form = new FormState(this.viewModelScope, {
+    this.form = createDomainForm<SellForm, Listing>(this.viewModelScope, {
       initial: EMPTY,
+      fields: ["title", "price", "city", "category", "condition", "description", "mediaIds"],
       validate: (draft) => ({
         ...validateListingDraft(draft, this.photos.all.length),
         ...(this.photos.needsAttention && { mediaIds: "invalid" as const }),
       }),
-      save: (draft) => listings.create(toNewListing(draft, this.photos.media.map((m) => m.id))),
+      // The button waits for the photos, but it is not the only way to send a form.
+      save: async (draft) => this.photos.isBusy ? { outcome: "invalid", errors: { "": "invalid" } } : listings.create(toNewListing(draft, this.photos.media.map((m) => m.id))),
       onSaved: (listing) => {
         this.isSaved.value = true;
         onSaved(listing);
       },
-      notify,
     });
-    this.isStarted = derivedStateOf(() => !this.isSaved.value && (this.form.isChanged.value || this.photos.all.length > 0));
+    this.isStarted = derivedStateOf(() => !this.isSaved.value && (this.form.isChanged || this.photos.all.length > 0));
   }
 
   addPhotos(files: readonly File[]): void {
     this.photos.add(files);
-    this.form.clearError("mediaIds");
   }
   retryPhoto(photo: ListingPhoto): void {
     this.photos.retry(photo);
-    this.form.clearError("mediaIds");
   }
   resumePhoto(photo: ListingPhoto): void {
     photo.upload?.resume();
-    this.form.clearError("mediaIds");
   }
   removePhoto(photo: ListingPhoto): void {
     this.photos.remove(photo);
-    this.form.clearError("mediaIds");
-  }
-
-  submit(): void {
-    if (!this.photos.isBusy) this.form.submit();
   }
 
   protected override onCleared(): void {

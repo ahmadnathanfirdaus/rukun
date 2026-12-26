@@ -5,6 +5,7 @@ import { createSessions, readSessionCookie } from "./contexts/accounts/sessions.
 import { createCommentsModule } from "./contexts/comments/module.ts";
 import { createEventsModule } from "./contexts/events/module.ts";
 import { createFriendsModule } from "./contexts/friends/module.ts";
+import { createGroupCareModule } from "./contexts/group-care/module.ts";
 import { createGroupsModule } from "./contexts/groups/module.ts";
 import { createGroupSummarizer } from "./contexts/groups/summarize.ts";
 import { createMarketplaceModule } from "./contexts/marketplace/module.ts";
@@ -49,7 +50,7 @@ export const startServer = (db: Database, config: Config, now: () => number = Da
   const health: Routes = { "GET /health": open(() => ({ status: "ok" })) };
   const modules = [
     createAccountsModule, createFriendsModule, createSearchModule, createPostsModule, createCommentsModule, createReactionsModule,
-    createStoriesModule, createMediaModule, createMessagesModule, createNotificationsModule, createGroupsModule, createEventsModule,
+    createStoriesModule, createMediaModule, createMessagesModule, createNotificationsModule, createGroupsModule, createGroupCareModule, createEventsModule,
     createMarketplaceModule, createPushModule,
   ];
 

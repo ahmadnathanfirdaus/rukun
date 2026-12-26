@@ -1,12 +1,13 @@
-import { Arrangement, Column, Element, Image, Link, Modifier, rememberLocale } from "compose-typescript";
+import { Arrangement, Column, Element, Image, Link, rememberLocale } from "compose-typescript";
 import { Colors, Skeleton, Text } from "compose-typescript/ui";
 import type { GroupSummary } from "rukun-contract";
 import { Card } from "../../shared/card.ts";
+import { Modifier } from "../../theme/modifier.ts";
 import { Type } from "../../theme/theme.ts";
 import { groupCategoryLabel, groupFacts } from "./group-texts.ts";
 import { MembershipButton, type MembershipActions } from "./membership-button.ts";
 
-const plainLink = Modifier.color("inherit").css({ "text-decoration": "none" });
+const plainLink = Modifier.plainLink();
 const cover = Modifier.fillMaxWidth().css({ "aspect-ratio": "16 / 9", "object-fit": "cover", "border-radius": "8px 8px 0 0" }).background(Colors.surfaceVariant);
 
 /** Cover, name, and a join button, for the discover grid. */

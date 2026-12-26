@@ -1,11 +1,13 @@
-import { Pager, ViewModel, mutableStateOf, type PagingSource, type State } from "compose-typescript";
+import { Pager, ViewModel, mutableStateOf, type PagingSource, type State, type FormState } from "compose-typescript";
 import type { EventDetail, EventResponse, EventSummary } from "rukun-contract";
 import {
   toNewEvent, validateEventDraft, withResponse, type EventDraft, type EventFilter, type EventRepository,
 } from "../../../domain/communities/events/event.ts";
-import { FormState } from "../form-state.ts";
+import { createDomainForm } from "../domain-form.ts";
+import { CITY_NAMES } from "../../../domain/places/cities.ts";
 import type { Notify } from "../notices.ts";
 import { OptimisticUpdates } from "../optimistic-updates.ts";
+
 
 const EMPTY: EventDraft = { title: "", description: "", place: "", startsAt: null, hasEnd: false, endsAt: null };
 
@@ -18,7 +20,7 @@ interface FilteredEvents {
 /** One of the event lists, and the form for a new event. */
 export class EventsViewModel extends ViewModel {
   readonly creating = mutableStateOf(false);
-  readonly form: FormState<EventDraft, EventDetail>;
+  readonly form: FormState<EventDraft>;
   private readonly shown;
   private readonly responses: OptimisticUpdates<EventSummary, EventResponse>;
 
@@ -30,12 +32,12 @@ export class EventsViewModel extends ViewModel {
   ) {
     super();
     this.shown = mutableStateOf(this.listOf(filter));
-    this.form = new FormState(this.viewModelScope, {
+    this.form = createDomainForm<EventDraft, EventDetail>(this.viewModelScope, {
       initial: EMPTY,
+      fields: ["title", "place", "description", "startsAt", "endsAt"],
       validate: (draft) => validateEventDraft(draft, Date.now()),
       save: (draft) => events.create(toNewEvent(draft)),
       onSaved: onCreated,
-      notify,
     });
     this.responses = new OptimisticUpdates({
       preview: withResponse,
@@ -53,6 +55,10 @@ export class EventsViewModel extends ViewModel {
   }
   respond(event: EventSummary, response: EventResponse): void {
     this.responses.apply(event, response);
+  }
+  /** Where events were so far, and the cities, for the field that asks for the place. */
+  get knownPlaces(): string[] {
+    return [...new Set([...this.shown.value.events.items.map((event) => event.place), ...CITY_NAMES])];
   }
   startCreating(): void {
     this.form.reset();

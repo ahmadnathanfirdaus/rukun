@@ -13,3 +13,13 @@ export const onSeen = (action: () => void): ModifierChain => Modifier.attach<() 
     return () => observer.disconnect();
   },
 });
+
+/** Tells whenever the element comes onto the screen or leaves it. */
+export const onInView = (action: (isInView: boolean) => void): ModifierChain => Modifier.attach<(isInView: boolean) => void>({
+  name: "on-in-view", value: action,
+  setup: (element, read) => {
+    const observer = new IntersectionObserver((entries) => read()(entries.at(-1)!.isIntersecting));
+    observer.observe(element);
+    return () => observer.disconnect();
+  },
+});

@@ -12,7 +12,7 @@ import { conversation, createAlerts, message, uploaded } from "./messages-fakes.
 import { renderSignedIn, settle, summary } from "./support.ts";
 
 const alert = (more: Partial<Alert> = {}): Alert => ({
-  id: "message-1", tag: "conversation-7", title: "Ani", body: "Hello", iconUrl: "/a/2.svg", href: "/messages/7", hasSound: true, ...more,
+  id: "message-1", tag: "conversation-7", title: "Ani", body: "Hello", iconUrl: "/a/2.svg", href: "/messages/7", hasSound: true, topic: "messages", ...more,
 });
 const HIDDEN = { isVisible: false, hasFocus: false };
 
@@ -49,7 +49,7 @@ describe("AlertCenter", () => {
     alerts.change({ hasSound: false });
     await alerts.announce(alert());
     expect(output.playSound).toHaveBeenCalledTimes(1);
-    expect(save).toHaveBeenLastCalledWith({ hasSound: false, hasSystemNotifications: true, isIntroDismissed: false, pushUserId: null });
+    expect(save).toHaveBeenLastCalledWith({ hasSound: false, hasSystemNotifications: true, isIntroDismissed: false, pushUserId: null, mutedTopics: [], quietHours: null });
     alerts.change({ hasSystemNotifications: false });
     await alerts.announce(alert());
     expect(output.show).toHaveBeenCalledTimes(3);
@@ -209,7 +209,7 @@ it("makes a short sound as a complete WAV file", () => {
 it("remembers the settings on this device, and survives damaged storage", () => {
   localStorage.setItem("rukun-alerts", "{");
   expect(alertSettingsStorage.load().hasSound).toBe(true);
-  const settings = { hasSound: false, hasSystemNotifications: true, isIntroDismissed: true, pushUserId: 4 };
+  const settings = { hasSound: false, hasSystemNotifications: true, isIntroDismissed: true, pushUserId: 4, mutedTopics: ["sales" as const], quietHours: { from: "22:00" as const, to: "06:00" as const } };
   alertSettingsStorage.save(settings);
   expect(alertSettingsStorage.load()).toEqual(settings);
   localStorage.setItem("rukun-alerts", JSON.stringify({ hasSound: "no", pushUserId: "4" }));

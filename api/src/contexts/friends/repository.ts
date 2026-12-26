@@ -17,6 +17,14 @@ export const createFriendRepository = (db: Database) => ({
   idOf: (username: string): number | null =>
     db.query<{ id: number }, [string]>("SELECT id FROM users WHERE username = ?").get(username)?.id ?? null,
 
+  codeOf: (userId: number): string | null =>
+    db.query<{ friend_code: string | null }, [number]>("SELECT friend_code FROM users WHERE id = ?").get(userId)?.friend_code ?? null,
+  /** Returns false when somebody else has this code already. */
+  setCode: (userId: number, code: string): boolean =>
+    db.query("UPDATE OR IGNORE users SET friend_code = ? WHERE id = ?").run(code, userId).changes > 0,
+  idOfCode: (code: string): number | null =>
+    db.query<{ id: number }, [string]>("SELECT id FROM users WHERE friend_code = ?").get(code)?.id ?? null,
+
   find: (a: number, b: number): FriendshipRow | null =>
     db.query<FriendshipRow, [number, number]>("SELECT requested_by, accepted_at FROM friendships WHERE user_a = ? AND user_b = ?")
       .get(...orderedPair(a, b)),

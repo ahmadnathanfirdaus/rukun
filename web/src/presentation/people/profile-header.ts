@@ -1,13 +1,12 @@
-import {
-  Alignment, Arrangement, Box, Column, Element, Image, Link, Modifier, Row,
-} from "compose-typescript";
-import { Colors, NavigationTabs, Text } from "compose-typescript/ui";
+import { Alignment, Arrangement, Box, Column, Element, Icon, Image, Link, Row } from "compose-typescript";
+import { Colors, LinkButton, NavigationTabs, Text } from "compose-typescript/ui";
 import type { Profile } from "rukun-contract";
 import { stringResource } from "../../resources/people/strings.ts";
 import { openChatWith } from "../messages/seams.ts";
 import { Avatar } from "../shared/avatar.ts";
 import { ActionButton } from "../shared/buttons.ts";
 import { Icons } from "../shared/icons.ts";
+import { Modifier } from "../theme/modifier.ts";
 import { Tones, Type } from "../theme/theme.ts";
 import { EditButton } from "./edit-button.ts";
 import { FriendButton } from "./friend-button.ts";
@@ -60,7 +59,7 @@ const ProfileTitle = (vm: ProfileViewModel, profile: Profile) => {
     Text(profile.name, { as: "h1", style: Type.page, fontSize: "clamp(1.625rem, 5vw, 2rem)" });
     Link({
       href: profileTabPath(profile.username, "friends"),
-      modifier: Modifier.color(Colors.muted).css({ "text-decoration": "none" }).hover((m) => m.css({ "text-decoration": "underline" })),
+      modifier: Modifier.titleLink().color(Colors.muted),
     }, () => Text(rememberFriendCountText(vm.friendCount(profile)), { style: Type.strong }));
     MutualFriends(profile, 28);
   });
@@ -70,6 +69,7 @@ const ProfileActions = (vm: ProfileViewModel, profile: Profile) => {
   Row({ wrap: true, horizontalArrangement: Arrangement.spacedBy(8, Arrangement.Center) }, () => {
     if (vm.relationshipWith(profile) === "self") {
       EditButton(vm, profile, { label: stringResource("edit_title"), icon: Icons.edit });
+      LinkButton({ href: "/friends/code", variant: "tonal", size: "small", leadingIcon: () => Icon(Icons.qr, { size: 18 }) }, () => Text(stringResource("own_code")));
       return;
     }
     FriendButton(profile, { menuAlign: "start" });

@@ -73,6 +73,7 @@ describe("feed", () => {
   it("only touches the card whose post changed", async () => {
     const services = fakeServices({ posts: { react: () => new Promise(() => {}) } });
     const container = await showFeed(services, [post(1), post(2)]);
+    await settle(); // The pictures of the people cannot be loaded here, and give way to initials.
     const [first, second] = [...container.querySelectorAll("[role=article]")].map((card) => {
       const observer = new MutationObserver(() => {});
       observer.observe(card, { attributes: true, childList: true, subtree: true, characterData: true });
@@ -256,7 +257,7 @@ describe("reactions", () => {
     expect(dialog.querySelectorAll("li")).toHaveLength(2);
     [...dialog.querySelectorAll<HTMLElement>("[role=tab]")].find((t) => t.textContent === "Wow 1")!.click();
     flushSync();
-    expect(dialog.querySelector("ul")!.textContent).toBe("Person 4");
+    expect(dialog.querySelector("ul")!.textContent).toContain("Person 4");
   });
 });
 

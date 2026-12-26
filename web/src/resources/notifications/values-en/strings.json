@@ -55,5 +55,10 @@
   "mark_read": "Mark as read",
   "dismiss": "Remove notification",
   "dismissed": "Notification removed.",
-  "undo": "Undo"
+  "undo": "Undo",
+  "offer_received": "%1$s made an offer for %2$s.",
+  "offer_accepted": "%1$s accepted your offer for %2$s.",
+  "offer_declined": "%1$s turned down your offer for %2$s.",
+  "offer_done": "%1$s marked %2$s as handed over. How did it go?",
+  "offer_item": "an item"
 }

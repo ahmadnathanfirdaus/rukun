@@ -43,6 +43,8 @@ const type = (field: HTMLTextAreaElement, text: string) => {
   field.dispatchEvent(new Event("input", { bubbles: true }));
 };
 
+const noFriends = async () => ({ items: [], nextCursor: null });
+
 describe("MessagesMenu", () => {
   const render = async () => {
     const setup = createMessages({ conversations: async () => pageOf([conversation(7, { unreadCount: 2 }), conversation(5)]) }, { messages: 1 });
@@ -185,7 +187,7 @@ describe("messages page", () => {
       conversation: async () => group,
       messages: async () => pageOf([message(8, { senderId: 8 }), message(2, { senderId: 7 }), message(1, { senderId: ME })]),
     });
-    screen = renderSignedIn(() => MessagesScreen({ store: setup.store, conversationId: 7 }), "/messages/7");
+    screen = renderSignedIn(() => MessagesScreen({ store: setup.store, conversationId: 7, findFriends: noFriends }), "/messages/7");
     await settle();
     await settle();
     expect(all("a[href^='/messages/']").map((a) => a.getAttribute("href"))).toEqual(["/messages/7", "/messages/5"]);
@@ -197,7 +199,7 @@ describe("messages page", () => {
   it("hides a chat by swiping, or from its menu, and brings it back on request", async () => {
     vi.stubGlobal("matchMedia", () => ({ matches: true, addEventListener() {}, removeEventListener() {} })); // no animations
     const setup = createMessages({ conversations: async () => pageOf([conversation(7), conversation(5, { unreadCount: 1 })]) });
-    screen = renderSignedIn(() => MessagesScreen({ store: setup.store, conversationId: null }), "/messages");
+    screen = renderSignedIn(() => MessagesScreen({ store: setup.store, conversationId: null, findFriends: noFriends }), "/messages");
     await settle();
     await settle();
     const links = () => all("a[href^='/messages/']").map((a) => a.getAttribute("href"));
@@ -223,7 +225,7 @@ describe("messages page", () => {
   });
   it("explains a conversation that does not exist, and an empty list", async () => {
     const setup = createMessages({ conversation: async () => null, conversations: async () => pageOf([]) });
-    screen = renderSignedIn(() => MessagesScreen({ store: setup.store, conversationId: 99 }), "/messages/99");
+    screen = renderSignedIn(() => MessagesScreen({ store: setup.store, conversationId: 99, findFriends: noFriends }), "/messages/99");
     await settle();
     await settle();
     expect(screen.container.textContent).toContain("Obrolan tidak ditemukan");

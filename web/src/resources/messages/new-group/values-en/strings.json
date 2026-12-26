@@ -1,0 +1,9 @@
+{
+  "title": "New group chat",
+  "people": "Friends in it",
+  "people_none": "Choose friends",
+  "too_few": "Choose at least %s friends.",
+  "name": "Name (optional)",
+  "name_hint": "Without one, it is called after the people in it.",
+  "start": "Start chat"
+}

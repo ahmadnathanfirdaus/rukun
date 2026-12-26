@@ -18,6 +18,7 @@ it("a reaction only reruns a small part of the feed", async () => {
   const vm = new FeedViewModel(services.store, async () => page(Array.from({ length: 10 }, (_, i) => post(i + 1))));
   await settle();
   const screen = renderPosts(() => FeedList(vm, remember(() => new PostOverlays(services)), "Nothing"));
+  await settle(); // The pictures of the people cannot be loaded here, and give way to initials.
   const runs = await countRuns(async () => {
     click(screen.container, "Suka");
     await settle();

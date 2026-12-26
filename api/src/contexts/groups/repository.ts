@@ -1,5 +1,5 @@
 import type { Database } from "bun:sqlite";
-import type { NewGroup } from "rukun-contract";
+import type { GroupAccent, NewGroup } from "rukun-contract";
 import type { Cursor } from "../../shared/http/cursor.ts";
 
 export type GroupRole = "requested" | "member" | "admin";
@@ -10,6 +10,7 @@ export interface GroupCardRow {
   coverUrl: string;
   isPrivate: number;
   category: string;
+  accent: GroupAccent | null;
   memberCount: number;
   role: GroupRole | null;
 }
@@ -38,7 +39,7 @@ const MEMBER_COUNT = "(SELECT count(*) FROM group_members x WHERE x.group_id = g
 export const createGroupRepository = (db: Database) => ({
   cards: (ids: number[], viewer: number): GroupCardRow[] =>
     db.query<GroupCardRow, { ids: string; viewer: number }>(`
-      SELECT g.id, g.slug, g.name, g.cover_url AS coverUrl, g.is_private AS isPrivate, g.category, ${MEMBER_COUNT} AS memberCount, m.role
+      SELECT g.id, g.slug, g.name, g.cover_url AS coverUrl, g.is_private AS isPrivate, g.category, g.accent, ${MEMBER_COUNT} AS memberCount, m.role
       FROM groups g LEFT JOIN group_members m ON m.group_id = g.id AND m.user_id = $viewer
       WHERE g.id IN (SELECT value FROM json_each($ids))
     `).all({ ids: JSON.stringify(ids), viewer }),
@@ -68,7 +69,7 @@ export const createGroupRepository = (db: Database) => ({
 
   isSlugTaken: (slug: string): boolean => db.query("SELECT 1 FROM groups WHERE slug = ?").get(slug) !== null,
   /** Stores the group with its creator as the first admin. */
-  create: db.transaction((group: NewGroup & { slug: string; coverUrl: string; creatorId: number; now: number }): void => {
+  create: db.transaction((group: NewGroup & { slug: string; coverUrl: string; creatorId: number; now: number }): number => {
     const { id } = db.query<{ id: number }, Record<string, string | number>>(`
       INSERT INTO groups (slug, name, description, cover_url, is_private, category, created_at)
       VALUES ($slug, $name, $description, $coverUrl, $isPrivate, $category, $now) RETURNING id
@@ -77,6 +78,7 @@ export const createGroupRepository = (db: Database) => ({
       isPrivate: Number(group.isPrivate), category: group.category, now: group.now,
     })!;
     db.query("INSERT INTO group_members (group_id, user_id, role, joined_at) VALUES (?, ?, 'admin', ?)").run(id, group.creatorId, group.now);
+    return id;
   }),
 
   postsSince: (groupId: number, since: number): number =>

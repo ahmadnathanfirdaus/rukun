@@ -22,5 +22,6 @@
   "group_public": "Grup terbuka",
   "group_private": "Grup privat",
   "group_members": "%s anggota",
-  "group_joined": "Anda anggota grup ini"
+  "group_joined": "Anda anggota grup ini",
+  "ideas": "Coba cari"
 }

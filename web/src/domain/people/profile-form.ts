@@ -1,7 +1,8 @@
-import type { Profile, ProfileUpdate } from "rukun-contract";
+import type { Interest, Profile, ProfileUpdate } from "rukun-contract";
+import { MAX_INTERESTS } from "./interests.ts";
 import type { FieldErrors } from "./people.ts";
 
-/** Everything as text, because that is what input fields hold. */
+/** Mostly text, because that is what input fields hold. */
 export interface ProfileForm {
   name: string;
   bio: string;
@@ -11,6 +12,7 @@ export interface ProfileForm {
   hometown: string;
   avatarUrl: string;
   coverUrl: string;
+  interests: Interest[];
 }
 
 /** Same limits as the backend. */
@@ -19,7 +21,7 @@ const OPTIONAL = ["work", "education", "city", "hometown"] as const;
 
 export const toProfileForm = (p: Profile): ProfileForm => ({
   name: p.name, bio: p.bio, work: p.work ?? "", education: p.education ?? "", city: p.city ?? "", hometown: p.hometown ?? "",
-  avatarUrl: p.avatarUrl, coverUrl: p.coverUrl,
+  avatarUrl: p.avatarUrl, coverUrl: p.coverUrl, interests: [...p.interests],
 });
 
 export const validateProfile = (form: ProfileForm): FieldErrors => {
@@ -28,6 +30,7 @@ export const validateProfile = (form: ProfileForm): FieldErrors => {
   for (const [field, max] of Object.entries(PROFILE_LIMITS)) {
     if (form[field as keyof typeof PROFILE_LIMITS].trim().length > max) errors[field] = "too_long";
   }
+  if (form.interests.length > MAX_INTERESTS) errors.interests = "too_long";
   return errors;
 };
 
@@ -42,5 +45,7 @@ export const profileChanges = (form: ProfileForm, profile: Profile): ProfileUpda
     const value = form[field].trim() || null;
     if (value !== profile[field]) change[field] = value;
   }
+  // The order does not count: profiles always show them in the same one.
+  if (form.interests.length !== profile.interests.length || form.interests.some((interest) => !profile.interests.includes(interest))) change.interests = form.interests;
   return change;
 };

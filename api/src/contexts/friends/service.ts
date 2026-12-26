@@ -1,8 +1,9 @@
-import type { FriendRequest, Page, PersonCard, Relationship, UserSummary } from "rukun-contract";
+import type { FriendCode, FriendRequest, Page, PersonCard, Relationship, UserSummary } from "rukun-contract";
 import type { AppEvents } from "../../shared/app-events.ts";
 import { toPage, type Cursor } from "../../shared/http/cursor.ts";
 import { NotFound, ValidationFailed } from "../../shared/http/errors.ts";
 import { toUserSummary } from "../../shared/people.ts";
+import { createFriendCode, parseFriendCode } from "./friend-code.ts";
 import type { LoadCards } from "./person-cards.ts";
 import type { FriendRepository, RankedRow } from "./repository.ts";
 
@@ -26,8 +27,27 @@ export const createFriendService = ({ repository, loadCards, events, now }: Depe
     if (!repository.exists(userId)) throw new NotFound();
   };
 
+  const renewCode = (userId: number): FriendCode => {
+    let code = createFriendCode();
+    while (!repository.setCode(userId, code)) code = createFriendCode();
+    return { code };
+  };
+
   return {
     friendsOf,
+    /** Made on first use, so nobody has a code who never asked for one. */
+    code: (viewerId: number): FriendCode => {
+      const code = repository.codeOf(viewerId);
+      return code ? { code } : renewCode(viewerId);
+    },
+    renewCode,
+    /** A code that is not one, and one that nobody has, look the same from outside. */
+    byCode: (viewerId: number, text: string): PersonCard => {
+      const code = parseFriendCode(text);
+      const userId = code && repository.idOfCode(code);
+      if (!userId) throw new NotFound();
+      return loadCards([userId], viewerId)[0];
+    },
     friendsOfUsername: (username: string, viewerId: number, search: string, cursor: Cursor | null, limit: number): Page<PersonCard> => {
       const userId = repository.idOf(username.toLowerCase());
       if (!userId) throw new NotFound();

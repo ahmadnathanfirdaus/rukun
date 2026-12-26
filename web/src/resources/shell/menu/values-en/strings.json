@@ -1,0 +1,21 @@
+{
+  "account": "Account",
+  "profile": "See your profile",
+  "friend_code": "Friend code",
+  "saved": "Saved",
+  "settings": "Settings",
+  "help": "Help",
+  "sign_out": "Sign out",
+  "colors": "Appearance",
+  "colors_system": "Same as device",
+  "colors_light": "Light",
+  "colors_dark": "Dark",
+  "language": "Language",
+  "shortcuts": "Keyboard shortcuts",
+  "shortcuts_off": "You can turn these off in Settings.",
+  "key_search": "Search",
+  "key_home": "Go to the home page",
+  "key_messages": "Open messages",
+  "key_notifications": "Open notifications",
+  "key_list": "Show this list"
+}
