@@ -118,7 +118,7 @@ describe("marketplace page", () => {
 
   it("searches once the price slider is let go", async () => {
     const { container, filters, field, dispose } = await open("/marketplace?minPrice=300000");
-    const slider = container.querySelector<HTMLInputElement>("[data-k-range=end]")!;
+    const slider = [...container.querySelectorAll<HTMLInputElement>("input[type=range]")].at(-1)!;
     slider.value = "5";
     slider.dispatchEvent(new Event("input", { bubbles: true }));
     expect([field("Paling mahal").value, location.search]).toEqual(["1.000.000", "?minPrice=300000"]);

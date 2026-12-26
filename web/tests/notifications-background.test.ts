@@ -142,7 +142,7 @@ it("a chat that was closed during a lost connection catches up when it is opened
 describe("push messages", () => {
   const card = (alerts: ReturnType<typeof createWork>["alerts"]) => SystemNotificationCard({ alerts, place: "page" });
   const button = (text: string) => [...screen!.container.querySelectorAll("button")].find((b) => b.textContent === text)!;
-  const toggle = () => screen!.container.querySelector<HTMLElement>("[role=switch]")!;
+  const toggle = () => screen!.container.querySelector<HTMLInputElement>("[role=switch]")!;
   const ready = async () => { for (let i = 0; i < 4; i++) await settle(); };
 
   it("start with a click on the explanation, and end with the switch", async () => {
@@ -156,11 +156,11 @@ describe("push messages", () => {
     await ready();
     expect(browser.permissions.asked).toEqual(["notifications"]);
     expect(push.save.mock.lastCall).toEqual([{ endpoint: "https://push.test/1", keys: { p256dh: "p", auth: "a" } }]);
-    expect([toggle().getAttribute("aria-checked"), alerts.settings.value.pushUserId]).toEqual(["true", me.id]);
+    expect([toggle().checked, alerts.settings.value.pushUserId]).toEqual([true, me.id]);
     expect(screen!.container.textContent).toContain("Kabar tetap masuk saat Rukun ditutup.");
     toggle().click();
     await ready();
-    expect([browser.isSubscribed, push.remove.mock.calls, toggle().getAttribute("aria-checked")]).toEqual([false, [["https://push.test/1"]], "false"]);
+    expect([browser.isSubscribed, push.remove.mock.calls, toggle().checked]).toEqual([false, [["https://push.test/1"]], false]);
   });
 
   it("come back by themselves after signing in again, but not for someone else on the same device", async () => {
@@ -187,7 +187,7 @@ describe("push messages", () => {
     work.push.save.mockRejectedValue(new Error("cut off"));
     work.show(() => card(work.alerts));
     await ready();
-    expect([toggle().getAttribute("aria-checked"), screen!.container.textContent]).toEqual(["false", expect.stringContaining("belum bisa menerima kabar")]);
+    expect([toggle().checked, screen!.container.textContent]).toEqual([false, expect.stringContaining("belum bisa menerima kabar")]);
   });
 
   it("take over from the page once it is hidden for a moment, so nothing is announced twice", async () => {

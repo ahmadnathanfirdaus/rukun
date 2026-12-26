@@ -164,8 +164,8 @@ describe("in the browser", () => {
     await settle();
     await settle();
     expect(permissions.asked).toEqual(["notifications"]);
-    const toggle = screen.container.querySelector<HTMLElement>("[role=switch]")!;
-    expect([toggle.textContent, toggle.getAttribute("aria-checked")]).toEqual(["Notifikasi sistem", "true"]);
+    const toggle = screen.container.querySelector<HTMLInputElement>("[role=switch]")!;
+    expect([toggle.closest("label")!.textContent, toggle.checked]).toEqual(["Notifikasi sistem", true]);
     toggle.click();
     await settle();
     expect(alerts.settings.value.hasSystemNotifications).toBe(false);
