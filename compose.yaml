@@ -1,0 +1,23 @@
+# For trying it out on your own computer. The first start fills the database with dummy people, whose password is in this
+# repository, so the port is only open to this computer. See "Before going online" in the README.
+services:
+  web:
+    build: { context: ., target: web }
+    image: rukun-web
+    ports: ["127.0.0.1:${PORT:-8201}:8080"]
+    depends_on:
+      api: { condition: service_healthy }
+
+  api:
+    build: { context: ., target: api }
+    image: rukun-api
+    environment:
+      RUKUN_TRUST_PROXY: "1"
+    volumes: [data:/data]
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8788/health"]
+      interval: 3s
+      start_period: 90s
+
+volumes:
+  data:

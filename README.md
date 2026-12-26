@@ -24,6 +24,15 @@ bun run typecheck
 bun scripts/count-components.ts   # which parts of the framework are used
 ```
 
+With Docker you need neither Bun nor the framework, which then comes from npm:
+
+```bash
+docker compose up --build     # the app on http://localhost:8201
+docker compose down --volumes # stops it, and deletes its database
+```
+
+This is for trying it out. It fills the database with dummy people, whose password is in this repository, so the port is only open to your own computer.
+
 ## What is inside
 
 The layout and style follow Facebook, but the name and logo are our own. It has a feed, seven reactions, comments, stories, profiles, friends, realtime chat and notifications, groups, events, a marketplace, search, and dark mode. The app is in English at `/` and in Indonesian at `/id`. Friends find each other with a QR code, buyers make offers and rate the seller, and the admins of a group have a page for members and reports.

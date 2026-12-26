@@ -1,0 +1,8 @@
+.git
+.github
+**/node_modules
+**/dist
+**/dist-server
+**/.DS_Store
+**/.env.local
+api/data
