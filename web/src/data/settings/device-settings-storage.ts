@@ -1,20 +1,9 @@
-import { DEFAULT_SETTINGS, parseDeviceSettings, type DeviceSettingsStorage } from "../../domain/settings/device-settings.ts";
+import { storedStateOf } from "compose-typescript/storage";
+import { DEFAULT_SETTINGS, parseDeviceSettings, type DeviceSettings, type DeviceSettingsStorage } from "../../domain/settings/device-settings.ts";
 
-const KEY = "rukun-device";
+const settings = storedStateOf<DeviceSettings>("device-settings", DEFAULT_SETTINGS, { schema: parseDeviceSettings, oldKey: "rukun-device" });
 
 export const deviceSettingsStorage: DeviceSettingsStorage = {
-  read: () => {
-    try {
-      return parseDeviceSettings(JSON.parse(localStorage.getItem(KEY) ?? "null"));
-    } catch {
-      return DEFAULT_SETTINGS;
-    }
-  },
-  write: (settings) => {
-    try {
-      localStorage.setItem(KEY, JSON.stringify(settings));
-    } catch {
-      // The choice still counts until the tab is closed.
-    }
-  },
+  read: () => settings.value,
+  write: (next) => { settings.value = next; },
 };

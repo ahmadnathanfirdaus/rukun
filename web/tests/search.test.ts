@@ -1,3 +1,4 @@
+import { clearStoredState } from "compose-typescript/storage";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { flushSync } from "compose-typescript";
 import type { GroupSummary, Page, SearchResults } from "rukun-contract";
@@ -20,6 +21,7 @@ const PAUSE = 200;
 let screen: ReturnType<typeof renderSignedIn> | null = null;
 beforeEach(() => {
   vi.useFakeTimers();
+  void clearStoredState();
   localStorage.clear();
 });
 afterEach(() => {
@@ -49,8 +51,10 @@ describe("search addresses and history", () => {
     createRecentSearchesStorage(1).save(["coffee"]);
     expect(createRecentSearchesStorage(1).load()).toEqual(["coffee"]);
     expect(createRecentSearchesStorage(2).load()).toEqual([]);
-    localStorage.setItem("rukun-recent-searches:1", "{broken");
-    expect(createRecentSearchesStorage(1).load()).toEqual([]);
+    // What was stored before there was compose-typescript/storage.
+    localStorage.setItem("rukun-recent-searches:3", '["tea",7]');
+    localStorage.setItem("rukun-recent-searches:4", "{broken");
+    expect([createRecentSearchesStorage(3).load(), createRecentSearchesStorage(4).load()]).toEqual([["tea"], []]);
   });
 });
 
