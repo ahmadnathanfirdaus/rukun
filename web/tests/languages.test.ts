@@ -34,7 +34,7 @@ describe("addresses", () => {
 describe("Indonesian", () => {
   const show = () => {
     const signIn = vi.fn(async (): Promise<SignInResult> => ({ outcome: "unavailable" }));
-    return renderSignedIn(() => SignInScreen({ signIn, signInAsDemo: signIn, register: signIn }), "/id");
+    return renderSignedIn(() => SignInScreen({ signIn, signInAsDemo: signIn, register: signIn, signInWithPasskey: vi.fn() }), "/id");
   };
 
   it("is spoken by the sign-in page, also where a ViewModel speaks", async () => {
@@ -52,7 +52,7 @@ describe("Indonesian", () => {
   });
 
   it("is one link away on the sign-in page, and remembered", async () => {
-    const screen = renderSignedIn(() => SignInScreen({ signIn: vi.fn(), signInAsDemo: vi.fn(), register: vi.fn() }), "/");
+    const screen = renderSignedIn(() => SignInScreen({ signIn: vi.fn(), signInAsDemo: vi.fn(), register: vi.fn(), signInWithPasskey: vi.fn() }), "/");
     const link = screen.container.querySelector<HTMLAnchorElement>("a[hreflang=id]")!;
     expect([link.getAttribute("href"), link.textContent]).toEqual(["/id", "Bahasa Indonesia"]);
     link.click();

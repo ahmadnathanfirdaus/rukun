@@ -1,10 +1,10 @@
 import type { GuessDelay } from "../../shared/http/guess-delay.ts";
-import type { Me } from "rukun-contract";
 import { parseCursor, parseLimit } from "../../shared/http/cursor.ts";
 import { open, Reply, type Routes } from "../../shared/http/endpoint.ts";
 import { NotFound, ValidationFailed } from "../../shared/http/errors.ts";
+import type { Enter } from "./enter.ts";
 import type { AccountService } from "./service.ts";
-import { expiredSessionCookie, readSessionCookie, sessionCookie, type Sessions } from "./sessions.ts";
+import { expiredSessionCookie, readSessionCookie, type Sessions } from "./sessions.ts";
 import { parseCredentials, parsePasswordChange, parseProfileUpdate, parseRegistration } from "./validation.ts";
 
 /** Each one throws when its key was used too often. */
@@ -20,6 +20,7 @@ interface Dependencies {
   guesses: GuessDelay;
   demoLogin: boolean;
   secureCookies: boolean;
+  enter: Enter;
   /** Closes live connections, which only check the session when they open. */
   disconnect: (userId: number) => void;
   now: () => number;
@@ -32,16 +33,7 @@ const readMonth = (query: URLSearchParams): string | null => {
   return month || null;
 };
 
-export const accountRoutes = ({ service, sessions, rates, guesses, demoLogin, secureCookies, disconnect, now }: Dependencies): Routes => {
-  /** Replaces the session this browser already had, if any. */
-  const enter = (request: Request, me: Me): Reply => {
-    const previous = readSessionCookie(request);
-    const left = previous && sessions.userOf(previous);
-    if (previous) sessions.end(previous);
-    if (left) disconnect(left);
-    return new Reply(200, me, { "Set-Cookie": sessionCookie(sessions.start(me.id), secureCookies) });
-  };
-
+export const accountRoutes = ({ service, sessions, rates, guesses, demoLogin, secureCookies, enter, disconnect, now }: Dependencies): Routes => {
   return {
     "GET /api/me": ({ viewerId }) => service.me(viewerId),
     "POST /api/session": open(async ({ request, clientKey, json }) => {

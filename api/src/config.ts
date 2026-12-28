@@ -38,6 +38,8 @@ export interface Config {
   trustProxy: boolean;
   /** Fills an empty database with dummy people. Never in production: the demo password is in the repository. */
   seedWhenEmpty: boolean;
+  /** What the address bar shows, such as "https://rukun.example". Without it, the browser says it. */
+  origin: string | null;
   /** Marks the session cookie as HTTPS-only. */
   secureCookies: boolean;
 }
@@ -96,6 +98,7 @@ export const readConfig = (env: Environment = process.env): Config => {
     demoLogin: env.RUKUN_DEMO_LOGIN ? env.RUKUN_DEMO_LOGIN === "1" : !production,
     trustProxy: env.RUKUN_TRUST_PROXY === "1",
     seedWhenEmpty: !production,
+    origin: env.RUKUN_ORIGIN ? new URL(env.RUKUN_ORIGIN).origin : null,
     secureCookies: production,
   };
 };

@@ -1,7 +1,7 @@
 import { FormState, ViewModel, mutableStateOf, type FormScope, type State } from "compose-typescript";
 import type { Credentials, Interest, Registration } from "rukun-contract";
 import { validateCredentials, validateRegistration } from "../../domain/session/registration.ts";
-import type { FieldErrors, SignInResult } from "../../domain/session/session.ts";
+import type { FieldErrors, PasskeySignInResult, SignInResult } from "../../domain/session/session.ts";
 import { pageLanguage } from "../../resources/locales.ts";
 import { getString } from "../../resources/auth/strings.ts";
 import { errorsFrom, rulesFrom, type SayProblem } from "../shared/domain-rules.ts";
@@ -10,6 +10,7 @@ import { errorsFrom, rulesFrom, type SayProblem } from "../shared/domain-rules.t
 export interface Authenticator {
   signIn(credentials: Credentials): Promise<SignInResult>;
   signInAsDemo(): Promise<SignInResult>;
+  signInWithPasskey(): Promise<PasskeySignInResult>;
   register(registration: Registration): Promise<SignInResult>;
 }
 
@@ -19,7 +20,8 @@ const ERROR = {
   taken: "error_taken", wrong: "error_wrong",
 } as const;
 const sayProblem: SayProblem = (field, code) => getString(pageLanguage(), field === "birthday" && code !== "required" ? "error_age" : ERROR[code]);
-const sayFailure = (outcome: "too_many" | "unavailable"): string => getString(pageLanguage(), outcome);
+type Failure = "too_many" | "unavailable" | "passkey_refused" | "passkey_unsupported";
+const sayFailure = (outcome: Failure): string => getString(pageLanguage(), outcome);
 
 interface AuthFormOptions<T> {
   initial: T;
@@ -40,36 +42,52 @@ const createAuthForm = <T extends object>(scope: FormScope, { initial, fields, v
 export class SignInViewModel extends ViewModel {
   readonly form: FormState<Credentials>;
   private readonly entering = mutableStateOf(false);
-  private readonly demoFailure = mutableStateOf<"too_many" | "unavailable" | null>(null);
+  private readonly askingDevice = mutableStateOf(false);
+  /** Of the two ways in without a password. */
+  private readonly failure = mutableStateOf<Failure | null>(null);
 
   constructor(private readonly auth: Authenticator) {
     super();
     this.form = createAuthForm<Credentials>(this.viewModelScope, {
       initial: { email: "", password: "" }, fields: ["email", "password"], validate: validateCredentials,
       send: (credentials) => {
-        this.demoFailure.value = null;
+        this.failure.value = null;
         return auth.signIn(credentials);
       },
     });
   }
   /** The demo account is on its way. */
   get isEnteringDemo(): State<boolean> { return this.entering; }
-  get isBusy(): boolean { return this.entering.value || this.form.isSubmitting; }
+  /** The device asks for a finger, a face, or a code. */
+  get isAskingDevice(): State<boolean> { return this.askingDevice; }
+  get isBusy(): boolean { return this.entering.value || this.askingDevice.value || this.form.isSubmitting; }
   /** What is wrong with the whole attempt, not with one field. */
   get problem(): string | null {
-    const failure = this.demoFailure.value;
+    const failure = this.failure.value;
     return failure ? sayFailure(failure) : this.form.error;
   }
 
+  enterWithPasskey(): void {
+    if (this.isBusy) return;
+    this.askingDevice.value = true;
+    this.failure.value = null;
+    this.viewModelScope.launch(async (signal) => {
+      const { outcome } = await this.auth.signInWithPasskey().catch(() => ({ outcome: "unavailable" as const }));
+      if (signal.aborted) return; // signed in, so this form is gone
+      this.askingDevice.value = false;
+      if (outcome === "unavailable") this.failure.value = outcome;
+      else if (outcome === "refused" || outcome === "unsupported") this.failure.value = `passkey_${outcome}`;
+    });
+  }
   enterDemo(): void {
     if (this.isBusy) return;
     this.entering.value = true;
-    this.demoFailure.value = null;
+    this.failure.value = null;
     this.viewModelScope.launch(async (signal) => {
       const result = await this.auth.signInAsDemo();
       if (signal.aborted) return; // signed in, so this form is gone
       this.entering.value = false;
-      if (result.outcome === "too_many" || result.outcome === "unavailable") this.demoFailure.value = result.outcome;
+      if (result.outcome === "too_many" || result.outcome === "unavailable") this.failure.value = result.outcome;
     });
   }
 }

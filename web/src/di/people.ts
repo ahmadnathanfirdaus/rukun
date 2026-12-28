@@ -1,4 +1,5 @@
 import { createAccountApiRepository } from "../data/people/account-api-repository.ts";
+import { createPasskeyApiRepository } from "../data/people/passkey-api-repository.ts";
 import { createPeopleApiRepository } from "../data/people/people-api-repository.ts";
 import { RelationshipStore, learningPeople } from "../presentation/people/relationship-store.ts";
 import { http } from "./network.ts";
@@ -13,3 +14,4 @@ export const relationships = new RelationshipStore(api, {
 });
 export const people = learningPeople(api, relationships);
 export const account = createAccountApiRepository(http);
+export const passkeys = createPasskeyApiRepository(http);

@@ -1,7 +1,7 @@
 import { ViewModel, mutableStateOf, type State } from "compose-typescript";
 import type { Credentials, Me, Registration } from "rukun-contract";
 import { addressIn, pageLanguage } from "../../resources/locales.ts";
-import type { SessionRepository, SignInResult } from "../../domain/session/session.ts";
+import type { PasskeySignInResult, SessionRepository, SignInResult } from "../../domain/session/session.ts";
 
 export type SessionStatus = "checking" | "signed_in" | "signed_out" | "unreachable";
 interface Connection {
@@ -39,6 +39,11 @@ export class SessionViewModel extends ViewModel {
   }
   signInAsDemo(): Promise<SignInResult> {
     return this.finish(this.repository.signInAsDemo());
+  }
+  async signInWithPasskey(): Promise<PasskeySignInResult> {
+    const result = await this.repository.signInWithPasskey();
+    if (result.outcome === "ok") this.enter(result.me);
+    return result;
   }
   register(registration: Registration): Promise<SignInResult> {
     return this.finish(this.repository.register(registration));

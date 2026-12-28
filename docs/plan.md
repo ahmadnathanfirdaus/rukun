@@ -57,6 +57,8 @@ A "context" on the web means folders of the same name in `src/domain`, `src/data
 | `POST /api/session` (`Credentials`), `POST /api/session/demo`, `POST /api/accounts` (`Registration`) | `Me`, plus a cookie | A |
 | `DELETE /api/session` | 200 | A |
 | `PUT /api/me/password` `{ current, next }` | 200 | A |
+| `POST /api/passkeys` | What `addPasskey()` and `signInWithPasskey()` of the framework send. Signing in sets the cookie | A |
+| `GET /api/me/passkeys`, `DELETE /api/me/passkeys/:id` | `Passkey[]`, newest first | A |
 | `PATCH /api/me/profile` (`ProfileUpdate`) | `Profile` | A |
 | `GET /api/users/:username` | `Profile` | A |
 | `GET /api/users/:username/friends?query=` | `Page<PersonCard>` | A |

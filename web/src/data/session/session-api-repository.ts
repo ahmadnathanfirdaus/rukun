@@ -1,6 +1,8 @@
 import { HttpError, type HttpClient } from "compose-typescript/network";
+import { signInWithPasskey } from "compose-typescript/passkeys";
 import type { Me, ValidationErrors } from "rukun-contract";
 import type { SessionRepository, SignInResult } from "../../domain/session/session.ts";
+import { PASSKEYS, problemOf } from "../people/passkey-problem.ts";
 
 const toResult = async (request: Promise<Me>): Promise<SignInResult> => {
   try {
@@ -23,6 +25,14 @@ export const createSessionApiRepository = (http: HttpClient): SessionRepository 
   },
   signIn: (credentials) => toResult(http.post<Me>("/api/session", credentials)),
   signInAsDemo: () => toResult(http.post<Me>("/api/session/demo", {})),
+  signInWithPasskey: async () => {
+    try {
+      await signInWithPasskey(PASSKEYS);
+    } catch (error) {
+      return { outcome: problemOf(error) };
+    }
+    return { outcome: "ok", me: await http.get<Me>("/api/me") };
+  },
   register: (registration) => toResult(http.post<Me>("/api/accounts", registration)),
   signOut: () => http.delete("/api/session"),
 });

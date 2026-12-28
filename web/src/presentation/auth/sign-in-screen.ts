@@ -9,6 +9,7 @@ import { LOCALES } from "../../resources/locales.ts";
 import { stringResource } from "../../resources/auth/strings.ts";
 import { ActionButton } from "../shared/buttons.ts";
 import { Card } from "../shared/card.ts";
+import { Icons } from "../shared/icons.ts";
 import { LogoMark } from "../shell/logo.ts";
 import { Type } from "../theme/theme.ts";
 import { ProblemText } from "./auth-texts.ts";
@@ -68,6 +69,7 @@ const SignInCard = (auth: Authenticator, isOpeningRegister: boolean, onRegister:
   const vm = rememberViewModel(() => new SignInViewModel(auth));
   const { form, isBusy } = vm;
   const enteringDemo = vm.isEnteringDemo.value;
+  const askingDevice = vm.isAskingDevice.value;
   const isSlow = rememberDelayedVisible(isOpeningRegister).value;
 
   Card(() => {
@@ -82,13 +84,14 @@ const SignInCard = (auth: Authenticator, isOpeningRegister: boolean, onRegister:
         });
         ProblemText(vm.problem);
         Button({
-          type: "submit", enabled: !enteringDemo, loading: form.isSubmitting, loadingLabel: stringResource("sign_in_busy"),
+          type: "submit", enabled: !enteringDemo && !askingDevice, loading: form.isSubmitting, loadingLabel: stringResource("sign_in_busy"),
           modifier: Modifier.fillMaxWidth().css({ "font-size": "1.0625rem" }),
         }, () => Text(stringResource("sign_in")));
       });
     });
     HorizontalDivider({ modifier: Modifier.margin({ vertical: 4 }) });
     Element("div", { modifier: Modifier.fillMaxWidth().css({ display: "grid", gap: "10px" }) }, () => {
+      ActionButton({ label: stringResource("passkey"), icon: Icons.lock, enabled: !isBusy || askingDevice, loading: askingDevice, onClick: () => vm.enterWithPasskey() });
       ActionButton({ label: stringResource("demo"), tone: "soft", enabled: !isBusy || enteringDemo, loading: enteringDemo, onClick: () => vm.enterDemo() });
       ActionButton({ label: stringResource("create_account"), loading: isSlow, onClick: onRegister, modifier: preloadRegister });
     });

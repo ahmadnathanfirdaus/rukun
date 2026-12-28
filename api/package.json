@@ -9,6 +9,7 @@
     "test": "bun test"
   },
   "dependencies": {
+    "compose-typescript": "link:compose-typescript",
     "rukun-contract": "workspace:*"
   },
   "devDependencies": {

@@ -5,16 +5,19 @@ COPY api/package.json api/
 COPY web/package.json web/
 COPY contract/package.json contract/
 # The project links the framework from a folder next to it. The image takes it from npm.
-RUN sed -i 's/"link:compose-typescript"/"^0.2.1"/' web/package.json && bun install
+RUN sed -i 's/"link:compose-typescript"/"^0.3.0"/' web/package.json api/package.json && bun install
+# The API gets the files themselves, not the link that Bun makes to them.
+RUN cp -rL api/node_modules/compose-typescript /framework
 COPY . .
 RUN bun run build
 
-# The only package of the API is `contract`, a folder of this project.
+# The API needs `contract`, a folder of this project, and the part of the framework that checks passkeys.
 FROM oven/bun:1.3.12-alpine AS api
 WORKDIR /app/api
 ENV RUKUN_DATABASE=/data/rukun.db RUKUN_UPLOADS=/data/uploads
 RUN mkdir /data && chown bun:bun /data
 COPY contract /app/node_modules/rukun-contract
+COPY --from=build /framework /app/node_modules/compose-typescript
 COPY api/package.json ./
 COPY api/src src
 COPY api/seed seed

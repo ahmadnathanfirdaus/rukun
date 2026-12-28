@@ -58,6 +58,7 @@ web/src/
 | Environment | Purpose |
 |---|---|
 | `RUKUN_PORT`, `RUKUN_DATABASE`, `RUKUN_UPLOADS` | port, database file, upload folder |
+| `RUKUN_ORIGIN` | public address of the site, such as `https://rukun.example`. Passkeys are checked against it; without it, the browser says it |
 | `RUKUN_DEMO_LOGIN` | `1` turns the demo account on, `0` turns it off |
 | `RUKUN_TRUST_PROXY` | `1` reads visitor addresses from the proxy. Only safe when every request passes through it |
 

@@ -12,6 +12,7 @@
     "api": {
       "name": "rukun-api",
       "dependencies": {
+        "compose-typescript": "link:compose-typescript",
         "rukun-contract": "workspace:*",
       },
       "devDependencies": {
@@ -146,7 +147,7 @@
 
     "chai": ["chai@6.3.0", "", {}, "sha512-XWAtwJ6OHO+tj0EKCs0Y2UamnyOxseZWltU4x2U2wh8g4AigdjwvtUjvLP2tqkA/avxHEtzxNaqGq/YGNwckKg=="],
 
-    "compose-typescript": ["compose-typescript@link:compose-typescript", {}],
+    "compose-typescript": ["compose-typescript@link:compose-typescript", { "bin": { "compose-typescript": "cli/index.js" } }],
 
     "detect-libc": ["detect-libc@2.1.2", "", {}, "sha512-Btj2BOOO83o3WyH59e8MgXsxEQVcarkUOpEYrubB0urwnN10yQ364rsiByU11nZlqWYZm05i/of7io4mzihBtQ=="],
 

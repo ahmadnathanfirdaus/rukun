@@ -16,7 +16,7 @@ describe("layers", () => {
     expect(violations("domain", ["domain", "rukun-contract"])).toEqual([]);
   });
   it("data only knows the domain, the contract, and the network and file clients", () => {
-    expect(violations("data", ["data", "domain", "rukun-contract", "compose-typescript/network", "compose-typescript/files", "compose-typescript/log", "compose-typescript/storage"])).toEqual([]);
+    expect(violations("data", ["data", "domain", "rukun-contract", "compose-typescript/network", "compose-typescript/files", "compose-typescript/log", "compose-typescript/passkeys", "compose-typescript/storage"])).toEqual([]);
   });
   it("presentation never touches data or raw HTTP", () => {
     expect(violations("presentation", ["presentation", "domain", "resources", "di", "compose-typescript", "compose-typescript/ui", "rukun-contract",

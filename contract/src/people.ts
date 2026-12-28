@@ -75,6 +75,13 @@ export interface FriendCode {
   code: string;
 }
 
+/** Signs somebody in with the lock of their device. */
+export interface Passkey {
+  id: string;
+  createdAt: string;
+  lastUsedAt: string | null;
+}
+
 /** The signed-in user. */
 export interface Me extends UserSummary {
   email: string;

@@ -9,6 +9,7 @@ import { createPeopleApiRepository } from "../src/data/people/people-api-reposit
 import { deviceSettings } from "../src/di/device.ts";
 import { relationships } from "../src/di/people.ts";
 import type { MediaUploads } from "../src/di/uploads.ts";
+import type { PasskeyProblem, PasskeyRepository } from "../src/domain/people/passkeys.ts";
 import type { PeopleRepository } from "../src/domain/people/people.ts";
 import { unreadCounts } from "../src/di/notifications.ts";
 import { profileChanges, toProfileForm, validateProfile } from "../src/domain/people/profile-form.ts";
@@ -19,6 +20,8 @@ import { FriendsScreen } from "../src/presentation/people/friends-screen.ts";
 import { FriendsViewModel, toFriendSection } from "../src/presentation/people/friends-view-model.ts";
 import { EditProfileDialog, PhotoAlbums, ProfileFeed, SearchablePeople } from "../src/presentation/people/parts.ts";
 import { CameraStep, CropStep } from "../src/presentation/people/pictures/picture-steps.ts";
+import { PasskeySettings } from "../src/presentation/people/passkey-settings.ts";
+import { PasskeysViewModel } from "../src/presentation/people/passkeys-view-model.ts";
 import { ProfileScreen } from "../src/presentation/people/profile-screen.ts";
 import { ProfileViewModel, toProfileTab, type ProfileDependencies } from "../src/presentation/people/profile-view-model.ts";
 import { learningPeople } from "../src/presentation/people/relationship-store.ts";
@@ -33,6 +36,7 @@ const page = <T>(...items: T[]): Page<T> => ({ items, nextCursor: null });
 
 const request = (id: number): FriendRequest => ({ person: person(id, { relationship: "request_received" }), sentAt: new Date().toISOString() });
 
+const fakePasskeys = (more: Partial<PasskeyRepository> = {}): PasskeyRepository => ({ list: async () => [], add: async () => null, remove: async () => {}, ...more });
 const fakePeople = (more: Partial<PeopleRepository> = {}): PeopleRepository => ({
   profile: async () => profile(),
   friendsOf: async (_name, { query }) => page(...[person(5), person(6)].filter((p) => p.name.includes(query ?? ""))),
@@ -502,7 +506,7 @@ describe("settings", () => {
       changePassword: async () => (right ? { outcome: "ok" } : { outcome: "invalid", errors: { current: "wrong" } }),
     });
     const onSignOut = vi.fn();
-    screen = renderSignedIn(() => SettingsScreen(vm, onSignOut), "/settings");
+    screen = renderSignedIn(() => SettingsScreen(vm, new PasskeysViewModel(fakePasskeys()), onSignOut), "/settings");
     vm.edit({ current: "old", next: "long-enough", repeated: "long-enough" });
     vm.submit();
     await settle();
@@ -525,6 +529,43 @@ describe("settings", () => {
     choices("Language")[1].click();
     await settle();
     expect([location.pathname, deviceSettings.current.value.language]).toEqual(["/id/settings", "id"]);
+  });
+});
+
+describe("passkeys", () => {
+  const made = { id: "abc", createdAt: "2026-12-01T08:00:00.000Z", lastUsedAt: null };
+
+  it("adds one, lists it, and removes it after a question", async () => {
+    let kept = [] as (typeof made)[];
+    const remove = vi.fn(async () => { kept = []; });
+    const vm = new PasskeysViewModel(fakePasskeys({ list: async () => kept, add: async () => { kept = [made]; return null; }, remove }));
+    screen = renderSignedIn(() => PasskeySettings(vm));
+    await settle();
+    find("Add a passkey").click();
+    await settle();
+    expect(text()).toContain("The passkey is ready.");
+    expect(text()).toContain("Not used yet");
+    const button = screen.container.querySelector<HTMLElement>('li button[aria-label^="Remove: Made on"]')!;
+    button.click();
+    flushSync();
+    expect(remove).not.toHaveBeenCalled();
+    [...document.querySelectorAll<HTMLElement>("dialog[open] button")].find((b) => b.textContent === "Remove")!.click();
+    await settle();
+    expect(remove).toHaveBeenCalledWith("abc");
+    expect(screen.container.querySelector("li")).toBeNull();
+  });
+
+  it.each<[PasskeyProblem, string | null]>([
+    ["exists", "This device has a passkey for your account already."], ["unavailable", "The server did not answer."], ["cancelled", null],
+  ])("says what went wrong: %s", async (problem, message) => {
+    const vm = new PasskeysViewModel(fakePasskeys({ add: async () => problem }));
+    screen = renderSignedIn(() => PasskeySettings(vm));
+    vm.add();
+    await settle();
+    const alert = screen.container.querySelector("[role=alert]");
+    if (message) expect(alert?.textContent).toContain(message);
+    else expect(alert).toBeNull();
+    expect(vm.isAdding.value).toBe(false);
   });
 });
 

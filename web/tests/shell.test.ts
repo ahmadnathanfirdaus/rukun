@@ -23,7 +23,7 @@ describe("registration", () => {
 
 describe("sign-in screen", () => {
   const show = (result: SignInResult) => {
-    const auth = { signIn: vi.fn(async () => result), signInAsDemo: vi.fn(async () => result), register: vi.fn(async () => result) };
+    const auth = { signIn: vi.fn(async () => result), signInAsDemo: vi.fn(async () => result), register: vi.fn(async () => result), signInWithPasskey: vi.fn(async () => ({ outcome: "refused" as const })) };
     const screen = renderSignedIn(() => SignInScreen(auth));
     const type = (name: string, value: string) => {
       const input = screen.container.querySelector<HTMLInputElement>(`[name=${name}]`)!;
@@ -61,10 +61,24 @@ describe("sign-in screen", () => {
     screen.dispose();
   });
 
+  it("says when Rukun does not know the passkey, and nothing when the question was closed", async () => {
+    const { auth, screen } = show({ outcome: "unavailable" });
+    const press = async () => {
+      [...screen.container.querySelectorAll("button")].find((b) => b.textContent === "Use a passkey")!.click();
+      await settle();
+    };
+    await press();
+    expect(screen.container.querySelector("[role=alert]")?.textContent).toContain("does not know this passkey");
+    auth.signInWithPasskey.mockResolvedValue({ outcome: "cancelled" } as never);
+    await press();
+    expect(screen.container.querySelector("[role=alert]")).toBeNull();
+    screen.dispose();
+  });
+
   it("shows which of the two buttons is waiting, and ignores more presses", async () => {
     let answer = (_result: SignInResult) => {};
     const waiting = () => new Promise<SignInResult>((done) => { answer = done; });
-    const auth = { signIn: vi.fn(waiting), signInAsDemo: vi.fn(waiting), register: vi.fn(waiting) };
+    const auth = { signIn: vi.fn(waiting), signInAsDemo: vi.fn(waiting), register: vi.fn(waiting), signInWithPasskey: vi.fn() };
     const screen = renderSignedIn(() => SignInScreen(auth));
     const [demo, submit] = ["demo", "Sign in"].map((text) => [...screen.container.querySelectorAll("button")].find((b) => b.textContent!.includes(text))!);
     demo.click();

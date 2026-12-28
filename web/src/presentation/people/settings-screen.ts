@@ -18,6 +18,8 @@ import { ErrorNotice } from "../shared/states.ts";
 import { rememberMe } from "../shell/locals.ts";
 import { Type } from "../theme/theme.ts";
 import type { ChangePasswordViewModel } from "./change-password-view-model.ts";
+import { PasskeySettings } from "./passkey-settings.ts";
+import type { PasskeysViewModel } from "./passkeys-view-model.ts";
 
 /** Brings the picker for times along, so it comes after the rest of the page. */
 const AlertFields = lazyComposable(async () => {
@@ -25,7 +27,7 @@ const AlertFields = lazyComposable(async () => {
   return () => AlertSettingsFields({ alerts });
 }, { placeholder: () => SkeletonText({ lines: 5 }), error: (_, retry) => ErrorNotice(retry) });
 
-export const SettingsScreen = (password: ChangePasswordViewModel, onSignOut: () => void) => {
+export const SettingsScreen = (password: ChangePasswordViewModel, passkeys: PasskeysViewModel, onSignOut: () => void) => {
   CenterColumn(() => {
     Text(stringResource("settings_title"), { as: "h1", style: Type.page });
     Section(stringResource("settings_account"), () => {
@@ -35,6 +37,7 @@ export const SettingsScreen = (password: ChangePasswordViewModel, onSignOut: () 
       }, () => Text(me.name, { style: Type.strong }));
       PasswordFields(password);
     });
+    Section(stringResource("passkeys"), () => PasskeySettings(passkeys));
     Section(stringResource("settings_appearance"), () => AppearanceChoice());
     Section(stringResource("settings_reading"), () => ReadingSettings({ settings: deviceSettings }));
     Section(stringResource("settings_language"), () => LanguageChoice());
