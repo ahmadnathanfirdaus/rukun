@@ -60,7 +60,7 @@ const weekendAfter = (today: LocalDate): CompleteDateRange => {
 export const EventsBetween = (events: EventRepository) => {
   const vm = rememberViewModel(() => new EventsBetweenViewModel(events));
   const changeQuery = rememberQueryChange();
-  const today = rememberToday().value;
+  const today = rememberToday();
   const start = localDateFromIso(rememberQuery("from") ?? "");
   const end = localDateFromIso(rememberQuery("to") ?? "");
   const range = start && end && start <= end ? { start, end } : null;

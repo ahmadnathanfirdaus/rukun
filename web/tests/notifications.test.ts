@@ -148,8 +148,8 @@ describe("screens", () => {
     expect([setup.repository.markRead.mock.calls, setup.counts.current.value.notifications]).toEqual([[[1]], 1]);
     await choose(menus()[0], "Remove notification");
     await vi.waitFor(() => expect(rows()).toEqual(["/posts/1"]));
-    expect([messages.current.value?.text, setup.repository.setDismissed.mock.lastCall, setup.counts.current.value.notifications]).toEqual(["Notification removed.", [2, true], 0]);
-    messages.current.value!.action!.onClick();
+    expect([messages.current?.text, setup.repository.setDismissed.mock.lastCall, setup.counts.current.value.notifications]).toEqual(["Notification removed.", [2, true], 0]);
+    messages.current!.action!.onClick();
     await settle();
     expect([rows(), setup.repository.setDismissed.mock.lastCall, setup.counts.current.value.notifications]).toEqual([["/posts/2", "/posts/1"], [2, false], 1]);
     vi.unstubAllGlobals();
@@ -164,7 +164,7 @@ describe("screens", () => {
     const button = () => [...screen.container.querySelectorAll("button")].find((b) => b.textContent === "Mark all as read");
     button()!.click();
     await settle();
-    expect([messages.current.value?.text, Boolean(button())]).toEqual(["That did not work. Try again in a moment.", true]);
+    expect([messages.current?.text, Boolean(button())]).toEqual(["That did not work. Try again in a moment.", true]);
     online = true;
     button()!.click();
     await settle();

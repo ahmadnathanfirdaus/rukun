@@ -29,7 +29,7 @@ export const LoadWhileScrolling = <T>(pager: Pager<T>, list: LazyListState) => {
 /** The last item of a lazy list while there are more pages. The button does the same as scrolling, for the keyboard. */
 export const MorePages = <T>(pager: Pager<T>) => {
   const { status } = pager.appendState;
-  const isLoading = rememberDelayedVisible(status === "loading").value;
+  const isLoading = rememberDelayedVisible(status === "loading");
   if (status === "error") return ErrorNotice(pager.retry);
   if (isLoading) RowSkeletons(1);
   ActionButton({ label: stringResource("load_more"), loading: status === "loading", onClick: pager.loadMore });

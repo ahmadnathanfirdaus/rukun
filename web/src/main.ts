@@ -15,7 +15,7 @@ const elsewhere = typeof location === "undefined" ? null : startAddress(location
 if (elsewhere) history.replaceState(history.state, "", elsewhere);
 
 export default createApp({
-  rendering: "app",
+  rendering: "browser",
   pages: import.meta.glob("./presentation/pages/**/*.ts"),
   layout: (page) => AppShell(page),
   i18n: { locales: LOCALES },

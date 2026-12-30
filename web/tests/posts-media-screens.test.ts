@@ -167,7 +167,8 @@ it("asks before closing a dialog with content", async () => {
 it("brings a draft back after a reload, until it is posted", async () => {
   const create = vi.fn(async () => post(9, { isMine: true }));
   const reload = async () => {
-    screen.router.entries.save();
+    // Inside of the framework, for what a simulated browser cannot do.
+    (screen.router as unknown as { entries: { save(): void } }).entries.save();
     screen.dispose();
     // The browser keeps the state of the entry, which the helper would clear.
     vi.spyOn(history, "replaceState").mockImplementationOnce(() => {});

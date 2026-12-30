@@ -78,7 +78,7 @@ it("still has every loaded page of a list after the back button", async () => {
   history.replaceState(null, "", "/friends?tab=suggestions");
   asked.length = 0;
   createApp({
-    rendering: "app", i18n: { locales: LOCALES },
+    rendering: "browser", i18n: { locales: LOCALES },
     pages: { "./pages/friends.ts": { default: FriendsPage }, "./pages/[username].ts": { default: ProfilePage } },
     layout: (page) => CompositionLocalProvider([LocalMe.provides(me)], () => LoadingTexts(page)),
   });

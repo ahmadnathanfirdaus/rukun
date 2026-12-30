@@ -14,7 +14,7 @@ const onBlack = Modifier.background("rgb(255 255 255 / 0.16)").color("#fff");
 export const VideoDialog = (p: { media: ChatMedia | null; label: string; onDismiss: () => void }) => {
   const { media, label, onDismiss } = p;
   FullScreenDialog({
-    open: media !== null, onDismissRequest: onDismiss, label, closeOnBack: true,
+    open: media !== null, onDismissRequest: onDismiss, label, dismissOnBack: true,
     modifier: Modifier.background("#000").css({ display: "grid", "place-items": "center" }).height("100%"),
   }, () => {
     if (!media) return;

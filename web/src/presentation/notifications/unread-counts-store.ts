@@ -23,7 +23,7 @@ export class UnreadCountsStore extends LiveStore {
 
   /** After the server accepted a change. It sends the new counts by itself, but only over the live connection. */
   confirm(): void {
-    if (!this.live.isConnected.value) this.refresh();
+    if (!this.live.isConnected) this.refresh();
   }
 
   override refresh(): void {

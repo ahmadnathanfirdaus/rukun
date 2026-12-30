@@ -147,7 +147,7 @@ describe("ChatDock", () => {
     repository.startWith.mockRejectedValueOnce(new Error("cut off"));
     await dock.openWith(8);
     await settle();
-    expect(messages.current.value?.text).toBe("That did not work. Try again in a moment.");
+    expect(messages.current?.text).toBe("That did not work. Try again in a moment.");
   });
   it("leaves rows alone that did not change", async () => {
     const { dock, emit } = await render();
@@ -208,8 +208,8 @@ describe("messages page", () => {
     expect(all("[role=menuitem]").map((i) => i.textContent)).toEqual(["Mark as read", "Hide chat"]);
     all("[role=menuitem]")[1].click();
     await vi.waitFor(() => expect(links()).toEqual(["/messages/7"]));
-    expect([messages.current.value?.text, setup.repository.setHidden.mock.lastCall]).toEqual(["Chat hidden until there is a new message.", [5, true]]);
-    messages.current.value!.action!.onClick();
+    expect([messages.current?.text, setup.repository.setHidden.mock.lastCall]).toEqual(["Chat hidden until there is a new message.", [5, true]]);
+    messages.current!.action!.onClick();
     await settle();
     expect([links(), setup.repository.setHidden.mock.lastCall]).toEqual([["/messages/7", "/messages/5"], [5, false]]);
 

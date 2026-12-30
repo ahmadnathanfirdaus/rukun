@@ -117,7 +117,7 @@ const CancelEvent = (vm: EventViewModel, event: EventDetail) => {
   const { confirmingCancel } = vm;
   Row(() => ActionButton({ label: stringResource("event_cancel"), icon: Icons.close, onClick: () => { confirmingCancel.value = true; } }));
   AlertDialog({
-    open: confirmingCancel.value, destructive: true, pending: vm.cancelling.value,
+    open: confirmingCancel.value, destructive: true, loading: vm.cancelling.value,
     title: stringResource("event_cancel_title", event.title), text: stringResource("event_cancel_body"),
     confirmLabel: stringResource("event_cancel"), dismissLabel: stringResource("event_cancel_keep"),
     onDismissRequest: () => { confirmingCancel.value = false; }, onConfirm: () => vm.cancel(event),

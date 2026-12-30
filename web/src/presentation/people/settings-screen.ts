@@ -81,16 +81,16 @@ const PasswordFields = (vm: ChangePasswordViewModel) => {
     Column({ modifier: Modifier.fillMaxWidth().widthIn({ max: 420 }), verticalArrangement: Arrangement.spacedBy(12) }, () => {
       Text(stringResource("change_password"), { as: "h3", style: Type.title });
       SecureTextField({
-        showLabel: stringResource("password_show"), label: stringResource("password_current"), autocomplete: "current-password", maxLength: 200, required: true,
+        revealLabel: stringResource("password_show"), label: stringResource("password_current"), autocomplete: "current-password", maxLength: 200, required: true,
         value: form.current, onValueChange: (current) => vm.edit({ current }), error: passwordError("current", errors.current),
       });
       SecureTextField({
-        showLabel: stringResource("password_show"), label: stringResource("password_next"), autocomplete: "new-password", maxLength: 200, required: true,
+        revealLabel: stringResource("password_show"), label: stringResource("password_next"), autocomplete: "new-password", maxLength: 200, required: true,
         supportingText: stringResource("password_hint"),
         value: form.next, onValueChange: (next) => vm.edit({ next }), error: passwordError("next", errors.next),
       });
       SecureTextField({
-        showLabel: stringResource("password_show"), label: stringResource("password_repeated"), autocomplete: "new-password", maxLength: 200, required: true,
+        revealLabel: stringResource("password_show"), label: stringResource("password_repeated"), autocomplete: "new-password", maxLength: 200, required: true,
         value: form.repeated, onValueChange: (repeated) => vm.edit({ repeated }), error: passwordError("repeated", errors.repeated),
       });
       const isDone = notice === "password_changed";

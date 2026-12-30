@@ -13,7 +13,7 @@ export const ReadingSettings = ({ settings }: { settings: DeviceSettingsStore })
   const shown = remember(textPercent, () => mutableStateOf(textPercent));
   Column({ modifier: Modifier.fillMaxWidth().widthIn({ max: 420 }), verticalArrangement: Arrangement.spacedBy(12) }, () => {
     Slider({
-      label: stringResource("text_size"), value: shown.value, ...TEXT_PERCENT, valueText: `${shown.value}%`,
+      label: stringResource("text_size"), value: shown.value, ...TEXT_PERCENT, valueText: () => `${shown.value}%`,
       onValueChange: (value) => { shown.value = value; }, onValueChangeFinished: (value) => settings.change({ textPercent: value }),
     });
     Text(stringResource("text_sample"), { as: "p", style: Type.body, color: Colors.muted, modifier: Modifier.css({ "font-size": `calc(${Type.body.fontSize} * ${shown.value / textPercent})` }) });

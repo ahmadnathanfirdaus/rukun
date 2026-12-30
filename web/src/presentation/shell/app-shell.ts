@@ -61,7 +61,7 @@ const SignedInFrame = (me: Me, page: Content) => {
 /** The server only sends push notifications to people who are not looking at Rukun. */
 const VisibilityReport = () => {
   const { isVisible } = rememberPageVisibility();
-  const isConnected = realtime.isConnected.value;
+  const isConnected = realtime.isConnected;
   DisposableEffect(isVisible, isConnected, () => {
     if (isConnected) realtime.send({ type: "visibility", isVisible });
   });

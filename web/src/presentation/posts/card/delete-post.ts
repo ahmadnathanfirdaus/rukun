@@ -20,7 +20,7 @@ export const DeletePost = (entry: PostEntry | null, overlays: PostOverlays) => {
     }
   };
   AlertDialog({
-    open: entry !== null, onDismissRequest: () => overlays.close(), onConfirm: () => void remove(), pending: status.value === "deleting",
+    open: entry !== null, onDismissRequest: () => overlays.close(), onConfirm: () => void remove(), loading: status.value === "deleting",
     title: stringResource("post_delete_title"), text: stringResource("post_delete_body"), destructive: true,
     confirmLabel: commonString("delete"), dismissLabel: commonString("cancel"),
   }, () => {

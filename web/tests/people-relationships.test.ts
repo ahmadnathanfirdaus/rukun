@@ -60,7 +60,7 @@ describe("FriendControls", () => {
     server.calls[0].fail();
     await settle();
     expect(labels()).toEqual(["Add friend", "Add friend"]);
-    expect(messages.current.value?.text).toBe("That did not work. Try again in a moment.");
+    expect(messages.current?.text).toBe("That did not work. Try again in a moment.");
   });
 
   it("keeps the same button element, so focus is not lost", async () => {
@@ -110,7 +110,7 @@ describe("FriendControls", () => {
     server.calls[0].fail();
     await settle();
     // The request is back, because the server did not hear about it.
-    expect([dialog.open, labels(), messages.current.value?.text]).toEqual([false, ["Accept", "Decline"], "That did not work. Try again in a moment."]);
+    expect([dialog.open, labels(), messages.current?.text]).toEqual([false, ["Accept", "Decline"], "That did not work. Try again in a moment."]);
     await press("Decline");
     [...dialog.querySelectorAll("button")].at(-1)!.click();
     await settle();

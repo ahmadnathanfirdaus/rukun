@@ -110,7 +110,7 @@ const ConditionChips = (vm: MarketplaceViewModel) => {
   const label = stringResource("listing_condition");
   Column({ modifier: Modifier.fillMaxWidth(), verticalArrangement: Arrangement.spacedBy(8) }, () => {
     Text(label, { style: Type.title, modifier: Modifier.attr("aria-hidden", "true") });
-    ChipGroup({ label, selection: "multiple" }, () => {
+    ChipGroup({ label, selectionMode: "multiple" }, () => {
       for (const condition of LISTING_CONDITIONS) {
         key(condition, () => FilterChip({
           label: stringResource(`listing_condition_${condition}`), selected: filter.conditions.includes(condition),

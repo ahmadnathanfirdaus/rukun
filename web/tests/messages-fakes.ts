@@ -37,7 +37,7 @@ export const fakeLive = (isConnected = true) => {
   const listeners = new Map<string, Set<(event: any) => void>>();
   const sent: ClientEvent[] = [];
   const live: LiveEvents = {
-    isConnected: connected,
+    get isConnected() { return connected.value; },
     on: (type, listener) => {
       listeners.set(type, (listeners.get(type) ?? new Set()).add(listener));
       return () => void listeners.get(type)!.delete(listener);

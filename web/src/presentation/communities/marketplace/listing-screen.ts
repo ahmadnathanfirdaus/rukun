@@ -95,7 +95,7 @@ const OwnerActions = (vm: ListingViewModel, listing: Listing) => {
     });
   });
   AlertDialog({
-    open: vm.confirmingDelete.value, destructive: true, pending: vm.deleting.value,
+    open: vm.confirmingDelete.value, destructive: true, loading: vm.deleting.value,
     title: stringResource("listing_delete_title", listing.title),
     text: stringResource("listing_delete_body"),
     confirmLabel: stringResource("listing_delete"), dismissLabel: commonString("cancel"),

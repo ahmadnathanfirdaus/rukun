@@ -23,7 +23,7 @@ export const AlertPresenter = ({ alerts, turn }: { alerts: AlertCenter; turn: Ta
   DisposableEffect(alerts, notifications, sounds, () => alerts.connect({
     show: async ({ title, body, iconUrl, tag, href }) => {
       const url = router.value.href(href);
-      const isShown = await notifications.show({ title, body, icon: iconUrl, tag, url, onClick: () => router.value.navigate(url) });
+      const isShown = await notifications.show({ title, body, icon: iconUrl, tag, href: url, onClick: () => router.value.navigate(url) });
       if (isShown) shown.add(tag);
       return isShown;
     },

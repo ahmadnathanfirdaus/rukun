@@ -28,7 +28,7 @@ export const ThreadList = (vm: CommentsViewModel, thread: CommentThread, overlay
   const comments = thread.comments.value;
   const isTop = thread.parentId === null;
   const isLoading = pager.refreshState.status === "loading" || pager.appendState.status === "loading";
-  const showsLoading = rememberDelayedVisible(isLoading).value;
+  const showsLoading = rememberDelayedVisible(isLoading);
   Column({ modifier: Modifier.fillMaxWidth().css({ gap: "10px" }) }, () => {
     if (comments.length) {
       // Hundreds of comments only keep those near the screen on the page.

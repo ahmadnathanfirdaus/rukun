@@ -36,7 +36,7 @@ export const lazyDialog = <P extends LazyDialogProps>(load: () => Promise<(p: P)
 const onTop = Modifier.position("fixed").zIndex(1000);
 
 const Opening = () => {
-  if (!rememberDelayedVisible(true).value) return;
+  if (!rememberDelayedVisible(true)) return;
   Box({ modifier: onTop.css({ inset: "0", "pointer-events": "none" }), contentAlignment: Alignment.Center }, () => {
     Box({ modifier: Modifier.size(56).borderRadius("50%").background(Colors.surface).shadow(Tones.popup), contentAlignment: Alignment.Center }, () =>
       CircularProgressIndicator({ label: stringResource("loading"), size: 28 }));

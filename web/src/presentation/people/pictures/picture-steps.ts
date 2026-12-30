@@ -5,7 +5,7 @@ import { ErrorNotice } from "../../shared/states.ts";
 
 /** Room for what comes, so the dialog does not grow much. */
 const Arriving = () => {
-  const isSlow = rememberDelayedVisible(true).value;
+  const isSlow = rememberDelayedVisible(true);
   Box({ modifier: Modifier.fillMaxWidth().height("min(420px, 50dvh)"), contentAlignment: Alignment.Center }, () => {
     if (isSlow) CircularProgressIndicator({ label: common("loading") });
   });

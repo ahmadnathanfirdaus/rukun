@@ -21,7 +21,7 @@ export interface NewGroupProps {
 }
 /** Starts a chat with several friends. */
 export const NewGroup = ({ open, onClose, ...p }: NewGroupProps) => {
-  Dialog({ open, onDismissRequest: onClose, label: stringResource("title"), closeOnBack: true, modifier: Modifier.padding(20) }, () => FieldTexts(() => NewGroupForm({ onClose, ...p })));
+  Dialog({ open, onDismissRequest: onClose, label: stringResource("title"), dismissOnBack: true, modifier: Modifier.padding(20) }, () => FieldTexts(() => NewGroupForm({ onClose, ...p })));
 };
 
 const NewGroupForm = ({ onClose, store, findFriends, onStarted }: Omit<NewGroupProps, "open">) => {

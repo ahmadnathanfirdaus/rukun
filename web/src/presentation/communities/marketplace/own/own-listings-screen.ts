@@ -34,7 +34,7 @@ const Filters = (vm: OwnListingsViewModel, status: ListingStatus) => {
       label: stringResource("own_search"), hideLabel: true, placeholder: stringResource("own_search"), type: "search", maxLength: 100,
       value: vm.draft.value, onValueChange: (text) => vm.edit(text), onSubmit: () => vm.search(), modifier: Modifier.css({ flex: "1 1 220px", width: "auto", "min-width": "0" }),
     });
-    ChipGroup({ label: stringResource("own_column_status"), selection: "single" }, () => {
+    ChipGroup({ label: stringResource("own_column_status"), selectionMode: "single" }, () => {
       for (const choice of LISTING_STATUSES) {
         key(choice, () => FilterChip({ label: stringResource(`own_status_${choice}`), selected: choice === status, onClick: () => vm.filterBy(choice) }));
       }
@@ -63,7 +63,7 @@ const DeleteQuestion = (vm: OwnListingsViewModel) => {
   const chosen = vm.deleting.value;
   const isOne = chosen?.title !== undefined;
   AlertDialog({
-    open: chosen !== null, destructive: true, pending: vm.isBusy.value,
+    open: chosen !== null, destructive: true, loading: vm.isBusy.value,
     title: isOne ? marketString("listing_delete_title", chosen.title!) : stringResource("own_delete_many_title", chosen?.count ?? 0),
     text: isOne ? marketString("listing_delete_body") : stringResource("own_delete_many_body"),
     confirmLabel: isOne ? marketString("listing_delete") : stringResource("own_selected_delete"), dismissLabel: commonString("cancel"),

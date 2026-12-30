@@ -1,4 +1,5 @@
-import { createManualFrameClock, flushSync, mutableStateOf, remember, setFrameClock } from "compose-typescript";
+import { flushSync, mutableStateOf, remember } from "compose-typescript";
+import { createManualFrameClock, setFrameClock } from "compose-typescript/testing";
 import type { TestScreen } from "compose-typescript/testing";
 import type { Post } from "rukun-contract";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";

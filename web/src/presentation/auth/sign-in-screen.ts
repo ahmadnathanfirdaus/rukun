@@ -70,7 +70,7 @@ const SignInCard = (auth: Authenticator, isOpeningRegister: boolean, onRegister:
   const { form, isBusy } = vm;
   const enteringDemo = vm.isEnteringDemo.value;
   const askingDevice = vm.isAskingDevice.value;
-  const isSlow = rememberDelayedVisible(isOpeningRegister).value;
+  const isSlow = rememberDelayedVisible(isOpeningRegister);
 
   Card(() => {
     Form({ state: form, label: stringResource("sign_in"), modifier: Modifier.fillMaxWidth() }, () => {
@@ -79,7 +79,7 @@ const SignInCard = (auth: Authenticator, isOpeningRegister: boolean, onRegister:
           label: stringResource("email"), type: "email", autocomplete: "username", maxLength: 254, required: true, ...form.field("email"),
         });
         SecureTextField({
-          label: stringResource("password"), showLabel: stringResource("password_show"), autocomplete: "current-password", maxLength: 200, required: true,
+          label: stringResource("password"), revealLabel: stringResource("password_show"), autocomplete: "current-password", maxLength: 200, required: true,
           ...form.field("password"),
         });
         ProblemText(vm.problem);

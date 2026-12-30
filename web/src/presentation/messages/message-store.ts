@@ -55,7 +55,7 @@ export class MessageStore extends LiveStore {
         this.uploads = null; // The code did not arrive. The next file tries again.
         throw error;
       })),
-      isConnected: () => live.isConnected.value,
+      isConnected: () => live.isConnected,
       latestIdOf: (id) => this.conversation(id)?.lastMessage?.id ?? 0,
       prepare: async (id) => Boolean(await this.find(id)),
       sent: (message) => void this.place(message),

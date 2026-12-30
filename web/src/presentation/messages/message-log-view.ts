@@ -136,7 +136,7 @@ const FirstMessage = () => {
 const OlderMessages = (thread: ChatThread) => {
   const { pager } = thread;
   const { status } = pager.appendState;
-  const isLoading = rememberDelayedVisible(status === "loading").value;
+  const isLoading = rememberDelayedVisible(status === "loading");
   Row({
     modifier: Modifier.fillMaxWidth().height(48), verticalAlignment: Alignment.CenterVertically,
     horizontalArrangement: Arrangement.spacedBy(8, Arrangement.Center),

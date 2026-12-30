@@ -21,7 +21,7 @@ export const FormDialog = ({ open, title, submitLabel, form, onDismiss }: FormDi
     if (form.isChanged) discarding.value = true;
     else onDismiss();
   };
-  FullScreenDialog({ open, onDismissRequest: close, label: title, onlyOnPhones: true, closeOnBack: true, modifier: Modifier.padding(16) }, () => {
+  FullScreenDialog({ open, onDismissRequest: close, label: title, onlyOnPhones: true, dismissOnBack: true, modifier: Modifier.padding(16) }, () => {
     Column({ modifier: Modifier.fillMaxWidth(), verticalArrangement: Arrangement.spacedBy(16) }, () => {
       Row({ modifier: Modifier.fillMaxWidth(), horizontalArrangement: Arrangement.SpaceBetween, verticalAlignment: Alignment.CenterVertically }, () => {
         Text(title, { as: "h2", style: Type.section });

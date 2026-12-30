@@ -31,9 +31,9 @@ export const AddByCode = (vm: FriendCodeViewModel) => {
     if (lookup.status === "failed") ActionButton({ label: stringResource("find_again"), onClick: () => vm.find(vm.typed.value) });
     Column({ modifier: Modifier.fillMaxWidth().attr("role", "status") }, () => {
       if (lookup.status === "looking") Text(stringResource("looking"), { style: Type.body, color: Colors.muted });
-      AnimatedVisibility(lookup.status === "found", () => {
+      AnimatedVisibility(lookup.status === "found", { enter: expandVertically().plus(fadeIn()), exit: shrinkVertically().plus(fadeOut()), modifier: Modifier.fillMaxWidth() }, () => {
         if (lookup.status === "found") Found(lookup.person);
-      }, { enter: expandVertically().plus(fadeIn()), exit: shrinkVertically().plus(fadeOut()), modifier: Modifier.fillMaxWidth() });
+      });
     });
   });
 };

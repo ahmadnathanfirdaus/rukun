@@ -22,7 +22,7 @@ const MAX_DOTS = 3;
 /** A month of events: dots on the days that have any, and next to it those of the month or of one day. */
 export const EventCalendar = (events: EventRepository) => {
   const vm = rememberViewModel(() => new EventCalendarViewModel(events));
-  const today = rememberToday().value;
+  const today = rememberToday();
   const day = localDateFromIso(rememberQuery("day") ?? "");
   const month = localDateFromIso(`${rememberQuery("month") ?? ""}-01`) ?? (day && startOfMonth(day)) ?? (today && startOfMonth(today));
   if (!month) return;
@@ -80,7 +80,7 @@ interface DayListProps {
 }
 const DayList = ({ vm, state, month, day, onWholeMonth }: DayListProps) => {
   const locale = rememberLocale();
-  const showsLoading = rememberDelayedVisible(state.status === "loading").value;
+  const showsLoading = rememberDelayedVisible(state.status === "loading");
   const title = day ? formatDate(day, locale, "full") : formatDate(month, locale, { month: "long", year: "numeric" });
   Element("h3", {}, () => Text(title, { style: Type.title, modifier: Modifier.attr("role", "status") }));
   if (state.status === "error") return ErrorNotice(() => vm.retry(month));

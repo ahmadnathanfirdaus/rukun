@@ -13,7 +13,7 @@ export interface FriendQuestionProps {
 }
 export const FriendQuestion = (p: FriendQuestionProps) => {
   AlertDialog({
-    open: p.isOpen, pending: p.isPending, destructive: true, closeOnBack: true,
+    open: p.isOpen, loading: p.isPending, destructive: true, dismissOnBack: true,
     title: stringResource(`${p.question}_title`, p.name), text: stringResource(`${p.question}_body`),
     confirmLabel: stringResource(`friend_${p.question}`), dismissLabel: common("cancel"), onConfirm: p.onConfirm, onDismissRequest: p.onDismiss,
   });

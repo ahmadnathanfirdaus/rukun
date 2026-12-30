@@ -210,7 +210,8 @@ describe("coming back from a listing", () => {
     await settle();
     const names = () => [...screen.container.querySelectorAll("ul[aria-label='Marketplace'] a")].map((a) => a.getAttribute("href"));
     expect(names()).toEqual(["/marketplace/1", "/marketplace/2", "/marketplace/3"]);
-    const { entries } = screen.router;
+    // Inside of the framework, for what a simulated browser cannot do.
+    const { entries } = screen.router as unknown as { entries: { next(isReplaced: boolean): unknown; switchPage(change: () => void): void } };
     // The test page has no history to go through, so this does what following a link and going back lead to.
     const visit = history.state;
     history.replaceState(entries.next(false), "", "/marketplace/3");
@@ -283,11 +284,11 @@ describe("listing page", () => {
     const address = `${location.origin}/marketplace/3`;
     screen.click("Share");
     await settle();
-    expect([shared, messages.visible.value]).toEqual([[{ title: "Item 3", url: address }], false]);
+    expect([shared, messages.visible]).toEqual([[{ title: "Item 3", url: address }], false]);
     createFakeShare({ supported: false });
     screen.click("Share");
     await settle();
-    expect([clipboard.text, messages.current.value!.text]).toEqual([address, "The address was copied."]);
+    expect([clipboard.text, messages.current!.text]).toEqual([address, "The address was copied."]);
     clipboard.text = "";
     screen.click("Copy address");
     await settle();

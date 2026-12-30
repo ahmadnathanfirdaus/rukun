@@ -56,7 +56,7 @@ const Actions = (vm: FriendCodeViewModel, code: string) => {
     ActionButton({ label: stringResource("renew"), onClick: () => { isAsking.value = true; } });
   });
   AlertDialog({
-    open: isAsking.value, title: stringResource("renew_title"), text: stringResource("renew_body"), pending: vm.isRenewing.value,
+    open: isAsking.value, title: stringResource("renew_title"), text: stringResource("renew_body"), loading: vm.isRenewing.value,
     confirmLabel: stringResource("renew"), dismissLabel: common("cancel"), onConfirm: () => void renew(), onDismissRequest: () => { isAsking.value = false; },
   });
 };

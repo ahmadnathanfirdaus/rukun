@@ -123,8 +123,8 @@ describe("table of own listings", () => {
     serve([item(1), item(2)]);
     const { click, container, names, dispose } = await open("/marketplace?mine=1&status=available");
     await click("Mark Item 1 as sold");
-    expect([names(), messages.current.value!.text]).toEqual([["Item 2"], "Marked as sold."]);
-    messages.current.value!.action!.onClick();
+    expect([names(), messages.current!.text]).toEqual([["Item 2"], "Marked as sold."]);
+    messages.current!.action!.onClick();
     await settle();
     await settle();
     expect(names()).toEqual(["Item 1", "Item 2"]);
@@ -140,7 +140,7 @@ describe("table of own listings", () => {
     expect(buttonIn(container, "Mark Item 1 as available")).toBeDefined();
     await settle();
     expect(buttonIn(container, "Mark Item 1 as sold")).toBeDefined();
-    expect(messages.current.value!.text).toContain("That did not work");
+    expect(messages.current!.text).toContain("That did not work");
     dispose();
   });
 
@@ -152,7 +152,7 @@ describe("table of own listings", () => {
     expect(dialog.textContent).toContain('Delete "Item 11"?');
     await click("Delete listing", dialog);
     await settle();
-    expect([location.search, names().length, messages.current.value!.text]).toEqual(["?mine=1", 10, "The listing was deleted."]);
+    expect([location.search, names().length, messages.current!.text]).toEqual(["?mine=1", 10, "The listing was deleted."]);
     dispose();
   });
 
@@ -196,7 +196,7 @@ describe("several own listings at once", () => {
     expect(repository.setAllSold).toHaveBeenCalledWith([1, 12], true);
     // The bar about the selection may take a moment to leave.
     await vi.waitFor(() => expect(container.textContent).not.toMatch(/\d selected/));
-    messages.current.value!.action!.onClick();
+    messages.current!.action!.onClick();
     await settle();
     expect(repository.setAllSold).toHaveBeenLastCalledWith([1, 12], false);
     dispose();
@@ -225,7 +225,7 @@ describe("several own listings at once", () => {
     choose(container, "Select Item 3");
     await click("Delete");
     await click("Delete", container.querySelector("dialog[open]")!);
-    expect([messages.current.value!.text.includes("That did not work"), container.textContent!.includes("2 selected")]).toEqual([true, true]);
+    expect([messages.current!.text.includes("That did not work"), container.textContent!.includes("2 selected")]).toEqual([true, true]);
     await click("Cancel", container.querySelector("dialog[open]")!);
     await click("Sold");
     // The bar about the selection may take a moment to leave.

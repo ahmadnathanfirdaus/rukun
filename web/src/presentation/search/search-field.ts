@@ -38,7 +38,7 @@ export const SearchField = (vm: SearchBoxViewModel, box: SearchBoxState, { curre
   SearchBar({
     value: text.value, onValueChange: (typed) => { text.value = typed; }, expanded, onExpandedChange: box.setExpanded, onSearch: search,
     label: boxString("search_label"), clearLabel: stringResource("search_clear"), closeLabel: boxString("search_close"),
-    maxLength: SEARCH_LENGTH, inlineFrom: "lg", panelWidth: 340, closeOnBack: true,
+    maxLength: SEARCH_LENGTH, inlineFrom: "lg", panelWidth: 340, dismissOnBack: true,
   }, () => {
     if (text.value.trim()) SuggestionList({ query: text.value.trim(), found: suggestions.options, onSearch: search, onOpen: leaveTo });
     else RecentSearchList({ searches: vm.recent.value, onSearch: search, onForget: (query) => vm.forget(query), onForgetAll: () => vm.forgetAll() });

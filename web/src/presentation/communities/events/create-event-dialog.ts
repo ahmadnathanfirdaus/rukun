@@ -44,7 +44,7 @@ const setEnd = ({ form }: EventsViewModel, hasEnd: boolean) => {
 };
 
 const StartField = ({ form }: EventsViewModel) => {
-  const today = rememberToday().value;
+  const today = rememberToday();
   DateTimePickerField({
     label: stringResource("event_form_start"), required: true, showTimeZone: true,
     // Earlier today is still possible in the field; the form says what is wrong with it.

@@ -24,7 +24,7 @@ export interface PictureDialogProps {
 export const PictureDialog = ({ request, onClose, onUse }: PictureDialogProps) => {
   const title = stringResource(request?.kind === "cover" ? "field_cover" : "field_avatar");
   FullScreenDialog({
-    open: request !== null, onDismissRequest: onClose, label: title, onlyOnPhones: true, dismissOnClickOutside: false, closeOnBack: true,
+    open: request !== null, onDismissRequest: onClose, label: title, onlyOnPhones: true, dismissOnClickOutside: false, dismissOnBack: true,
   }, () => {
     if (request) PictureSteps(title, request, onClose, onUse);
   });

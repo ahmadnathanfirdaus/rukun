@@ -104,13 +104,13 @@ describe("news", () => {
     work.show();
     const navigate = vi.spyOn(screen!.router, "navigate").mockImplementation(() => undefined);
     work.emit({ type: "notification.new", notification: notification(5) });
-    expect(messages.current.value).toMatchObject({ text: "Person 2 commented on your post.", action: { label: "Open" } });
-    messages.current.value!.action!.onClick();
+    expect(messages.current).toMatchObject({ text: "Person 2 commented on your post.", action: { label: "Open" } });
+    messages.current!.action!.onClick();
     expect(navigate).toHaveBeenCalledWith("/posts/5");
     messages.dismiss();
     work.popup.value = true;
     work.emit({ type: "notification.new", notification: notification(6) });
-    expect(messages.visible.value).toBe(false);
+    expect(messages.visible).toBe(false);
   });
 
   it("keeps the number of the badge on the icon of the app", async () => {

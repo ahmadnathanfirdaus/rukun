@@ -65,7 +65,7 @@ describe("answering an event", () => {
     await settle();
     expect(screen.text()).toContain("5 going, 8 interested");
     expect(screen.pressed()).toBe("Interested");
-    expect(messages.visible.value).toBe(true);
+    expect(messages.visible).toBe(true);
     screen.dispose();
   });
 

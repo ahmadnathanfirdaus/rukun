@@ -14,7 +14,7 @@ import { RegisterViewModel, type Authenticator } from "./auth-view-models.ts";
 import { ProblemText } from "./auth-texts.ts";
 
 export const RegisterDialog = (auth: Authenticator, open: boolean, onClose: () => void) => {
-  Dialog({ open, onDismissRequest: onClose, label: stringResource("register_title"), closeOnBack: true, modifier: Modifier.padding(20) }, () => {
+  Dialog({ open, onDismissRequest: onClose, label: stringResource("register_title"), dismissOnBack: true, modifier: Modifier.padding(20) }, () => {
     DateTexts(() => FieldTexts(() => RegisterForm(auth)));
   });
 };
@@ -52,7 +52,7 @@ const PersonStep = (form: Registering) => {
 const AccountStep = (form: Registering) => {
   TextField({ label: stringResource("email"), type: "email", autocomplete: "email", maxLength: 254, required: true, ...form.field("email") });
   SecureTextField({
-    label: stringResource("password"), showLabel: stringResource("password_show"), autocomplete: "new-password", maxLength: 200, required: true,
+    label: stringResource("password"), revealLabel: stringResource("password_show"), autocomplete: "new-password", maxLength: 200, required: true,
     supportingText: stringResource("password_hint"), ...form.field("password"),
   });
 };
@@ -69,7 +69,7 @@ const EXAMPLE = "1995-05-17";
 const Birthday = ({ value, onValueChange, error, ...field }: FormFieldProps<string>) => {
   const locale = rememberLocale();
   const problem = remember(() => mutableStateOf<DateProblem | null>(null));
-  const today = rememberToday().value;
+  const today = rememberToday();
   DatePickerField({
     ...field, label: stringResource("birthday"), autocomplete: "bday", required: true, supportingText: stringResource("birthday_hint"),
     placeholder: formatDate(EXAMPLE, locale, "numeric"), initialView: "years", min: OLDEST_BIRTHDAY, max: today ?? undefined,

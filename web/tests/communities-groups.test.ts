@@ -73,7 +73,7 @@ describe("membership", () => {
     await settle();
     expect(screen.button("Join")).toBeDefined();
     expect(screen.text()).toContain("10 members");
-    expect(messages.current.value!.text).toContain("That did not work");
+    expect(messages.current!.text).toContain("That did not work");
     screen.dispose();
   });
 
@@ -89,7 +89,7 @@ describe("membership", () => {
     await settle();
     expect(leave).toHaveBeenCalledWith("bikes");
     expect(screen.button("Admin")).toBeDefined();
-    expect(messages.current.value!.text).toContain("only admin of this group");
+    expect(messages.current!.text).toContain("only admin of this group");
     screen.dispose();
   });
 });
@@ -202,7 +202,7 @@ describe("requests to join", () => {
     const names = [...screen.container.querySelectorAll("button")].map((b) => b.getAttribute("aria-label")).filter((l) => l?.startsWith("Approve"));
     expect(names).toEqual(["Approve Person 5", "Approve Person 6"]);
     expect(screen.text()).toContain("10 members");
-    expect(messages.visible.value).toBe(true);
+    expect(messages.visible).toBe(true);
     screen.dispose();
   });
 });

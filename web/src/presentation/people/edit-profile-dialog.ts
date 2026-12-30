@@ -36,7 +36,7 @@ export const EditProfileDialog = (vm: EditProfileViewModel | null, onClose: () =
     else onClose();
   };
   FullScreenDialog({
-    open: vm !== null, onDismissRequest: close, label: people("edit_title"), onlyOnPhones: true, closeOnBack: true,
+    open: vm !== null, onDismissRequest: close, label: people("edit_title"), onlyOnPhones: true, dismissOnBack: true,
   }, () => {
     if (vm) EditProfileForm(vm, close, (next) => { request.value = next; });
   });
@@ -49,7 +49,7 @@ export const EditProfileDialog = (vm: EditProfileViewModel | null, onClose: () =
   });
   AlertDialog({
     // One question, also when the back button both closes the form and leaves the page.
-    open: asking.value || blocker.pending !== null, onDismissRequest: stay, closeOnBack: true, destructive: true,
+    open: asking.value || blocker.pending !== null, onDismissRequest: stay, dismissOnBack: true, destructive: true,
     title: stringResource("discard_title"), text: stringResource("discard_body"),
     dismissLabel: stringResource("discard_keep"), confirmLabel: stringResource("discard_confirm"), onConfirm: discard,
   });
