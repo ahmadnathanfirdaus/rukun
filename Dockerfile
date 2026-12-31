@@ -5,7 +5,7 @@ COPY api/package.json api/
 COPY web/package.json web/
 COPY contract/package.json contract/
 # The project links the framework from a folder next to it. The image takes it from npm.
-RUN sed -i 's/"link:compose-typescript"/"^0.3.0"/' web/package.json api/package.json && bun install
+RUN sed -i 's/"link:compose-typescript"/"^1.0.0"/' web/package.json api/package.json && bun install
 # The API gets the files themselves, not the link that Bun makes to them.
 RUN cp -rL api/node_modules/compose-typescript /framework
 COPY . .
